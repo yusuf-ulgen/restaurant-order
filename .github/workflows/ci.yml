@@ -105,6 +105,9 @@ jobs:
 
       # Step: Backend Integration
       - name: Backend Integration - Testcontainers PostgreSQL & Redis Integration Tests
+        env:
+          # Test sunucuları sabit JSON yapılandırmasını yeniden yüklemek için inotify kullanmasın.
+          DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE: 'false'
         run: pnpm test:integration
 
       # Step: Frontend Component
@@ -143,6 +146,8 @@ jobs:
 
       # Step: Coverage
       - name: Coverage - Backend & Frontend Coverage Enforcement
+        env:
+          DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE: 'false'
         run: pnpm test:coverage
 
       # Step: Production Build

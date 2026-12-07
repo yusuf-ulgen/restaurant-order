@@ -1,6 +1,14 @@
 # Güncel Durum ve Devir Notu
 
-Güncelleme: 2026-10-27. Devam ederken Git/GitHub üzerinden yenileyin; eski faz takiplerini silmeyin veya yeniden yazmayın.
+Güncelleme: 2026-12-07. Devam ederken Git/GitHub üzerinden yenileyin; eski faz takiplerini silmeyin veya yeniden yazmayın.
+
+## 2026-12-07 — MIT Lisansı
+
+- [Issue #26](https://github.com/yusuf-ulgen/restaurant-order/issues/26), [PR #27](https://github.com/yusuf-ulgen/restaurant-order/pull/27), dal `docs/add-mit-license`, main tabanı `d74092a`.
+- Depo köküne standart MIT lisans metni ve proje katkıcılarını tanıyan telif bildirimi eklendi.
+- Lisans dosyası onaylanan taslakla aynı. Dosya sınırı, belge ve bağlantı bütünlüğü, gizli bilgi taraması ve Git farkı kontrolleri geçti.
+- [GitHub CI 47814460007](https://github.com/yusuf-ulgen/restaurant-order/actions/runs/47814460007) iki kez entegrasyon sunucuları açılırken Linux dosya izleme sınırına takıldı. [GitHub CI 47818404789](https://github.com/yusuf-ulgen/restaurant-order/actions/runs/47818404789) ayarla entegrasyon adımını geçti. Sabit JSON yapılandırmasını yeniden yükleme, aynı entegrasyon paketinin çalıştığı test kapsamı adımında da kapatıldı.
+- Yerel .NET 10 denemesi ayarsız durumda JSON izlemenin açık, CI değişkeniyle kapalı olduğunu doğruladı. İki CI Compose sözleşme testi geçti. Yerel `pnpm verify` Windows sembolik bağlantı iznine takıldı. Tam doğrulama ve ekip incelemesi PR üzerinden izlenecek.
 
 ## Ürün Tabanı ve Birleşen Çalışmalar
 
