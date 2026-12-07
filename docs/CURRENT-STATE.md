@@ -1,6 +1,13 @@
 # Güncel Durum ve Devir Notu
 
-Güncelleme: 2026-10-27. Devam ederken Git/GitHub üzerinden yenileyin; eski faz takiplerini silmeyin veya yeniden yazmayın.
+Güncelleme: 2026-12-07. Devam ederken Git/GitHub üzerinden yenileyin; eski faz takiplerini silmeyin veya yeniden yazmayın.
+
+## 2026-12-07 — MIT Lisansı
+
+- [Issue #26](https://github.com/yusuf-ulgen/restaurant-order/issues/26), dal `docs/add-mit-license`, main tabanı `d74092a`.
+- Depo köküne standart MIT lisans metni ve proje katkıcılarını tanıyan telif bildirimi eklendi.
+- Lisans dosyası onaylanan taslakla aynı. Dosya sınırı, belge ve bağlantı bütünlüğü, gizli bilgi taraması ve Git farkı kontrolleri geçti.
+- Yerel `pnpm verify` bağımlılık hazırlığında Windows sembolik bağlantı iznine takıldı. Tam doğrulama ve ekip incelemesi PR üzerinden izlenecek.
 
 ## Ürün Tabanı ve Birleşen Çalışmalar
 
