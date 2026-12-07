@@ -146,6 +146,8 @@ jobs:
 
       # Step: Coverage
       - name: Coverage - Backend & Frontend Coverage Enforcement
+        env:
+          DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE: 'false'
         run: pnpm test:coverage
 
       # Step: Production Build
