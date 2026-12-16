@@ -82,6 +82,7 @@ public sealed partial class StaffIdentityService
             // If suspended or disabled, immediately revoke ONLY sessions scoped to this tenant and branch
             if (command.Status is UserMembershipStatus.Suspended or UserMembershipStatus.Disabled)
             {
+                await InvalidateInvitationsAsync(effectiveTenantId, targetUserId, now, ct);
                 await _sessionManager.RevokeMembershipSessionsAsync(
                     targetUserId,
                     effectiveTenantId.Value,

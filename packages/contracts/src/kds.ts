@@ -37,6 +37,8 @@ export interface KdsTicketDto {
   readyAtUtc?: string | null;
   lastRecalledAtUtc?: string | null;
   items: KdsTicketItemDto[];
+  /** Masadan sorumlu garsonun görünen adı; atanmamışsa veya adı girilmemişse boştur. */
+  waiterName?: string | null;
 }
 
 /** `totalCount`, dönen fiş sayısından büyükse liste kısaltılmıştır. */

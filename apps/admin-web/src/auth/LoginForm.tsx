@@ -80,6 +80,7 @@ export const LoginForm: React.FC = () => {
           >
             {isLoading ? 'Giriş yapılıyor...' : 'Giriş Yap'}
           </Button>
+          <a href="#/forgot-password" style={{ textAlign: 'center' }}>Parolamı unuttum</a>
         </form>
       </Card>
     </div>

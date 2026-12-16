@@ -156,7 +156,7 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
 
       {openForm === 'discount' ? (
         <ManagerActionForm
-          action="discount" needsApproval={!isManager} currency={bill.currency} isBusy={isBusy} onCancel={closeForm}
+          action="discount" needsApproval={!isManager} branchId={branchId} currency={bill.currency} isBusy={isBusy} onCancel={closeForm}
           onSubmit={async (request) => {
             const saved = await run(() => applyDiscount(branchId, sessionId, request), 'İndirim uygulanamadı.');
             if (saved) closeForm();
@@ -165,7 +165,7 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
         />
       ) : openForm ? (
         <ManagerActionForm
-          key={openForm.id} action="refund" payment={openForm} needsApproval={!isManager} currency={bill.currency} isBusy={isBusy} onCancel={closeForm}
+          key={openForm.id} action="refund" payment={openForm} needsApproval={!isManager} branchId={branchId} currency={bill.currency} isBusy={isBusy} onCancel={closeForm}
           onSubmit={async ({ supervisorUserId, supervisorPin, ...request }) => {
             const key = keyFor({ paymentId: openForm.id, ...request });
             const saved = await run(

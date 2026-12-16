@@ -47,6 +47,6 @@
 - **Gerçek termal yazıcıyla denenmedi.** Karakter tablosu numaraları (PC857 = 13, Windows-1254 = 48) Epson uyumludur; başka markada test baskısıyla doğrulanmalıdır.
 - "Basıldı", verinin yazıcıya eksiksiz iletildiği anlamına gelir. Yazıcı durum sorgusunu desteklemiyorsa baskı sırasında biten kâğıt fark edilmez.
 - Hesap dökümü mali belge değildir; yazarkasa entegrasyonu yoktur.
-- Fişte garson adı (R18) ve sipariş QR kodu yoktur; QR'ı okuyacak bir ekran bulunmuyor.
+- Fişte sipariş QR kodu yoktur; QR'ı okuyacak bir ekran bulunmuyor. Garson adı Faz 14'te eklendi.
 - Masa taşınınca mutfağa yeni fiş basılmaz.
 - Tamamlanan yazdırma işleri silinmez; saklama süresi ve temizlik işi tanımlanmalıdır.

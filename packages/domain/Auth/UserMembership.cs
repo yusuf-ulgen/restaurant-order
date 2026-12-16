@@ -10,11 +10,16 @@ namespace RestaurantOrder.Domain.Auth;
 /// </summary>
 public sealed class UserMembership
 {
+    public const int MaxDisplayNameLength = 80;
+
     public Guid Id { get; private set; }
     public TenantId TenantId { get; private set; }
     public UserId UserId { get; private set; }
     public AuthRole Role { get; private set; }
     public BranchId? BranchId { get; private set; }
+
+    /// <summary>Ekran ve fişlerde görünen ad. İşletmeye özeldir; aynı kişi başka işletmede farklı görünebilir.</summary>
+    public string? DisplayName { get; private set; }
     public UserMembershipStatus Status { get; private set; }
     public bool IsActive { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
@@ -58,6 +63,20 @@ public sealed class UserMembership
 
         Role = newRole;
         BranchId = newBranchId;
+        UpdatedAtUtc = nowUtc;
+        ConcurrencyToken = Guid.CreateVersion7();
+    }
+
+    public void Rename(string? displayName, DateTimeOffset nowUtc)
+    {
+        var name = displayName?.Trim();
+        if (string.IsNullOrEmpty(name)) name = null;
+        if (name?.Length > MaxDisplayNameLength || name?.Any(char.IsControl) == true)
+        {
+            throw new DomainException($"The display name can contain up to {MaxDisplayNameLength} printable characters.");
+        }
+
+        DisplayName = name;
         UpdatedAtUtc = nowUtc;
         ConcurrencyToken = Guid.CreateVersion7();
     }

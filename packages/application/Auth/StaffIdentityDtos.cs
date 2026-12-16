@@ -5,7 +5,8 @@ namespace RestaurantOrder.Application.Auth;
 public sealed record InviteStaffCommand(
     string Email,
     AuthRole Role,
-    Guid? BranchId = null);
+    Guid? BranchId = null,
+    string? DisplayName = null);
 
 public sealed record InviteStaffResult(
     Guid UserId,
@@ -37,4 +38,17 @@ public sealed record StaffMemberDto(
     string Role,
     Guid? BranchId,
     string Status,
-    DateTimeOffset CreatedAtUtc);
+    DateTimeOffset CreatedAtUtc,
+    string? DisplayName = null,
+    bool IsInvitationPending = false,
+    bool HasPin = false,
+    Guid? ConcurrencyToken = null);
+
+public sealed record UpdateStaffCommand(
+    string? DisplayName,
+    AuthRole Role,
+    Guid? BranchId,
+    Guid? ConcurrencyToken);
+
+/// <summary>PIN'iyle onay verebilecek şube müdürü.</summary>
+public sealed record SupervisorDto(Guid UserId, string DisplayName);

@@ -66,6 +66,12 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 60 * 1000,
     },
+    {
+      command: 'pnpm --filter admin-web dev',
+      url: 'http://127.0.0.1:3003',
+      reuseExistingServer: !process.env.CI,
+      timeout: 60 * 1000,
+    },
   ],
   projects: [
     {

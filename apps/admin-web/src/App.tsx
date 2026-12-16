@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Card,
   Badge,
@@ -7,8 +7,6 @@ import {
   ErrorBoundary,
   EmptyState,
   AppShell,
-  PageHeader,
-  ContentSection,
 } from '@restaurant-order/ui';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { ProtectedRoute } from './auth/ProtectedRoute';
@@ -23,12 +21,15 @@ import { BranchSettingsView } from './settings/BranchSettingsView';
 import { DiningAreasView } from './settings/DiningAreasView';
 import { PreparationStationsView } from './settings/PreparationStationsView';
 import { PrintersView } from './printing/PrintersView';
+import { StaffView } from './staff/StaffView';
+import { DashboardView } from './reports/DashboardView';
+import { ReportsView } from './reports/ReportsView';
+import { AccountLink, AccountLinkView, readAccountLink } from './auth/AccountLinkView';
 import { FeatureFlagsView } from './settings/FeatureFlagsView';
 import { MenuCatalogView } from './catalog/MenuCatalogView';
 import { FloorLayoutAndQrView } from './floor/FloorLayoutAndQrView';
 
 export interface AdminAppProps {
-  hasMetrics?: boolean;
   initialError?: boolean;
   initialView?: NavigationRegistryId;
 }
@@ -51,7 +52,6 @@ function formatRole(role?: string): string {
 }
 
 export const AdminContent: React.FC<AdminAppProps> = ({
-  hasMetrics = true,
   initialError = false,
   initialView = 'dashboard',
 }) => {
@@ -252,46 +252,16 @@ export const AdminContent: React.FC<AdminAppProps> = ({
         />
       ) : currentView === 'menu' ? (
         <MenuCatalogView />
+      ) : currentView === 'staff' ? (
+        <StaffView />
+      ) : currentView === 'reports' ? (
+        <ReportsView />
       ) : currentView === 'printers' ? (
         <PrintersView />
       ) : currentView === 'tables' ? (
         <FloorLayoutAndQrView />
       ) : currentView === 'dashboard' ? (
-        <>
-          <PageHeader
-            title="Genel Bakış"
-            subtitle="Güncel şube durumları ve operasyonel göstergeler"
-            headingLevel={3}
-          />
-
-          {!hasMetrics ? (
-            <Card padding="md">
-              <EmptyState
-                title="Henüz Raporlanmış Veri Yok"
-                description="Seçili şube ve dönem için henüz sipariş veya ciro verisi kaydedilmemiştir. Raporlama özellikleri Phase 13'te etkinleşecektir."
-              />
-            </Card>
-          ) : (
-            <ContentSection
-              title="Özet Metrikler"
-              description="Bugüne ait canlı operasyon metrikleri"
-              variant="default"
-            >
-              <div className="admin-kpi-grid">
-                <Card padding="md">
-                  <h3 className="admin-kpi-label">Günlük Sipariş</h3>
-                  <p className="admin-kpi-value">0</p>
-                  <p className="admin-kpi-subtext">Bugün tamamlanan sipariş sayısı</p>
-                </Card>
-                <Card padding="md">
-                  <h3 className="admin-kpi-label">Aktif Masalar</h3>
-                  <p className="admin-kpi-value">0</p>
-                  <p className="admin-kpi-subtext">Şu anda oturan veya sipariş bekleyen masalar</p>
-                </Card>
-              </div>
-            </ContentSection>
-          )}
-        </>
+        <DashboardView />
       ) : (
         <Card padding="md">
           <EmptyState
@@ -305,6 +275,23 @@ export const AdminContent: React.FC<AdminAppProps> = ({
 };
 
 export const App: React.FC<AdminAppProps> = (props) => {
+  const [accountLink, setAccountLink] = useState<AccountLink | null>(() => readAccountLink(window.location.hash));
+
+  useEffect(() => {
+    const handleHashChange = () => setAccountLink(readAccountLink(window.location.hash));
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  if (accountLink) {
+    // Kullanılan anahtar adres çubuğunda ve geçmişte bırakılmaz.
+    const handleDone = () => {
+      window.history.replaceState(null, '', window.location.pathname);
+      setAccountLink(null);
+    };
+    return <ErrorBoundary><AccountLinkView link={accountLink} onDone={handleDone} /></ErrorBoundary>;
+  }
+
   return (
     <ErrorBoundary>
       <AuthProvider>

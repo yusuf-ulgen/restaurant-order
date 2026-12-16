@@ -146,6 +146,7 @@ public static class DependencyInjection
         services.AddScoped<RestaurantOrder.Application.Printing.IPrintingAdminService, RestaurantOrder.Infrastructure.Printing.PrintingAdminService>();
         services.AddScoped<RestaurantOrder.Application.Printing.IPrintJobService, RestaurantOrder.Infrastructure.Printing.PrintJobService>();
         services.AddScoped<RestaurantOrder.Application.Printing.IPrintBridgeGateway, RestaurantOrder.Infrastructure.Printing.PrintBridgeGateway>();
+        services.AddScoped<RestaurantOrder.Application.Reporting.IReportingService, RestaurantOrder.Infrastructure.Reporting.ReportingService>();
 
         // Operational Outbox (Phase 9)
         services.AddScoped<RestaurantOrder.Application.Events.IOperationalOutboxWriter, RestaurantOrder.Infrastructure.Events.OperationalOutboxWriter>();

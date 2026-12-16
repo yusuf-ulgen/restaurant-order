@@ -59,7 +59,7 @@ geliştirme: ortak entegrasyon; staging: üretim benzeri sentetik ortam;
 | `FCM_PROJECT_ID` | Hedef Firebase projesi | PUSH_PROVIDER=Fcm ise | Hayır | Ortama özgü proje kimliği |
 | `GOOGLE_APPLICATION_CREDENTIALS` | Yerelde gerekiyorsa güvenilir, depo dışı ADC dosyasının yolu | Yönetilen ADC yoksa | Dosya içeriği gizlidir | Git'e veya imaja eklenmez |
 | `NOTIFICATION_ENCRYPTION_KEY` | 256-bit AES-GCM Giden kutusu verisi şifreleme anahtarı | Staging, Production | Evet | `[Secured in Secret Manager]` |
-| `WEBHOOK_NOTIFICATION_URL` | Giden HTTPS bildirim teslimi için uç nokta | Staging, Production | Hayır | `https://notifications.internal/webhook` |
+| `WEBHOOK_NOTIFICATION_URL` | Giden HTTPS bildirim teslimi için uç nokta. E-postayı yazan sistem bağlantıyı `https://<yönetim-adresi>/#/accept-invitation?token=…` ve `/#/reset-password?token=…` biçiminde kurar | Staging, Production | Hayır | `https://notifications.internal/webhook` |
 | `WEBHOOK_NOTIFICATION_SECRET` | HMAC-SHA256 imza sırrı (min 32 karakterler) | Staging, Production | Evet | `[Secured in Secret Manager]` |
 | `FORWARDED_HEADERS_ENABLED` | Ters proxy iletilen başlıkları etkinleştir | İsteğe bağlı | Hayır | `false` / `true` |
 | `FORWARDED_HEADERS_KNOWN_PROXIES` | Güvenilir ters proxy IP'leri (virgülle ayrılmış)| Staging, Production (etkinse) | Hayır | `192.0.2.1` |

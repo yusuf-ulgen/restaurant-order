@@ -1,8 +1,11 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using RestaurantOrder.Api.Floor;
 using RestaurantOrder.Application.Auth;
 using RestaurantOrder.Application.Tenancy;
 using RestaurantOrder.Domain.Auth;
+using RestaurantOrder.Domain.Common;
 using RestaurantOrder.Domain.Tenants;
 
 namespace RestaurantOrder.Api.Auth;
@@ -10,7 +13,8 @@ namespace RestaurantOrder.Api.Auth;
 public sealed record InviteStaffApiRequest(
     string Email,
     string Role,
-    Guid? BranchId = null);
+    Guid? BranchId = null,
+    string? DisplayName = null);
 
 public sealed record InviteStaffApiResponse(
     Guid UserId,
@@ -30,6 +34,13 @@ public sealed record ForgotPasswordApiRequest(
 public sealed record ResetPasswordApiRequest(
     string ResetToken,
     string NewPassword);
+
+public sealed record UpdateStaffApiRequest(
+    string Role,
+    string? DisplayName = null,
+    Guid? BranchId = null);
+
+public sealed record ResendInvitationApiRequest(Guid? BranchId = null);
 
 public sealed record UpdateStaffStatusApiRequest(
     string Status,
@@ -61,7 +72,7 @@ public static class StaffEndpoints
             var actor = parser.ParsePrincipal(claimsDict);
 
             TenantId? tenantId = tenantContext.TenantId.HasValue ? new TenantId(tenantContext.TenantId.Value) : null;
-            var command = new InviteStaffCommand(request.Email, role, request.BranchId);
+            var command = new InviteStaffCommand(request.Email, role, request.BranchId, request.DisplayName);
 
             try
             {
@@ -78,7 +89,7 @@ public static class StaffEndpoints
             {
                 return Results.Problem(statusCode: StatusCodes.Status403Forbidden, title: "Forbidden", detail: ex.Message, type: "https://httpstatuses.com/403");
             }
-            catch (InvalidOperationException ex)
+            catch (Exception ex) when (ex is InvalidOperationException or DomainException)
             {
                 return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Bad Request", detail: ex.Message, type: "https://httpstatuses.com/400");
             }
@@ -218,6 +229,36 @@ public static class StaffEndpoints
         .RequirePermission(Permissions.BranchStaffManage)
         .WithName("UpdateStaffStatus")
         .WithSummary("Update staff lifecycle status (Active, Suspended, Disabled)");
+
+        group.MapPut("/{id:guid}", (Guid id, UpdateStaffApiRequest request, [AsParameters] StaffRequest http, IStaffIdentityService staffService, CancellationToken ct) =>
+                http.ExecuteAsync(async (tenant, actor) =>
+                {
+                    var role = Enum.GetNames<AuthRole>().Contains(request.Role, StringComparer.OrdinalIgnoreCase)
+                        ? Enum.Parse<AuthRole>(request.Role, ignoreCase: true)
+                        : throw new DomainException($"Invalid role '{request.Role}'.");
+                    return Results.Ok(await staffService.UpdateStaffAsync(
+                        tenant, id,
+                        new UpdateStaffCommand(request.DisplayName, role, request.BranchId, FloorEndpointHelpers.ExtractConcurrencyToken(null, http.Context.Request)),
+                        actor, ct));
+                }))
+            .RequireAuthorization()
+            .RequirePermission(Permissions.BranchStaffManage)
+            .WithName("UpdateStaff")
+            .WithSummary("Update the display name and role of a staff member");
+
+        group.MapPost("/{id:guid}/resend-invitation", (Guid id, ResendInvitationApiRequest request, [AsParameters] StaffRequest http, IStaffIdentityService staffService, CancellationToken ct) =>
+                http.ExecuteAsync(async (tenant, actor) =>
+                    Results.Ok(new { expiresAtUtc = await staffService.ResendInvitationAsync(tenant, id, request.BranchId, actor, ct) })))
+            .RequireAuthorization()
+            .RequirePermission(Permissions.BranchStaffManage)
+            .WithName("ResendStaffInvitation")
+            .WithSummary("Send a new invitation and invalidate the previous links");
+
+        group.MapGet("/branches/{branchId:guid}/supervisors", (Guid branchId, [AsParameters] StaffRequest http, IStaffIdentityService staffService, CancellationToken ct) =>
+                http.ExecuteAsync(async (tenant, actor) => Results.Ok(await staffService.ListSupervisorsAsync(tenant, branchId, actor, ct))))
+            .RequireAuthorization(new AuthorizeAttribute { Roles = "RestaurantAdmin,BranchManager,Cashier,Waiter" })
+            .WithName("ListSupervisors")
+            .WithSummary("List branch managers who can approve actions with their PIN");
 
         return app;
     }

@@ -84,6 +84,7 @@ public class BillConfiguration : IEntityTypeConfiguration<Bill>
             .HasConstraintName("fk_bills_day_closing").OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(b => new { b.TenantId, b.DiningSessionId }).IsUnique().HasDatabaseName("ix_bills_tenant_session");
         builder.HasIndex(b => new { b.TenantId, b.BranchId, b.DayClosingId }).HasDatabaseName("ix_bills_day_closing");
+        builder.HasIndex(b => new { b.TenantId, b.BranchId, b.FinalizedAtUtc }).HasDatabaseName("ix_bills_finalized");
     }
 }
 

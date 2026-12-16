@@ -85,11 +85,12 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   },
   staff: {
     id: 'staff',
-    defaultLabel: 'Personel & Vardiya (Yakında)',
+    defaultLabel: 'Personel',
     defaultSection: 'operations',
     defaultOrder: 3,
-    defaultDisabled: true,
+    defaultDisabled: false,
     requiredPermission: 'branch.staff.manage',
+    allowedRoles: ['RestaurantAdmin', 'BranchManager'],
     href: '#/operations/staff',
   },
   'brand-settings': {
@@ -144,11 +145,12 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   },
   reports: {
     id: 'reports',
-    defaultLabel: 'Raporlar & Analiz (Yakında)',
+    defaultLabel: 'Raporlar',
     defaultSection: 'system',
     defaultOrder: 2,
-    defaultDisabled: true,
+    defaultDisabled: false,
     requiredPermission: 'reports.branch.revenue',
+    allowedRoles: ['RestaurantAdmin', 'BranchManager'],
     href: '#/system/reports',
   },
 };

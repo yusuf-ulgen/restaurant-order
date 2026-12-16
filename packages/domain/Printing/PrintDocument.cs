@@ -16,18 +16,18 @@ public sealed record PrintDocument(IReadOnlyList<PrintLine> Lines)
     public PrintDocument AsReprint() => new([new PrintLine("*** YENİDEN BASKI ***", Bold: true, Center: true), .. Lines]);
 
     public static PrintDocument ForStation(
-        string branchName, string stationName, string tableNumber, int roundNumber, DateTime localTime, IEnumerable<OrderItem> items)
+        string branchName, string stationName, string tableNumber, int roundNumber, DateTime localTime, IEnumerable<OrderItem> items, string? waiterName = null)
     {
-        List<PrintLine> lines = [.. Header(branchName, stationName, tableNumber, roundNumber, localTime)];
+        List<PrintLine> lines = [.. Header(branchName, stationName, tableNumber, roundNumber, localTime, waiterName)];
         foreach (var item in items) lines.AddRange(Item(item));
         return new PrintDocument(lines);
     }
 
     public static PrintDocument ForCancellation(
-        string branchName, string stationName, string tableNumber, int roundNumber, DateTime localTime, OrderItem item) =>
+        string branchName, string stationName, string tableNumber, int roundNumber, DateTime localTime, OrderItem item, string? waiterName = null) =>
         new([
             new PrintLine("İPTAL", Bold: true, Large: true, Center: true),
-            .. Header(branchName, stationName, tableNumber, roundNumber, localTime),
+            .. Header(branchName, stationName, tableNumber, roundNumber, localTime, waiterName),
             new PrintLine($"{item.Quantity} x {Name(item)}", Bold: true, Large: true),
             new PrintLine("Bu ürünü hazırlamayın.", Center: true)
         ]);
@@ -43,12 +43,13 @@ public sealed record PrintDocument(IReadOnlyList<PrintLine> Lines)
             new PrintLine("Sol", "Sağ")
         ]);
 
-    private static IEnumerable<PrintLine> Header(string branchName, string stationName, string tableNumber, int roundNumber, DateTime localTime) =>
+    private static IEnumerable<PrintLine> Header(string branchName, string stationName, string tableNumber, int roundNumber, DateTime localTime, string? waiterName) =>
     [
         new PrintLine(branchName, Center: true),
         new PrintLine(stationName, Bold: true, Center: true),
         new PrintLine($"MASA {tableNumber}", Bold: true, Large: true, Center: true),
         new PrintLine($"Tur {roundNumber}", localTime.ToString("dd.MM.yyyy HH:mm")),
+        .. waiterName is null ? [] : new[] { new PrintLine($"Garson: {waiterName}") },
         PrintLine.Separator
     ];
 

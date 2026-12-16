@@ -45,7 +45,7 @@
 | `KDS-03` | **Hazırlık Fişini Geri Çağırma Penceresi** | Mutfak, Bar, Müdür | Son tamamlanan 20 fişi inceleyin, yanlışlıkla tamamlanan fişi geri açın.| Zaman damgası ve artış geçmişiyle birlikte tamamlanan hazırlık fişlerin listesi. |
 | `KDS-04` | **Hızlı 86 Stok Tükenme Modu** | Mutfak, Bar, Müdür | Öğeyi arayın, stokta yok (86) tek dokunuşla durum. | Aktif geçiş anahtarlarına sahip menü öğesi listesi. |
 
-> **Faz 11 Notu:** KDS-01–KDS-04, `apps/operations-web/src/kds` altında uygulanmıştır. Mutfak ve bar rolü girişten sonra doğrudan kendi kuyruğunu görür; Şube Müdürü iki kuyruğu yönetir, Restoran Admini salt okunur görür. KDS-02 ayrı ekran değil fiş kartının kendisidir; garson adı henüz gösterilmez (R18).
+> **Faz 11 Notu:** KDS-01–KDS-04, `apps/operations-web/src/kds` altında uygulanmıştır. Mutfak ve bar rolü girişten sonra doğrudan kendi kuyruğunu görür; Şube Müdürü iki kuyruğu yönetir, Restoran Admini salt okunur görür. KDS-02 ayrı ekran değil fiş kartının kendisidir; masadan sorumlu garsonun adı Faz 14'ten beri gösterilir.
 
 ---
 
@@ -53,14 +53,15 @@
 
 | Ekran Kimliği | Ekran Adı | Erişim Rolü | Birincil Eylemler | Görüntülenen Temel Veriler |
 | :--- | :--- | :--- | :--- | :--- |
-| `ADM-01` | **Operasyon Kontrol Paneli** | Restoran Yöneticisi, Müdür | Canlı satışları, aktif masaları, açık siparişleri, istasyon hazırlık gecikmesini görüntüleyin. | KPI kartlar, canlı kat widget'ı, saatlik satış tablosu, en çok satanlar. |
+| `ADM-01` | **Operasyon Kontrol Paneli** | Restoran Yöneticisi, Müdür | Bugünün satışını, açık masaları ve istasyon gecikmesini izleyin. | KPI kartları, kuyruk durumu, saatlik satış, en çok satanlar. Faz 14'te tamamlandı. |
 | `ADM-02` | **Menü Katalog Düzenleyici** | Restoran Yöneticisi, Şube Müdürü | Menüler, kategoriler, öğeler, çeşitler, değiştirici gruplar, diyet/alerjen meta verileri ve kullanılabilirlik oluşturun/düzenleyin. | Şube kapsamlı menü seçici, kategori ve öğe listeleri, editör sayfaları, güvenli katalog önizlemesi, Hızlı-86 ve stok yenileme kontrolleri. |
 | `ADM-03` | **Değiştirici Gruplar Yöneticisi** | Restoran Yöneticisi, Müdür | Değiştirici gruplar oluşturun, min/maks seçimlerini ayarlayın, öğelere atayın. | Değiştirici grupları tablosu, bağlantılı öğeler, değiştirici fiyatlandırması. |
 | `ADM-04` | **Zemin ve Masa Düzeni** | Restoran Yöneticisi, Müdür | Yemek alanları oluşturun, masa ekleyin/konumlandırın, masa numaraları atayın. | Görsel tuval veya ızgara, masa kapasitesi, alan sekmeleri. |
 | `ADM-05` | **QR Kod Oluşturucu** | Restoran Yöneticisi, Müdür | Masa QR kodları oluşturun, baskıya hazır olarak indirin PDF/SVG olarak topluca. | Masa listesi, QR önizlemesi, toplu indirme CTA, özel markalama seçenekleri. |
-| `ADM-06` | **Personel ve Roller Dizini** | Restoran Yöneticisi, Müdür | Personeli davet edin, rolleri atayın, ayarlayın/sıfırlayın 4-haneli PIN'ler. | Kullanıcı listesi, atanan roller, aktif durum, şube ataması. |
+| `ADM-06` | **Personel ve Roller Dizini** | Restoran Yöneticisi, Müdür | Personeli davet edin, adını ve rolünü düzenleyin, 4 haneli PIN belirleyin, erişimi kapatın. | Personel listesi, davet ve PIN durumu. Faz 14'te tamamlandı. |
+| `ADM-15` | **Davet ve Parola Bağlantıları** | Davet edilen veya parolasını unutan personel | Daveti kabul edin, yeni parola belirleyin, sıfırlama bağlantısı isteyin. | Parola formu, geçersiz/süresi dolmuş bağlantı durumu. Faz 14'te tamamlandı. |
 | `ADM-07` | **Yazıcılar ve Yönlendirme** | Restoran Yöneticisi, Müdür | Köprü ve ağ yazıcılarını ekleyin, istasyonları ve hesap dökümünü yazıcılara bağlayın, test baskısı alın. | Köprü bağlantı durumu, tek kullanımlık anahtar, yazıcı IP/portu, yedek yazıcı. Faz 12'de tamamlandı. |
-| `ADM-08` | **Finansal ve Z Raporları** | Restoran Yöneticisi, Müdür | Günlük satışları, gün sonu Z raporunu, vergi özetlerini dışa aktarın. | Günlük ciro, ödeme kırılımı (Nakit, Kart), indirim toplamları. |
+| `ADM-08` | **Finansal ve Z Raporları** | Restoran Yöneticisi, Müdür | Dönem satışını, vergi ve tahsilatı inceleyin, CSV indirin, Z raporlarına bakın. | Gün/saat grafikleri, ödeme kırılımı, şube karşılaştırması. Faz 14'te tamamlandı. |
 | `ADM-09` | **Marka ve Şube Teması** | Restoran Yöneticisi, Müdür | Renkleri, logoyu, kenarlık yarıçapını özelleştirin, kontrol edin WCAG kontrastını. | Palet girişleri, kontrast rozeti, belirteç önizlemesi, sıfırlama düğmesi. |
 | `ADM-10` | **Gezinme Yapılandırması** | Restoran Yöneticisi | Yönetici gezinme öğelerini etkinleştirin/devre dışı bırakın, etiketleri özelleştirin. | Rota kontrol listesi, ekran etiketleri, sipariş kontrolleri. |
 | `ADM-11` | **Şube Ayarları ve Saatleri**| Restoran Yöneticisi, Müdür | Para birimini, saat dilimini, temel vergi/hizmet oranlarını, haftalık saatleri yapılandırın. | Fiyat girişleri, vergi dahil etme anahtarı, çalışma saatleri programı. |

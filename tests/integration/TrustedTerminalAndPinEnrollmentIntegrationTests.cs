@@ -27,7 +27,7 @@ public class TrustedTerminalAndPinEnrollmentIntegrationTests : IClassFixture<Tes
     }
 
     private (HttpClient Client, Mock<ITrustedTerminalService> TerminalService, Mock<IStaffPinAuthService> PinService, Mock<ITokenRevocationValidator> Validator)
-        CreateTestEnvironment()
+        CreateTestEnvironment(bool hasMembership = false)
     {
         var mockTerminalService = new Mock<ITrustedTerminalService>();
         var mockPinService = new Mock<IStaffPinAuthService>();
@@ -49,6 +49,8 @@ public class TrustedTerminalAndPinEnrollmentIntegrationTests : IClassFixture<Tes
             {
                 services.AddScoped(_ => mockTerminalService.Object);
                 services.AddScoped(_ => mockPinService.Object);
+                // Üyelik denetiminin kendisi StaffDirectoryIntegrationTests içinde gerçek veritabanıyla sınanır.
+                if (hasMembership) services.AddScoped(_ => Mock.Of<IStaffIdentityService>());
                 services.AddScoped(_ => mockValidator.Object);
             });
         });
@@ -246,7 +248,7 @@ public class TrustedTerminalAndPinEnrollmentIntegrationTests : IClassFixture<Tes
     [Fact]
     public async Task SetStaffPin_WhenSelfUser_Returns200()
     {
-        var (client, _, mockPinService, _) = CreateTestEnvironment();
+        var (client, _, mockPinService, _) = CreateTestEnvironment(hasMembership: true);
         var userId = Guid.NewGuid();
         var tenantId = Guid.NewGuid();
         var branchId = Guid.NewGuid();
@@ -283,7 +285,7 @@ public class TrustedTerminalAndPinEnrollmentIntegrationTests : IClassFixture<Tes
     [Fact]
     public async Task SetStaffPin_WhenInvalidPin_Returns400()
     {
-        var (client, _, mockPinService, _) = CreateTestEnvironment();
+        var (client, _, mockPinService, _) = CreateTestEnvironment(hasMembership: true);
         var userId = Guid.NewGuid();
         var tenantId = Guid.NewGuid();
         var branchId = Guid.NewGuid();

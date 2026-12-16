@@ -40,6 +40,10 @@ public class UserMembershipConfiguration : IEntityTypeConfiguration<UserMembersh
                 value => value.HasValue ? new BranchId(value.Value) : null)
             .IsRequired(false);
 
+        builder.Property(m => m.DisplayName)
+            .HasColumnName("display_name")
+            .HasMaxLength(UserMembership.MaxDisplayNameLength);
+
         builder.Property(m => m.Status)
             .HasColumnName("status")
             .HasConversion<int>()

@@ -79,6 +79,7 @@ export interface StaffMember {
   userId: string;
   email: string;
   role: string;
+  displayName?: string | null;
 }
 
 export const fetchBranchStaff = async (branchId: string, signal?: AbortSignal): Promise<StaffMember[]> =>

@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Button, FormField, Input, Select } from '@restaurant-order/ui';
 import { ApplyDiscountRequest, BillPaymentDto, RefundPaymentRequest, SupervisorApproval } from '@restaurant-order/contracts';
+import { SupervisorSelect } from '../auth/SupervisorSelect';
 import { formatMoney, parseMoney, toMoneyInput } from './money';
 
 interface CommonProps {
   /** Oturumdaki rol yetkili değilse şube müdürünün kimliği ve PIN'i istenir. */
   needsApproval: boolean;
+  branchId: string;
   currency: string;
   isBusy: boolean;
   onCancel: () => void;
@@ -19,7 +21,7 @@ export type ManagerActionFormProps = CommonProps &
 
 /** İndirim ve iade: ikisi de gerekçe ve yönetici yetkisi ister. */
 export const ManagerActionForm: React.FC<ManagerActionFormProps> = (props) => {
-  const { needsApproval, currency, isBusy, onCancel } = props;
+  const { needsApproval, branchId, currency, isBusy, onCancel } = props;
   const payment = props.action === 'refund' ? props.payment : null;
   const refundable = payment ? payment.amountMinorUnits - payment.refundedAmountMinorUnits : 0;
   const refundableTip = payment ? payment.tipMinorUnits - payment.refundedTipMinorUnits : 0;
@@ -38,7 +40,7 @@ export const ManagerActionForm: React.FC<ManagerActionFormProps> = (props) => {
     const amount = parseMoney(value);
     const tipAmount = refundableTip > 0 ? parseMoney(tip) : 0;
     if (!reason.trim()) return setError('Gerekçe yazın.');
-    if (needsApproval && (!managerId.trim() || pin.length !== 4)) return setError('Yönetici kimliği ve 4 haneli PIN gerekli.');
+    if (needsApproval && (!managerId.trim() || pin.length !== 4)) return setError('Onay verecek müdürü seçin ve 4 haneli PIN girin.');
     const approval: SupervisorApproval = needsApproval ? { supervisorUserId: managerId.trim(), supervisorPin: pin } : {};
 
     let saved: boolean;
@@ -83,8 +85,8 @@ export const ManagerActionForm: React.FC<ManagerActionFormProps> = (props) => {
       </FormField>
       {needsApproval && (
         <>
-          <FormField id="manager-action-user" label="Yönetici kullanıcı kimliği">
-            <Input value={managerId} autoComplete="off" onChange={(e) => setManagerId(e.target.value)} />
+          <FormField id="manager-action-user" label="Onay verecek müdür">
+            <SupervisorSelect branchId={branchId} value={managerId} onChange={setManagerId} />
           </FormField>
           <FormField id="manager-action-pin" label="Yönetici PIN'i">
             <Input type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))} />
