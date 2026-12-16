@@ -44,6 +44,22 @@ public class StaffServiceRequestEndpointsIntegrationTests : IClassFixture<Testco
         await context.Database.MigrateAsync();
     }
 
+    /// <summary>
+    /// Kurulum isteğini gönderir; başarısız yanıtı (ProblemDetails) hedef DTO'ya çözmeye çalışmak yerine
+    /// durum kodu ve gövdeyle açıkça başarısız olur.
+    /// </summary>
+    private static async Task<T> SendSetupAsync<T>(HttpClient client, HttpRequestMessage request)
+    {
+        var response = await client.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.True(
+            response.IsSuccessStatusCode,
+            $"Kurulum isteği başarısız: {request.Method} {request.RequestUri} -> {(int)response.StatusCode} {body}");
+        var result = JsonSerializer.Deserialize<T>(body, JsonOptions);
+        Assert.NotNull(result);
+        return result;
+    }
+
     private async Task<(Guid tenantId, Guid branchId, string adminToken, string waiterToken, Guid tableId, Guid sessionId)> SetupBranchAndSessionAsync(
         HttpClient client,
         string suffix)
@@ -54,27 +70,29 @@ public class StaffServiceRequestEndpointsIntegrationTests : IClassFixture<Testco
 
         var brandReq = RestaurantConfigTestHelpers.CreateAuthenticatedRequest(HttpMethod.Post, "/api/v1/restaurant-config/brands", adminToken);
         brandReq.Content = JsonContent.Create(new CreateBrandApiRequest($"Brand {suffix}", $"b-{suffix}-{Guid.NewGuid():N}"));
-        var brand = await (await client.SendAsync(brandReq)).Content.ReadFromJsonAsync<BrandDto>();
+        var brand = await SendSetupAsync<BrandDto>(client, brandReq);
 
         var branchReq = RestaurantConfigTestHelpers.CreateAuthenticatedRequest(HttpMethod.Post, "/api/v1/restaurant-config/branches", adminToken);
-        branchReq.Content = JsonContent.Create(new CreateBranchApiRequest(brand!.Id, $"Branch {suffix}", $"br-{suffix}-{Guid.NewGuid():N}", "Europe/Istanbul", "TRY"));
-        var branch = await (await client.SendAsync(branchReq)).Content.ReadFromJsonAsync<BranchDto>();
+        branchReq.Content = JsonContent.Create(new CreateBranchApiRequest(brand.Id, $"Branch {suffix}", $"br-{suffix}-{Guid.NewGuid():N}", "Europe/Istanbul", "TRY"));
+        var branch = await SendSetupAsync<BranchDto>(client, branchReq);
 
-        var areaReq = RestaurantConfigTestHelpers.CreateAuthenticatedRequest(HttpMethod.Post, $"/api/v1/restaurant-config/branches/{branch!.Id}/dining-areas", adminToken);
-        areaReq.Content = JsonContent.Create(new CreateDiningAreaApiRequest("Main Area", $"MA-{suffix}", "Main area", 1));
-        var area = await (await client.SendAsync(areaReq)).Content.ReadFromJsonAsync<DiningAreaDto>();
+        // AreaType, DiningAreaType enum adlarından biri olmalıdır; geçersiz değer 400 döndürür.
+        var areaReq = RestaurantConfigTestHelpers.CreateAuthenticatedRequest(HttpMethod.Post, $"/api/v1/restaurant-config/branches/{branch.Id}/dining-areas", adminToken);
+        areaReq.Content = JsonContent.Create(new CreateDiningAreaApiRequest("Main Area", $"ma-{suffix}-{Guid.NewGuid():N}", "Indoor", 1));
+        var area = await SendSetupAsync<DiningAreaDto>(client, areaReq);
 
         var tableReq = RestaurantConfigTestHelpers.CreateAuthenticatedRequest(HttpMethod.Post, $"/api/v1/floor/branches/{branch.Id}/tables", adminToken);
-        tableReq.Content = JsonContent.Create(new CreateTableRequest(area!.Id, $"T-{suffix}", $"Table {suffix}", 4));
-        var table = await (await client.SendAsync(tableReq)).Content.ReadFromJsonAsync<RestaurantTableDto>();
+        tableReq.Content = JsonContent.Create(new CreateTableApiRequest(area.Id, $"T-{suffix}", $"Table {suffix}", 4));
+        var table = await SendSetupAsync<RestaurantTableDto>(client, tableReq);
 
-        var sessionReq = RestaurantConfigTestHelpers.CreateAuthenticatedRequest(HttpMethod.Post, $"/api/v1/floor/branches/{branch.Id}/tables/{table!.Id}/sessions", adminToken);
+        var sessionReq = RestaurantConfigTestHelpers.CreateAuthenticatedRequest(HttpMethod.Post, $"/api/v1/floor/branches/{branch.Id}/tables/{table.Id}/sessions", adminToken);
         sessionReq.Content = JsonContent.Create(new OpenDiningSessionRequest(2));
-        var session = await (await client.SendAsync(sessionReq)).Content.ReadFromJsonAsync<DiningSessionDto>();
+        var session = await SendSetupAsync<DiningSessionDto>(client, sessionReq);
 
-        var activateReq = RestaurantConfigTestHelpers.CreateAuthenticatedRequest(HttpMethod.Post, $"/api/v1/floor/branches/{branch.Id}/sessions/{session!.Id}/activate", adminToken);
+        var activateReq = RestaurantConfigTestHelpers.CreateAuthenticatedRequest(HttpMethod.Post, $"/api/v1/floor/branches/{branch.Id}/sessions/{session.Id}/activate", adminToken);
         activateReq.Headers.Add("If-Match", $"\"{session.ConcurrencyToken}\"");
-        await client.SendAsync(activateReq);
+        var activateResp = await client.SendAsync(activateReq);
+        Assert.True(activateResp.IsSuccessStatusCode, $"Oturum aktifleştirme başarısız: {(int)activateResp.StatusCode} {await activateResp.Content.ReadAsStringAsync()}");
 
         var waiterToken = RestaurantConfigTestHelpers.GenerateToken(
             Guid.NewGuid(),
@@ -130,6 +148,16 @@ public class StaffServiceRequestEndpointsIntegrationTests : IClassFixture<Testco
         var crossReq = RestaurantConfigTestHelpers.CreateAuthenticatedRequest(HttpMethod.Get, $"/api/v1/floor/branches/{b1}/service-requests", waiter2Token);
         var crossResp = await client.SendAsync(crossReq);
         Assert.Equal(HttpStatusCode.Forbidden, crossResp.StatusCode);
+
+        // Kat planı durumu da aynı sınırı uygular: başka işletmenin garsonu 403, kimliksiz istek 401 (500 değil) alır.
+        var crossStatusReq = RestaurantConfigTestHelpers.CreateAuthenticatedRequest(HttpMethod.Get, $"/api/v1/floor/branches/{b1}/status", waiter2Token);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.SendAsync(crossStatusReq)).StatusCode);
+
+        var anonymousStatusResp = await client.GetAsync($"/api/v1/floor/branches/{b1}/status");
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymousStatusResp.StatusCode);
+
+        var ownStatusReq = RestaurantConfigTestHelpers.CreateAuthenticatedRequest(HttpMethod.Get, $"/api/v1/floor/branches/{b1}/status", waiter1Token);
+        Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(ownStatusReq)).StatusCode);
     }
 
     [Fact]

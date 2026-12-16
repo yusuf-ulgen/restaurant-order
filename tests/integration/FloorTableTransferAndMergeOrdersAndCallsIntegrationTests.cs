@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using RestaurantOrder.Api.Floor;
 using RestaurantOrder.Api.RestaurantConfig;
 using RestaurantOrder.Application.Floor;
@@ -71,6 +72,41 @@ public class FloorTableTransferAndMergeOrdersAndCallsIntegrationTests : IClassFi
         return (tenantId, branch.Id, adminToken, t1!.Id, t2!.Id, t3!.Id);
     }
 
+    /// <summary>
+    /// order_items.menu_item_id yabancı anahtarını karşılamak için gerçek bir menü ürünü tohumlar.
+    /// </summary>
+    private async Task<Guid> SeedMenuItemAsync(Guid tenantId, Guid branchId)
+    {
+        var menuId = Guid.NewGuid();
+        var categoryId = Guid.NewGuid();
+        var menuItemId = Guid.NewGuid();
+
+        await using var conn = new NpgsqlConnection(_fixture.DatabaseConnectionString);
+        await conn.OpenAsync();
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            INSERT INTO tenancy.menus (id, tenant_id, branch_id, name, slug, status, sort_order, created_at, concurrency_token)
+            VALUES (@menuId, @tenantId, @branchId, 'Main Menu', @menuSlug, 1, 1, NOW(), gen_random_uuid());
+
+            INSERT INTO tenancy.menu_categories (id, tenant_id, branch_id, menu_id, name, slug, sort_order, is_active, created_at, concurrency_token)
+            VALUES (@categoryId, @tenantId, @branchId, @menuId, 'Mains', @catSlug, 1, true, NOW(), gen_random_uuid());
+
+            INSERT INTO tenancy.menu_items (id, tenant_id, branch_id, menu_id, category_id, name, slug, base_price_minor_units, sort_order, is_active, created_at, concurrency_token)
+            VALUES (@menuItemId, @tenantId, @branchId, @menuId, @categoryId, 'Test Item', @itemSlug, 2500, 1, true, NOW(), gen_random_uuid());
+        ";
+        cmd.Parameters.AddWithValue("tenantId", tenantId);
+        cmd.Parameters.AddWithValue("branchId", branchId);
+        cmd.Parameters.AddWithValue("menuId", menuId);
+        cmd.Parameters.AddWithValue("menuSlug", $"m-{Guid.NewGuid():N}");
+        cmd.Parameters.AddWithValue("categoryId", categoryId);
+        cmd.Parameters.AddWithValue("catSlug", $"c-{Guid.NewGuid():N}");
+        cmd.Parameters.AddWithValue("menuItemId", menuItemId);
+        cmd.Parameters.AddWithValue("itemSlug", $"i-{Guid.NewGuid():N}");
+        await cmd.ExecuteNonQueryAsync();
+
+        return menuItemId;
+    }
+
     [Fact]
     public async Task Transfer_WithOrdersAndCalls_UpdatesOrderTableAndServiceRequestTable()
     {
@@ -87,6 +123,7 @@ public class FloorTableTransferAndMergeOrdersAndCallsIntegrationTests : IClassFi
         Assert.NotNull(session);
 
         // Seed a direct order and service request for this session
+        var menuItemId = await SeedMenuItemAsync(tenantId, branchId);
         var options = new DbContextOptionsBuilder<RestaurantOrderDbContext>()
             .UseNpgsql(_fixture.DatabaseConnectionString)
             .Options;
@@ -96,15 +133,13 @@ public class FloorTableTransferAndMergeOrdersAndCallsIntegrationTests : IClassFi
         var item1 = OrderItem.Create(
             orderId,
             new Domain.Tenants.TenantId(tenantId),
-            new Domain.Catalog.MenuItemId(Guid.NewGuid()),
+            new Domain.Catalog.MenuItemId(menuItemId),
             null,
             "Adana Kebap",
             null,
             1,
             25000L,
             2000);
-        item1.StartPreparation();
-        item1.MarkReady();
 
         var order = Order.CreateSubmitted(
             new Domain.Tenants.TenantId(tenantId),
@@ -116,6 +151,9 @@ public class FloorTableTransferAndMergeOrdersAndCallsIntegrationTests : IClassFi
             Currency.Default,
             $"key-trans-{Guid.NewGuid():N}",
             new[] { item1 });
+        // Kalemler siparişle birlikte Submitted olur; hazırlık geçişleri sipariş üzerinden yapılır.
+        order.StartPreparation();
+        order.MarkReady();
         db.Orders.Add(order);
 
         var sRequest = Domain.Floor.ServiceRequest.Create(
@@ -140,10 +178,10 @@ public class FloorTableTransferAndMergeOrdersAndCallsIntegrationTests : IClassFi
 
         // 3. Verify order and service request table reference was updated in DB
         await using var verifyDb = new RestaurantOrderDbContext(options);
-        var updatedOrder = await verifyDb.Orders.FirstAsync(o => o.Id == order.Id);
+        var updatedOrder = await verifyDb.Orders.IgnoreQueryFilters().FirstAsync(o => o.Id == order.Id);
         Assert.Equal(t2Id, updatedOrder.TableId.Value);
 
-        var updatedSr = await verifyDb.ServiceRequests.FirstAsync(sr => sr.Id == sRequest.Id);
+        var updatedSr = await verifyDb.ServiceRequests.IgnoreQueryFilters().FirstAsync(sr => sr.Id == sRequest.Id);
         Assert.Equal(t2Id, updatedSr.TableId.Value);
 
         // 4. Verify ready items API resolves the item under Table 2
@@ -152,7 +190,26 @@ public class FloorTableTransferAndMergeOrdersAndCallsIntegrationTests : IClassFi
         Assert.Equal(HttpStatusCode.OK, readyRes.StatusCode);
         var readyItems = await readyRes.Content.ReadFromJsonAsync<List<ReadyOrderItemDto>>();
         Assert.NotNull(readyItems);
-        Assert.Contains(readyItems, item => item.ItemId == order.Items.First().Id.Value);
+        var readyItemId = order.Items.First().Id.Value;
+        var readyItem = Assert.Single(readyItems, item => item.ItemId == readyItemId);
+        Assert.Equal("T-202", readyItem.TableNumber);
+        Assert.Equal("Ready", readyItem.Status);
+
+        // 5. Regresyon: filtresiz, oturum filtreli ve eski masa filtreli sorgular gerçek PostgreSQL'de
+        //    SQL'e çevrilebilmeli (önceden 500 dönüyordu) ve doğru kapsamı döndürmeli.
+        async Task<List<ReadyOrderItemDto>> GetReadyAsync(string query)
+        {
+            var req = RestaurantConfigTestHelpers.CreateAuthenticatedRequest(HttpMethod.Get, $"/api/v1/floor/branches/{branchId}/orders/ready-items{query}", token);
+            var res = await client.SendAsync(req);
+            Assert.True(res.StatusCode == HttpStatusCode.OK, $"ready-items{query} -> {(int)res.StatusCode} {await res.Content.ReadAsStringAsync()}");
+            return (await res.Content.ReadFromJsonAsync<List<ReadyOrderItemDto>>())!;
+        }
+
+        Assert.Contains(await GetReadyAsync(string.Empty), item => item.ItemId == readyItemId);
+        Assert.Contains(await GetReadyAsync($"?sessionId={session.Id}"), item => item.ItemId == readyItemId);
+        Assert.Contains(await GetReadyAsync($"?sessionId={session.Id}&tableId={t2Id}&limit=1&offset=0"), item => item.ItemId == readyItemId);
+        Assert.DoesNotContain(await GetReadyAsync($"?tableId={t1Id}"), item => item.ItemId == readyItemId);
+        Assert.Empty(await GetReadyAsync($"?sessionId={Guid.NewGuid()}"));
     }
 
     [Fact]
@@ -176,6 +233,7 @@ public class FloorTableTransferAndMergeOrdersAndCallsIntegrationTests : IClassFi
         var targetSession = await (await client.SendAsync(open2Req)).Content.ReadFromJsonAsync<DiningSessionDto>();
         Assert.NotNull(targetSession);
 
+        var menuItemId = await SeedMenuItemAsync(tenantId, branchId);
         var options = new DbContextOptionsBuilder<RestaurantOrderDbContext>()
             .UseNpgsql(_fixture.DatabaseConnectionString)
             .Options;
@@ -186,7 +244,7 @@ public class FloorTableTransferAndMergeOrdersAndCallsIntegrationTests : IClassFi
         var tItem1 = OrderItem.Create(
             tOrd1Id,
             new Domain.Tenants.TenantId(tenantId),
-            new Domain.Catalog.MenuItemId(Guid.NewGuid()),
+            new Domain.Catalog.MenuItemId(menuItemId),
             null,
             "Ayran",
             null,
@@ -211,7 +269,7 @@ public class FloorTableTransferAndMergeOrdersAndCallsIntegrationTests : IClassFi
         var sItem1 = OrderItem.Create(
             sOrd1Id,
             new Domain.Tenants.TenantId(tenantId),
-            new Domain.Catalog.MenuItemId(Guid.NewGuid()),
+            new Domain.Catalog.MenuItemId(menuItemId),
             null,
             "Lahmacun",
             null,
@@ -234,7 +292,7 @@ public class FloorTableTransferAndMergeOrdersAndCallsIntegrationTests : IClassFi
         var sItem2 = OrderItem.Create(
             sOrd2Id,
             new Domain.Tenants.TenantId(tenantId),
-            new Domain.Catalog.MenuItemId(Guid.NewGuid()),
+            new Domain.Catalog.MenuItemId(menuItemId),
             null,
             "Künefe",
             null,
@@ -285,6 +343,7 @@ public class FloorTableTransferAndMergeOrdersAndCallsIntegrationTests : IClassFi
         // Target session now has 3 orders: original Round 1, sourceOrder1 as Round 2, sourceOrder2 as Round 3
         await using var verifyDb = new RestaurantOrderDbContext(options);
         var ordersInTargetSession = await verifyDb.Orders
+            .IgnoreQueryFilters()
             .Where(o => o.TenantId == new Domain.Tenants.TenantId(tenantId) &&
                         o.DiningSessionId == new Domain.Floor.DiningSessionId(targetSession.Id))
             .OrderBy(o => o.RoundNumber)
@@ -303,12 +362,12 @@ public class FloorTableTransferAndMergeOrdersAndCallsIntegrationTests : IClassFi
         Assert.Equal(t2Id, ordersInTargetSession[2].TableId.Value);
 
         // Verify active service request from source was moved to target
-        var reassignedSr = await verifyDb.ServiceRequests.FirstAsync(sr => sr.Id == sourceCall.Id);
+        var reassignedSr = await verifyDb.ServiceRequests.IgnoreQueryFilters().FirstAsync(sr => sr.Id == sourceCall.Id);
         Assert.Equal(targetSession.Id, reassignedSr.DiningSessionId.Value);
         Assert.Equal(t2Id, reassignedSr.TableId.Value);
 
         // Verify source session is closed
-        var closedSource = await verifyDb.DiningSessions.FirstAsync(s => s.Id == new Domain.Floor.DiningSessionId(sourceSession.Id));
+        var closedSource = await verifyDb.DiningSessions.IgnoreQueryFilters().FirstAsync(s => s.Id == new Domain.Floor.DiningSessionId(sourceSession.Id));
         Assert.Equal(DiningSessionStatus.Closed, closedSource.Status);
     }
 }

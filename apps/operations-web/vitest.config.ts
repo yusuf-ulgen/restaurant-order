@@ -9,7 +9,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/main.tsx', '**/*.d.ts', '**/*.config.*'],
+      // Test yardımcıları ürün kodu değildir; kapsam oranını şişirmemesi için ölçüm dışı tutulur.
+      exclude: ['src/main.tsx', '**/*.d.ts', '**/*.config.*', 'src/**/__tests__/**'],
       thresholds: {
         lines: 80,
         functions: 80,

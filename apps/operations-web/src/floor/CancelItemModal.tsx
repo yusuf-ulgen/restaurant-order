@@ -52,7 +52,9 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
 
   if (!isOpen) return null;
 
-  const finalReason = customReason.trim() ? customReason.trim() : selectedReason;
+  // "Diğer" seçildiğinde yalnızca yazılan özel gerekçe geçerlidir; boşsa denetim kaydına anlamsız
+  // "other" değeri gönderilmez. Hazır gerekçe seçiliyken eski özel metin de kullanılmaz.
+  const finalReason = selectedReason === 'other' ? customReason.trim() : selectedReason;
 
   const handleCancel = async () => {
     if (!finalReason) {

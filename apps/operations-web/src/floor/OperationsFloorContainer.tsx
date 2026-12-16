@@ -88,7 +88,10 @@ export const OperationsFloorContainer: React.FC<OperationsFloorContainerProps> =
         }
       }
     } finally {
-      if (isMountedRef.current && currentGeneration === requestGenerationRef.current && !isBackground) {
+      // En güncel istek hangi türde olursa olsun yükleme durumunu kapatır. Aksi halde ön plan
+      // yüklemesi sürerken gelen arka plan yenilemesi (ör. realtime resync) onu geçersiz kılar,
+      // `isLoading` hiç kapanmaz ve masa kartları kalıcı olarak devre dışı kalır.
+      if (isMountedRef.current && currentGeneration === requestGenerationRef.current) {
         setIsLoading(false);
       }
     }

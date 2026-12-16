@@ -106,7 +106,8 @@ export async function seedCustomerExperienceScenario(
   }
 
   // 2. Table
-  const uniqueTableNumber = `E2E-${Math.floor(1000 + Math.random() * 9000)}`;
+  // Paylaşılan şubede masa numarası çakışmasını (409) önlemek için rastgele 4 hane yerine UUID parçası kullanılır.
+  const uniqueTableNumber = `E2E-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
   const tableRes = await request.post(`/api/v1/floor/branches/${branchId}/tables`, {
     headers: authHeaders,
     data: {

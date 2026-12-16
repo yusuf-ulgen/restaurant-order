@@ -143,6 +143,51 @@ describe('WAIT-02 OperationsFloorContainer Loop & Selection Regression Tests', (
     });
   });
 
+  it('re-enables table cards when a background refresh supersedes the initial foreground load', async () => {
+    let refreshFloorCallback: (() => Promise<void>) | undefined;
+    const pendingStatusResolvers: Array<(val: Response) => void> = [];
+    const statusBody = JSON.stringify({ branchId: 'branch-1', tables: mockTablesInit });
+
+    vi.spyOn(global, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : (input as Request).url;
+      if (url.includes('/status')) {
+        return new Promise<Response>((resolve) => {
+          pendingStatusResolvers.push(resolve);
+        });
+      }
+      if (url.includes('/dining-areas')) {
+        return new Response(JSON.stringify(mockAreas), { status: 200 });
+      }
+      return new Response(JSON.stringify({}), { status: 200 });
+    });
+
+    render(
+      <OperationsFloorContainer
+        branchId="branch-1"
+        onRegisterRefreshFloor={(fn) => {
+          refreshFloorCallback = fn;
+        }}
+      />
+    );
+
+    // İlk (ön plan) yükleme sürerken realtime resync arka plan yenilemesi başlatır.
+    await waitFor(() => expect(pendingStatusResolvers.length).toBe(1));
+    expect(refreshFloorCallback).toBeDefined();
+    const backgroundRefresh = refreshFloorCallback!();
+    await waitFor(() => expect(pendingStatusResolvers.length).toBe(2));
+
+    // Önce geçersiz kılınan ön plan yanıtı, sonra güncel arka plan yanıtı döner.
+    pendingStatusResolvers[0]!(new Response(statusBody, { status: 200 }));
+    pendingStatusResolvers[1]!(new Response(statusBody, { status: 200 }));
+    await backgroundRefresh;
+
+    // Masa kartları kalıcı olarak devre dışı kalmamalı; dokunulabilir olmalıdır.
+    const tableBtn = await screen.findByRole('button', { name: /^B-1/ });
+    await waitFor(() => {
+      expect(tableBtn.hasAttribute('disabled')).toBe(false);
+    });
+  });
+
   it('discards stale slower HTTP responses and does not overwrite newer floor snapshot', async () => {
     let resolveSlowRequest: ((val: Response) => void) | undefined;
 
