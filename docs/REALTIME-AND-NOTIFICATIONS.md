@@ -44,6 +44,7 @@ Olaylar standart, sürümlenmiş JSON zarfı (`EventEnvelope`) kullanır:
 | `table.service_request_status_changed` | Garson | Müşteri QR, salon | `service_request_id`, `table_id`, `new_status` (`Acknowledged`, `Resolved`, `Cancelled`) |
 | `menu.item_availability_changed` | Yönetim, mutfak | Müşteri QR, salon, istasyon | `item_id`, `item_variant_id`, `is_available`, `reason_code` |
 | `table.session_closed` | Kasa, garson | Müşteri QR, yönetim | `dining_session_id`, `table_id`, `closed_at_utc` |
+| `bill.updated` | Kasa, garson, yönetim | Salon, müşteri QR | `dining_session_id`, `status`, `balance_minor_units`, `updated_at_utc`; indirim, ödeme ve iadede yayınlanır |
 | `catalog.policy_invalidated` | Yönetim | Müşteri QR | `policy_fingerprint`, `invalidated_at_utc` (fiyat/politika yeniden onay tetikleyicisi) |
 | `kds.ticket_bumped` | KDS | Salon, istasyonlar | `ticket_id`, `table_id`, `station` (`Kitchen`/`Bar`), `bumped_at_utc`; fişin kalan tüm kalemleri hazır olunca yayınlanır |
 | `table.session_transferred`, `table.session_merged` | Salon | Salon, istasyonlar | Fişlerin güncel masayı göstermesi için istasyonlara da iletilir |

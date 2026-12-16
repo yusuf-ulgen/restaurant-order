@@ -104,6 +104,8 @@ public static class SecurityAuditEventType
     public const string DiningSessionActivated = "dining_session_activated";
     public const string DiningSessionBillRequested = "dining_session_bill_requested";
     public const string DiningSessionClosed = "dining_session_closed";
+    public const string DiningSessionClaimed = "dining_session_claimed";
+    public const string BillDiscountChanged = "bill_discount_changed";
     public const string TableQrRotated = "table_qr_rotated";
     public const string QrExchanged = "qr_exchanged";
 

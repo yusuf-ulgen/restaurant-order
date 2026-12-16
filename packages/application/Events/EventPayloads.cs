@@ -71,6 +71,16 @@ public record TableSessionClosedEventData(
 );
 
 /// <summary>
+/// Data payload for 'bill.updated' event: a discount, payment or refund changed the session's bill.
+/// </summary>
+public record BillUpdatedEventData(
+    [property: JsonPropertyName("dining_session_id")] Guid DiningSessionId,
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("balance_minor_units")] long BalanceMinorUnits,
+    [property: JsonPropertyName("updated_at_utc")] DateTimeOffset UpdatedAtUtc
+);
+
+/// <summary>
 /// Data payload for 'catalog.policy_invalidated' event.
 /// </summary>
 public record CatalogPolicyInvalidatedEventData(

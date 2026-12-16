@@ -114,12 +114,10 @@ Bu masa/sipariş/hesap akışları planlanan fazları anlatır; uygulanmış uç
        |                 +--+
        | (Kalan borç ödenir)
        v
- [ FULLY_PAID ]
-       |
-       | (Yönetici iadeyi onaylar)
-       v
-  [ REFUNDED ]
+ [ FULLY_PAID ] --- (Masa kapatılır) ---> hesap kesinleşir
 ```
+
+> Faz 13'te uygulandı (`BillStatus`: `Open`, `PartiallyPaid`, `Paid`, `Voided`). Ayrı `REFUNDED` durumu yoktur; iade, ödemeye bağlı değiştirilemez kayıttır ([ADR-0014](./adr/0014-bill-money-and-payment-model.md), `PROPOSED`).
 
 | Mevcut Durum | Olay / Tetikleyici | Sonraki Durum | Koruma Koşulları ve Kurallar |
 | :--- | :--- | :--- | :--- |
@@ -127,7 +125,7 @@ Bu masa/sipariş/hesap akışları planlanan fazları anlatır; uygulanmış uç
 | `OPEN` | `RECEIVE_FULL_PAYMENT` | `FULLY_PAID` | Ödeme kalan borca eşittir. |
 | `PARTIALLY_PAID` | `RECEIVE_PARTIAL_PAYMENT` | `PARTIALLY_PAID` | Ödeme sıfırdan büyük ve kalan borçtan küçüktür; yöntem yetkisi ve kapsam denetlenir. |
 | `PARTIALLY_PAID`| `RECEIVE_REMAINING` | `FULLY_PAID` | Kalan borç 0.00 olur. |
-| `FULLY_PAID` | `AUTHORIZE_REFUND` | `REFUNDED` | Yönetici PIN doğrulaması ve denetim izi gerekir. |
+| `PARTIALLY_PAID`, `FULLY_PAID` | `AUTHORIZE_REFUND` | `OPEN` veya `PARTIALLY_PAID` | Yönetici yetkisi veya PIN onayı gerekir. Borç iade kadar yeniden doğar. Kesinleşmiş hesabın durumu değişmez. |
 | `OPEN` | `VOID_SESSION` | `VOIDED` | Yalnızca bütün siparişler iptal edilmişse ve borç 0.00 ise. |
 
 ---
@@ -164,7 +162,7 @@ Teknik varlık adları: sipariş `Order`, sipariş kalemi `OrderItem`.
 | :--- | :--- | :--- | :--- | :--- |
 | `OPEN` (1) | `ACTIVATE_SESSION` | `ACTIVE` (2) | Sistem, Garson, Kasa | Yalnızca `Open` durumundaki oturumlar aktif edilebilir (`Activate()`). |
 | `ACTIVE` (2) | `REQUEST_BILL` | `BILL_REQUESTED` (3) | Müşteri, Garson, Kasa | Misafir veya personel hesap talebinde bulunur (`RequestBill()`). Yalnızca `Active` durumunda çağrılabilir. |
-| `BILL_REQUESTED` (3) | `CLOSE_SESSION` | `CLOSED` (4) | Garson, Kasa, Müdür | Hesap kapatma tamamlanır (`Close(reason)`). Son durumdur (terminal). |
+| `BILL_REQUESTED` (3) | `CLOSE_SESSION` | `CLOSED` (4) | Garson, Kasa, Müdür | Servis edilmemiş kalem ve borç kalmamalıdır (aksi halde 409). Hesap kesinleşir, açık servis çağrıları tamamlanır. Son durumdur (terminal). |
 
 ### DiningSession Değişmezleri:
 1. **Doğrusal Yaşam Döngüsü ve Zaman Damgası Kısıtları:** Oturum kesin olarak `Open (1) -> Active (2) -> BillRequested (3) -> Closed (4)` doğrusal akışını izler. Atlamalı doğrudan geçişler (`Open -> Closed`, `Active -> Closed` veya `BillRequested -> Active`) alan modelinde bulunmaz ve veritabanı check constraint'i `ck_dining_sessions_status_timestamps` ile zorunlu kılınır:

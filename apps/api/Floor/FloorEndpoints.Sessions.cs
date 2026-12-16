@@ -237,6 +237,30 @@ public static class FloorSessionEndpoints
         .WithName("RequestSessionBill")
         .WithSummary("Transition dining session from Active to BillRequested");
 
+        branchGroup.MapPost("/sessions/{sessionId:guid}/claim", async (
+            Guid branchId,
+            Guid sessionId,
+            HttpContext context,
+            IFloorService floorService,
+            ITenantContext tenantContext,
+            IJwtClaimPrincipalParser parser,
+            CancellationToken ct) =>
+        {
+            try
+            {
+                var actor = FloorEndpointHelpers.GetActor(context, parser);
+                var tenantId = FloorEndpointHelpers.ResolveTenantId(tenantContext, actor);
+                return FloorEndpointHelpers.SessionResult(context, await floorService.ClaimSessionAsync(
+                    tenantId, new BranchId(branchId), new DiningSessionId(sessionId), actor, ct));
+            }
+            catch (Exception ex)
+            {
+                return FloorEndpointHelpers.HandleException(ex, context);
+            }
+        })
+        .WithName("ClaimSession")
+        .WithSummary("Assign an unassigned dining session to the calling waiter");
+
         branchGroup.MapPost("/sessions/{sessionId:guid}/close", async (
             Guid branchId,
             Guid sessionId,

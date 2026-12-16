@@ -125,6 +125,13 @@ public interface IFloorService
         AuthenticatedPrincipal actor,
         CancellationToken ct = default);
 
+    Task<DiningSessionDto> ClaimSessionAsync(
+        TenantId tenantId,
+        BranchId branchId,
+        DiningSessionId sessionId,
+        AuthenticatedPrincipal actor,
+        CancellationToken ct = default);
+
     Task<DiningSessionDto> CloseSessionAsync(
         TenantId tenantId,
         BranchId branchId,

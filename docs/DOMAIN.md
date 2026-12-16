@@ -60,11 +60,12 @@
 
 ### 3.6. Hesap, Ödeme ve Bahşiş
 
-- **Bill:** `TableSession` hesabı; iptal edilmemiş kalemler, vergiler, indirimler ve servis ücretlerini toplar.
-- **Payment:** Hesaba karşı tam veya kısmi ödeme. `payment_method`: nakit, harici POS kartı veya dijital ağ geçidi `[Proposed / ADR Required]`.
+- **Bill:** `DiningSession` hesabı; iptal edilmemiş kalemler, vergiler, indirimler ve servis ücretlerini toplar.
+- **BillPayment:** Hesaba karşı değiştirilemez tam veya kısmi ödeme. `payment_method`: nakit, harici POS kartı veya dijital ağ geçidi `[Proposed / ADR Required]`.
 - **Tip:** Belirli garsona veya ortak personel havuzuna ayrılan isteğe bağlı bahşiş.
 - **PlatformCommission:** İşletmenin planına göre platformun tuttuğu işlem ücreti.
-- **Refund:** Kesinleşmiş ödemenin tümünün/kısmının iadesi; yönetici onayı ve denetim izi gerektirir.
+- **BillRefund:** Tek ödemenin tümünün/kısmının değiştirilemez iadesi; yönetici onayı gerektirir.
+- **DayClosing:** Şubenin değiştirilemez gün sonu (Z) raporu; kapsadığı hesap, ödeme ve iadeleri damgalar.
 
 ### 3.7. Kimlik ve Erişim
 

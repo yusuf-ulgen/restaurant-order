@@ -13,6 +13,7 @@ export type RealtimeEventType =
   | 'table.session_transferred'
   | 'table.session_merged'
   | 'catalog.policy_invalidated'
+  | 'bill.updated'
   | 'kds.ticket_bumped';
 
 /**
@@ -96,6 +97,16 @@ export interface TableSessionClosedEventData {
   dining_session_id: string;
   table_id: string;
   closed_at_utc: string;
+}
+
+/**
+ * Payload for 'bill.updated' event: a discount, payment or refund changed the session's bill.
+ */
+export interface BillUpdatedEventData {
+  dining_session_id: string;
+  status: 'Open' | 'PartiallyPaid' | 'Paid' | 'Voided';
+  balance_minor_units: number;
+  updated_at_utc: string;
 }
 
 /**

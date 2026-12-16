@@ -8,7 +8,7 @@ export const VALID_PIN = '1234';
 
 export interface WaiterSessionOptions {
   /** Tohumlanmış şube kapsamlı personel rolü; varsayılan Garson. */
-  role?: 'Waiter' | 'Kitchen' | 'Bar' | 'BranchManager';
+  role?: 'Waiter' | 'Cashier' | 'Kitchen' | 'Bar' | 'BranchManager';
   terminalName?: string;
   /** Çerezdeki personel belirtecinin şube kapsamı; verilmezse senaryonun şubesi kullanılır. */
   tokenBranchId?: string;

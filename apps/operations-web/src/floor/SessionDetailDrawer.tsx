@@ -23,6 +23,7 @@ import {
 import { SessionOrderRoundsList } from './SessionOrderRoundsList';
 import { StaffOrderDrawer } from './StaffOrderDrawer';
 import { CancelItemModal } from './CancelItemModal';
+import { SessionBillPanel } from '../billing/SessionBillPanel';
 import {
   fetchSessionDetail,
   fetchSessionOrders,
@@ -340,7 +341,7 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
               </div>
             )}
 
-            {/* Sipariş Turları & Sipariş Özeti (WAIT-06 Sınırı: Yalnızca Sipariş Toplamı Önizlemesi) */}
+            {/* Sipariş Turları & Sipariş Özeti */}
             <SessionOrderRoundsList
               orders={orders}
               onCancelItem={(ord, it) => setCancellingItemData({ order: ord, item: it })}
@@ -380,11 +381,27 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
                   disabled={isSubmitting}
                   style={{ minHeight: '44px', width: '100%' }}
                 >
-                  {isSubmitting ? <Spinner size="sm" /> : 'Hesap İste (Bill Requested)'}
+                  {isSubmitting ? <Spinner size="sm" /> : 'Hesap İste'}
                 </Button>
               )}
             </div>
           </>
+        )}
+
+        {/* WAIT-06: yükleme dalının dışında durur; salon yenilenirken yarım kalan ödeme formu kaybolmaz. */}
+        {activeSessionId && session?.status === 'BillRequested' && (
+          <SessionBillPanel
+            key={session.id}
+            branchId={branchId}
+            session={session}
+            staffUser={terminalContext.staffUser}
+            revision={tableFloorDto}
+            onSessionChanged={() => loadDetailData(session.id)}
+            onClosed={async () => {
+              await onRefreshFloor();
+              onClose();
+            }}
+          />
         )}
       </div>
 

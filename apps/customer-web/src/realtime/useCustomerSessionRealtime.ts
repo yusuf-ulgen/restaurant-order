@@ -34,7 +34,7 @@ export function useCustomerSessionRealtime({ session, onLeaveSession, refreshMen
         if (menuRefreshTimer.current) clearTimeout(menuRefreshTimer.current);
         menuRefreshTimer.current = setTimeout(() => { void refreshMenu(); }, 50);
       }
-      if (event.event_type === 'order.item_status_changed' || event.event_type === 'order.created') void refreshOrders();
+      if (event.event_type === 'order.item_status_changed' || event.event_type === 'order.created' || event.event_type === 'bill.updated') void refreshOrders();
     },
     onSessionClosed: () => { void unregisterPushDevice(''); onLeaveSession(); },
     onResyncRequired: async () => {

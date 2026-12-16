@@ -85,7 +85,7 @@ Kimlik doğrulama sütunu başlangıç önerisini korur; uygulanmış güvenilir
 1. **Varsayılan ret:** Eşlenmemiş eylem veya eksik yetki claim'i `403 Forbidden` döndürür.
 2. **İşletme sınırı:** A işletmesinin Restoran Admini hiçbir koşulda B'nin verisini okuyamaz veya değiştiremez.
 3. **Müşteri oturumu:** Token tek `table_session_id` ile kriptografik bağlıdır; başka masanın verisini göremez veya siparişini veremez.
-4. **Yönetici onayı:** Hazırlıktaki ürün iptali, hesap indirimi ve iade yönetici PIN doğrulaması gerektirir.
+4. **Yönetici onayı:** Hazırlıktaki ürün iptali, hesap indirimi ve iade yönetici yetkisi gerektirir. Müdür kendi oturumuyla, diğer personel şube müdürünün PIN onayıyla yapar.
 5. **Merkezi yetki kaydı:** `RestaurantOrder.Application.Auth.Permissions` içindeki anahtarlar yukarıdaki makine anahtarlarıyla birebir eşleşir.
 6. **Üyelik yaşam döngüsü:** `UserMembershipStatus` (`Active`, `Suspended`, `Disabled`) işletme üyeliği kapsamındadır. A'daki askıya alma B üyeliğini etkilemez. İlgili üyeliğin askıya alınması/devre dışı bırakılması, o kapsamın oturumlarını tüm örneklerde hemen iptal eder. Şube Müdürü yalnızca atanmış şubenin personelini yönetir; başka şube `403` döndürür.
 7. **Atomik token tüketimi:** Davet ve parola sıfırlama tokenları `UPDATE ... WHERE is_consumed = FALSE RETURNING ...` ile tek atomik adımda tüketilir; eşzamanlı kullanımda yalnızca biri başarılıdır. Ham tokenlar API yanıtına yazılmaz; ayrı güvenli kanaldan iletilir.

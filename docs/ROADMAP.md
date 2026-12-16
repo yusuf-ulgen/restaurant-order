@@ -54,7 +54,7 @@ Faz 10: Garson ve Operasyon [Tamamlandı — PR #28, birleştirme koşulu tam ye
         ↓
 Faz 11: Mutfak/Bar KDS            [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 12: Yazıcı sistemi            [Planlandı — kod yok, ADR-0005 gerekli]
-Faz 13: Hesap, bölüşme ve bahşiş  [Planlandı — kod yok]
+Faz 13: Hesap, bölüşme ve bahşiş  [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 14: Admin ve analitik         [Kısmen — ADM-02..05, 09..14 mevcut]
 Faz 15: Süper Admin               [Planlandı — kod yok]
 Faz 16: Ödeme entegrasyonları     [Planlandı — kod yok, ADR-0006 gerekli]
@@ -204,19 +204,20 @@ Ayrıntı, kanıt ve bilinen sınırlar: [Faz 11 takibi](./PHASE-11-TRACKER.md).
 - [ ] Kategoriden yazıcıya yönlendirme kuralları.
 - [ ] Yük devretme yazdırma arabelleğe alma ve manuel yeniden yazdırma çekmecesi.
 
-### Aşama 13: Hesap Motoru (Durum: Planlandı — kod yok)
-- Mevcut temel: `billing.*` yetki anahtarları, `Tips` / `SplitBilling` özellik bayrakları (varsayılan kapalı), `DiningSession.BillRequested` durumu ve `request-bill` ucu, eşit bölme matematiği ve değişmez testleri (`apps/api/Domain/Pricing/PricingService`, `BillSplitInvariantTests`), [ödeme/bahşiş belgesi](./PAYMENTS-TIPS-COMMISSIONS.md).
-- Eksik: `Bill` aggregate'i, ödeme/bahşiş kayıtları, migrasyon, API, WAIT-06 tahsilat arayüzü ve müşteri hesap görünümü.
-- Ön koşul: R09 (eski `PricingService` `decimal`, sipariş çekirdeği tamsayı küçük birim kullanıyor — ortak para sınırı kararı) ve R11 (kısmi iade için değiştirilemez ödeme/iade kayıt modeli) — [ADR Gerekli].
-- [ ] [Öneri, R04] Pilot için nakit ve harici POS ödemesinin elle kaydı ve oturum kapatma bu fazda; çevrim içi sağlayıcı Faz 16'da.
-- [ ] Fatura oluşturma, ayrıntılı sipariş özetleri ve vergi dökümü.
-- [ ] Fatura bölme matematiği (eşit olarak bölme, öğeye göre bölme, özel tutarları bölme).
-- [ ] Bahşiş tahsis motoru ve personelin vardiya bazında bahşiş takibi.
-- [ ] Gün Sonu Z raporu oluşturma ve denetim mutabakatı.
+### Aşama 13: Hesap Motoru (Durum: Tamamlandı — birleştirme yalnızca tam yeşil CI ile yapılır)
+Ayrıntı, kanıt ve bilinen sınırlar: [Faz 13 takibi](./PHASE-13-TRACKER.md).
+- [x] [R04] Nakit ve harici POS ödemesinin elle kaydı ve oturum kapatma; çevrim içi sağlayıcı Faz 16'da.
+- [x] Hesap oluşturma, ayrıntılı döküm, vergi dökümü, indirim ve değiştirilemez iade kaydı.
+- [x] Hesap bölme: eşit, ürüne göre ve özel tutar.
+- [x] Bahşiş: garsona veya ortak havuza; havuzun gün sonunda çalışma saatine göre dağıtımı.
+- [x] Gün sonu Z raporu ve kasa sayım farkı.
+- [x] Garson/kasa tahsilat ekranı (WAIT-06), gün sonu ekranı (WAIT-08) ve müşteri hesap görünümü (CUST-07).
+- [ ] Onay bekleyen: para ve ödeme modeli ([ADR-0014](./adr/0014-bill-money-and-payment-model.md)).
+- [ ] Vardiya/puantaj kaydı yok; çalışma saatleri elle girilir.
 
 ### Aşama 14: Yönetim ve Analiz (Durum: Kısmen Mevcut — kalan ekranlar planlandı)
 - Mevcut (Faz 4–6'da teslim edildi): ADM-02 menü kataloğu, ADM-03 değiştirici gruplar, ADM-04/05 kat planı ve QR, ADM-09 tema, ADM-10 gezinme, ADM-11 şube ayarları/saatleri, ADM-12 yemek alanları, ADM-13 hazırlama istasyonları, ADM-14 özellik bayrakları.
-- Eksik: ADM-01 kontrol paneli (şu an boş durum kartı), ADM-06 personel dizini arayüzü (davet/liste/durum API'si `StaffEndpoints` içinde hazır, ekran yok), ADM-07 yazıcılar (Faz 12'ye bağlı), ADM-08 finansal ve Z raporları (Faz 13'e bağlı). `reports.branch.revenue` / `reports.tenant.multi_branch` anahtarları tanımlı, raporlama okuma modeli yok.
+- Eksik: ADM-01 kontrol paneli (şu an boş durum kartı), ADM-06 personel dizini arayüzü (davet/liste/durum API'si `StaffEndpoints` içinde hazır, ekran yok), ADM-07 yazıcılar (Faz 12'ye bağlı), ADM-08 finansal ve Z raporları (Faz 13 gün sonu uçları hazır, ekran yok). `reports.branch.revenue` / `reports.tenant.multi_branch` anahtarları tanımlı, şube gün sonu raporu dışında raporlama okuma modeli yok.
 - [ ] Arayüz 4: Restoran Yönetici Paneli tam uygulaması.
 - [ ] Sürükle ve bırak özellikli menü kataloğu ve değiştirici grup düzenleyicisi.
 - [ ] Personel dizini, rol ataması ve PIN yönetimi (ADM-06). [Öneri] Faz 13/12'ye bağımlı olmadığı için öne alınabilir.
@@ -233,7 +234,7 @@ Ayrıntı, kanıt ve bilinen sınırlar: [Faz 11 takibi](./PHASE-11-TRACKER.md).
 
 ### Aşama 16: Ödemeler (Durum: Planlandı — kod yok)
 - Mevcut temel: `OnlinePayments` özellik bayrağı (varsayılan kapalı), `billing.payment.cash` / `billing.payment.pos_card` / `billing.refund.authorize` anahtarları, Idempotency-Key deseni (sipariş çekirdeği).
-- Ön koşul: ADR-0006 `PROPOSED` ve dosyası yok — sağlayıcı seçimi (Stripe / Iyzico) ve PCI kapsamı [ADR Gerekli]. Faz 13 `Bill` modeli ve R07/R11 çözülmeden başlanamaz.
+- Ön koşul: ADR-0006 `PROPOSED` ve dosyası yok — sağlayıcı seçimi (Stripe / Iyzico) ve PCI kapsamı [ADR Gerekli]. Faz 13 `Bill` modeli hazır; R07 ve ADR-0014 onayı bekleniyor.
 - [ ] Çoklu sağlayıcılı ödeme ağ geçidi entegrasyonu (Stripe, Iyzico) ([ADR-0006](./adr/README.md)).
 - [ ] Tüm finansal ödeme uç noktalarında Idempotency anahtar uygulaması.
 - [ ] POS kart okuyucu entegrasyonu ve yazar kasa mutabakatı.
@@ -269,7 +270,8 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 | 9 | Tamamlandı, `main` (2 ortam açığıyla) | PR #24 birleşti; `d74092a` üzerinde `main` CI koşusu başarılı. Fiziksel FCM ve `SHARE` kilidi ölçümü açık. |
 | 10 | Tamamlandı (kapanış PR #28) | Denetim anında PR yoktu ve iki CI koşusu da başarısızdı. Kapanışta engeller ve gerçek ortam hataları giderildi; PR #28 yalnızca tam yeşil CI ile birleşir. |
 | 11 | Tamamlandı (Issue #29) | KDS, servis teslimi ve testleri; birleştirme tam yeşil CI ile yapılır. |
-| 12–13, 15–16 | Başlanmadı | Yalnızca yetki anahtarları, özellik bayrakları, tasarım belgeleri ve yukarıda listelenen temel parçalar var. |
+| 13 | Tamamlandı (Issue #31) | Hesap motoru, tahsilat, gün sonu ve testleri; birleştirme tam yeşil CI ile yapılır. |
+| 12, 15–16 | Başlanmadı | Yalnızca yetki anahtarları, özellik bayrakları, tasarım belgeleri ve yukarıda listelenen temel parçalar var. |
 | 14 | Kısmen | 14 ekrandan 10'u önceki fazlarda teslim edildi; ADM-01, 06, 07, 08 eksik. |
 | 17 | Başlanmadı | Dağıtım motoru ve compose dosyaları hazır; gerçek ortam yok. |
 
@@ -293,7 +295,7 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 1. **Faz 10 kapanışı:** Tamamlandı (PR #28).
 2. **Karar turu:** ADR-0003 kaydının kapatılması; ADR-0005 (yazdırma), ADR-0006 (ödeme), para modeli (R09), ödeme/iade kayıt modeli (R11) ve KDS/Süper Admin uygulama yerleşimi.
 3. **Faz 11 KDS:** Tamamlandı ([takip](./PHASE-11-TRACKER.md)).
-4. **Faz 13 hesap motoru** (pilot nakit/harici POS kaydı dahil), ardından **Faz 12 yazdırma**. [Öneri, R04] Uçtan uca tek restoran akışını önce kapatmak için sıra 13 → 12 olabilir; onay gerekir.
+4. **Faz 13 hesap motoru:** Tamamlandı ([takip](./PHASE-13-TRACKER.md)). Sırada **Faz 12 yazdırma** var; ADR-0005 kararı gerekir.
 5. **Faz 14 kalan ekranlar** (ADM-06 erken; ADM-01/07/08 bağımlı fazlardan sonra).
 6. **Faz 15 Süper Admin**, **Faz 16 ödeme entegrasyonları**, **Faz 17 production yayını**.
 

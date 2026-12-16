@@ -265,6 +265,9 @@ export function useOperationsRealtimeCoordinator({
         scheduleFloorRefresh();
       } else if (eventType === 'menu.item_availability_changed') {
         title = 'Menü Stok Durumu Değişti';
+      } else if (eventType === 'bill.updated') {
+        title = eventData.status === 'Paid' ? 'Hesap Ödendi' : 'Hesap Güncellendi';
+        scheduleFloorRefresh();
       } else if (eventType.startsWith('table.session_')) {
         title = 'Masa Oturumu Güncellendi';
         scheduleFloorRefresh();
