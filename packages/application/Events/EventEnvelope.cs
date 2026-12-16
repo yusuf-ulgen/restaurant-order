@@ -17,6 +17,7 @@ public static class RealtimeEventTypes
     public const string TableSessionTransferred = "table.session_transferred";
     public const string TableSessionMerged = "table.session_merged";
     public const string CatalogPolicyInvalidated = "catalog.policy_invalidated";
+    public const string BillUpdated = "bill.updated";
 
     /// <summary>
     /// Bir istasyon fişinin iptal edilmemiş tüm kalemleri hazır olduğunda yayınlanır.

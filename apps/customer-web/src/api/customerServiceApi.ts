@@ -4,6 +4,7 @@ import {
   type ServiceRequestType,
   type ProblemDetailsContract,
   type DiningSessionDto,
+  type CustomerBillDto,
 } from '@restaurant-order/contracts';
 
 export class ServiceApiError extends Error {
@@ -130,6 +131,20 @@ export const customerServiceApi = {
       }
       throw new ServiceApiError(0, 'network_error', 'Talep iptal edilirken bağlantı hatası oluştu.');
     }
+  },
+
+  getBill: async (): Promise<CustomerBillDto> => {
+    const res = await fetchWithCsrf('/api/v1/customer/bill', { credentials: 'include' }).catch(() => {
+      throw new ServiceApiError(0, 'network_error', 'Bağlantı hatası.');
+    });
+    if (!res.ok) {
+      throw new ServiceApiError(
+        res.status,
+        res.status === 401 || res.status === 403 ? 'unauthorized' : 'bad_request',
+        'Hesap bilgisi alınamadı.'
+      );
+    }
+    return (await res.json()) as CustomerBillDto;
   },
 
   requestBill: async (

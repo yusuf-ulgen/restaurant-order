@@ -10,6 +10,7 @@
 | `CUST-04` | **Sepet ve Sipariş İncelemesi** | Müşteri | Miktarları ayarlayın, değiştiricileri gözden geçirin, sipariş onay bottom sheet ile backend'e sipariş gönderin. | Satır öğeleri, seçilen değiştiriciler, alt toplam, yetkili vergi/fiyat önizlemesi, çift tıklama korumalı onay butonu. | Tamamlandı (Faz 7.3 & Faz 8.4) |
 | `CUST-05` | **Canlı Sipariş Takibi ve Geçmişi** | Müşteri | Oturumdaki geçmiş siparişleri ve tur numaralarını (`RoundNumber`) inceleyin, durumları takip edin. | Tur numarası, durum rozeti (Submitted, InPreparation vb.), satır öğeleri, toplam tutar. | Tamamlandı (Faz 8.4; Canlı SignalR Faz 9) |
 | `CUST-06` | **Hizmet Talebi Modu** | Müşteri | Garson isteyin, su/peçete isteyin, yardım isteyin veya fatura isteyin. | İşlem düğmeleri ("Garson Çağır", "Fatura İste"), onay isteği, açık talep durumu. | Tamamlandı (Faz 7.4) |
+| `CUST-07` | **Hesabım** | Müşteri | Masanın güncel hesabını görün. | Kalemler, vergi, ödenen ve kalan tutar; ödemelerle canlı güncellenir. | Tamamlandı (Faz 13) |
 
 > **Faz Sınırları Notu:** CUST-01, CUST-02, CUST-03, CUST-04, CUST-05 (sipariş geçmişi listeleme) ve CUST-06 tamamlanmıştır. Gerçek sipariş oluşturma, yetkili fiyatlandırma ve sipariş yaşam döngüsü (`Submitted`, `InPreparation`, `Ready`, `Served`, `Cancelled`) Faz 8 kapsamında sunucu tarafında kalıcılaştırılmıştır. KDS istasyon fişi kabulü (`StationTicket.Acknowledged`) Faz 11'e, CUST-05 SignalR canlı anlık bildirimleri Faz 9'a, faturanın ödenmesi (`Paid`) ve kapanması (`Closed`) ise Faz 13/16'ya aittir.
 
@@ -24,10 +25,13 @@
 | `WAIT-03` | **Masa Oturumu Detayı** | Garson, Kasa, Müdür | Verilen siparişleri görüntüleyin, ürün ekleyin, fatura isteyin, masayı taşıyın. | Masa numarası, oturma süresi, ayrıntılı sipariş listesi, sipariş toplamı. | Tamamlandı (Faz 10) |
 | `WAIT-04` | **Hızlı Sipariş Girişi** | Garson, Kasa | Hızlı kategoriye dokunma, değiştirici seçimi, özel not, siparişi gönderme. | Kompakt menü ızgarası, hızlı değiştirme açılır penceresi, sipariş hazırlama çekmecesi. | Tamamlandı (Faz 10) |
 | `WAIT-05` | **Masa Taşıma / Birleştirme** | Garson, Müdür | Siparişi başka bir masaya aktarın, iki masayı birleştirin. | Kaynak masa, hedef masa seçici, birleştirme onayı. | Tamamlandı (Faz 10) |
-| `WAIT-06` | **Mobil Fatura ve Ödeme (Sınırlı)**| Garson, Kasa | Sipariş toplamını önizleyin, hesap isteme tetikleyin. | Sipariş ara toplamı, vergi, servis ücreti, genel toplam (minor-unit). | Sınırlı Tamamlandı (Faz 10 Sınırı; Tahsilat Faz 13/16) |
+| `WAIT-06` | **Mobil Fatura ve Ödeme** | Garson, Kasa, Müdür | Hesabı görün, indirim uygulayın, bölerek ödeme alın, bahşiş ve iade kaydedin, masayı kapatın. | Kalemler, vergi dökümü, kalan borç, ödeme formu, para üstü, yönetici onayı. | Tamamlandı (Faz 13; çevrim içi ödeme Faz 16) |
+| `WAIT-08` | **Gün Sonu** | Müdür, Restoran Admini | Dönem raporunu inceleyin, kasayı sayın, bahşiş havuzunu dağıtın, günü kapatın. | Satış/vergi/bahşiş dökümü, kasa farkı, geçmiş Z raporları. | Tamamlandı (Faz 13) |
 | `WAIT-07` | **Bildirim Çekmecesi** | Garson | Müşteri çağrılarını kabul edin, hazır yemek bildirimlerini görüntüleyin. | Servis çağrısı uyarıları (Masa 12: Garson Çağrısı), KDS hazır uyarılar. | Tamamlandı (Faz 10) |
 
 > **Faz 10 Sınırları Notu:** WAIT-01, WAIT-02, WAIT-03, WAIT-04, WAIT-05 ve WAIT-07 `apps/operations-web` içinde tam olarak uygulanmış ve test edilmiştir. WAIT-06 kapsamında yalnızca sipariş ara toplamı, vergi, servis bedeli, genel toplam (minor-unit) önizlemesi ve `request-bill` tetikleyicisi çalışır. Fatura bölme motoru, nakit/kart tahsilat, ödeme kaydı ve POS cihazı entegrasyonu Faz 13 ve Faz 16 kapsamındadır; bu fazda sahte ödeme veya borç kapatma simülasyonu kesinlikle yapılmamıştır.
+>
+> **Faz 13 Notu:** WAIT-06'nın tahsilat kısmı ve WAIT-08, `apps/operations-web/src/billing` altında uygulandı.
 
 ---
 

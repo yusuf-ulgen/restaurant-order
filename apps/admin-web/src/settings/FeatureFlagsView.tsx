@@ -23,9 +23,9 @@ export interface FeatureFlagsViewProps {
 const FEATURE_CATALOG: { key: string; label: string; description: string; phase: string }[] = [
   { key: 'CustomerQrOrdering', label: 'QR Menü & Sipariş', description: 'Müşterilerin masadaki QR kodu okutarak sipariş vermesine izin verir.', phase: 'Aktif' },
   { key: 'CustomerServiceRequests', label: 'Garson Çağırma & Hizmet Talebi', description: 'Müşterilerin garson veya hesap çağırma talepleri gönderebilmesi.', phase: 'Aktif' },
-  { key: 'Tips', label: 'Bahşiş Modülü', description: 'Müşterilerin bahşiş ekleme yeteneği (Faz 10 finansal motor).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },
-  { key: 'SplitBilling', label: 'Hesap Bölme', description: 'Masada veya kasada hesabı parçalı/bölüşmeli ödeme (Faz 10).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },
-  { key: 'OnlinePayments', label: 'Online / Sanal POS Ödemeleri', description: 'QR veya web üzerinden doğrudan kredi kartıyla ödeme alma (Faz 10).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },
+  { key: 'Tips', label: 'Bahşiş Modülü', description: 'Personelin tahsilat sırasında bahşiş kaydetmesi ve gün sonunda dağıtım.', phase: 'Aktif (Varsayılan Kapalı)' },
+  { key: 'SplitBilling', label: 'Hesap Bölme', description: 'Masada veya kasada hesabı eşit, ürüne göre veya özel tutarla bölerek ödeme.', phase: 'Aktif (Varsayılan Kapalı)' },
+  { key: 'OnlinePayments', label: 'Online / Sanal POS Ödemeleri', description: 'QR veya web üzerinden doğrudan kredi kartıyla ödeme alma (Faz 16).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },
   { key: 'KitchenDisplay', label: 'Mutfak KDS Ekranı', description: 'Mutfak istasyonları için gerçek zamanlı sipariş hazırlık ekranı (Faz 11).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },
   { key: 'BarDisplay', label: 'Bar KDS Ekranı', description: 'Bar istasyonları için gerçek zamanlı içecek hazırlık ekranı (Faz 11).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },
   { key: 'Reservations', label: 'Masa Rezervasyonu', description: 'Müşteri veya personel tarafından masa ayırtma özellikleri (Faz 14).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },

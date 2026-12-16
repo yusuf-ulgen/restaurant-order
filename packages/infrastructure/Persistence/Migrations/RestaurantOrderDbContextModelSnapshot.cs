@@ -826,6 +826,431 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                     b.ToTable("memberships", "iam");
                 });
 
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.Bill", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("branch_id");
+
+                    b.Property<long>("CollectedMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("collected_minor_units");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("concurrency_token");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid?>("DayClosingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("day_closing_id");
+
+                    b.Property<Guid>("DiningSessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dining_session_id");
+
+                    b.Property<Guid?>("DiscountAuthorizedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("discount_authorized_by");
+
+                    b.Property<long>("DiscountMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("discount_minor_units");
+
+                    b.Property<string>("DiscountReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("discount_reason");
+
+                    b.Property<int>("DiscountType")
+                        .HasColumnType("integer")
+                        .HasColumnName("discount_type");
+
+                    b.Property<long>("DiscountValue")
+                        .HasColumnType("bigint")
+                        .HasColumnName("discount_value");
+
+                    b.Property<DateTimeOffset?>("FinalizedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finalized_at_utc");
+
+                    b.Property<long>("GrossMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("gross_minor_units");
+
+                    b.Property<long>("NetMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("net_minor_units");
+
+                    b.Property<long>("RefundedMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("refunded_minor_units");
+
+                    b.Property<long>("ServiceChargeMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("service_charge_minor_units");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TaxBreakdown")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("tax_breakdown");
+
+                    b.Property<long>("TaxMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tax_minor_units");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<long>("TotalMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("total_minor_units");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DayClosingId");
+
+                    b.HasIndex("TenantId", "DiningSessionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_bills_tenant_session");
+
+                    b.HasIndex("TenantId", "BranchId", "DayClosingId")
+                        .HasDatabaseName("ix_bills_day_closing");
+
+                    b.HasIndex("TenantId", "BranchId", "DiningSessionId");
+
+                    b.ToTable("bills", "tenancy", t =>
+                        {
+                            t.HasCheckConstraint("ck_bills_collected", "refunded_minor_units >= 0 AND collected_minor_units >= refunded_minor_units AND (finalized_at_utc IS NOT NULL OR collected_minor_units - refunded_minor_units <= total_minor_units)");
+
+                            t.HasCheckConstraint("ck_bills_discount", "discount_type IN (0, 1, 2) AND discount_value >= 0 AND discount_minor_units >= 0 AND discount_minor_units <= gross_minor_units");
+
+                            t.HasCheckConstraint("ck_bills_status", "status IN (1, 2, 3, 4)");
+
+                            t.HasCheckConstraint("ck_bills_total", "total_minor_units = gross_minor_units - discount_minor_units AND total_minor_units = net_minor_units + tax_minor_units + service_charge_minor_units");
+                        });
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.BillPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("AmountMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_minor_units");
+
+                    b.Property<Guid>("BillId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bill_id");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("branch_id");
+
+                    b.Property<long?>("CashTenderedMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("cash_tendered_minor_units");
+
+                    b.Property<string>("CollectedByRole")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("collected_by_role");
+
+                    b.Property<Guid>("CollectedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("collected_by_user_id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("DayClosingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("day_closing_id");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<int>("Method")
+                        .HasColumnType("integer")
+                        .HasColumnName("method");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("reference");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("request_fingerprint");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int?>("TipDestination")
+                        .HasColumnType("integer")
+                        .HasColumnName("tip_destination");
+
+                    b.Property<long>("TipMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tip_minor_units");
+
+                    b.Property<Guid?>("TipRecipientUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tip_recipient_user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DayClosingId");
+
+                    b.HasIndex("TenantId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_bill_payments_tenant_idempotency_key");
+
+                    b.HasIndex("TenantId", "BranchId", "BillId");
+
+                    b.HasIndex("TenantId", "BranchId", "DayClosingId")
+                        .HasDatabaseName("ix_bill_payments_day_closing");
+
+                    b.ToTable("bill_payments", "tenancy", t =>
+                        {
+                            t.HasCheckConstraint("ck_bill_payments_amount", "amount_minor_units > 0 AND tip_minor_units >= 0");
+
+                            t.HasCheckConstraint("ck_bill_payments_method", "method IN (1, 2)");
+
+                            t.HasCheckConstraint("ck_bill_payments_tendered", "cash_tendered_minor_units IS NULL OR (method = 1 AND cash_tendered_minor_units >= amount_minor_units + tip_minor_units)");
+
+                            t.HasCheckConstraint("ck_bill_payments_tip", "(tip_minor_units = 0) = (tip_destination IS NULL) AND (tip_destination IS NOT DISTINCT FROM 1) = (tip_recipient_user_id IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.BillPaymentItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("OrderItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_item_id");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("TenantId", "OrderItemId")
+                        .HasDatabaseName("ix_bill_payment_items_order_item");
+
+                    b.ToTable("bill_payment_items", "tenancy", t =>
+                        {
+                            t.HasCheckConstraint("ck_bill_payment_items_quantity", "quantity >= 1 AND quantity <= 99");
+                        });
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.BillRefund", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("AmountMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_minor_units");
+
+                    b.Property<string>("AuthorizedByRole")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("authorized_by_role");
+
+                    b.Property<Guid>("AuthorizedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("authorized_by_user_id");
+
+                    b.Property<Guid>("BillId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bill_id");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("branch_id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("DayClosingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("day_closing_id");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("request_fingerprint");
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requested_by_user_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<long>("TipMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tip_minor_units");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DayClosingId");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("TenantId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_bill_refunds_tenant_idempotency_key");
+
+                    b.HasIndex("TenantId", "BranchId", "BillId");
+
+                    b.HasIndex("TenantId", "BranchId", "DayClosingId")
+                        .HasDatabaseName("ix_bill_refunds_day_closing");
+
+                    b.ToTable("bill_refunds", "tenancy", t =>
+                        {
+                            t.HasCheckConstraint("ck_bill_refunds_amount", "amount_minor_units >= 0 AND tip_minor_units >= 0 AND amount_minor_units + tip_minor_units > 0");
+                        });
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.DayClosing", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("branch_id");
+
+                    b.Property<DateTimeOffset>("ClosedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at_utc");
+
+                    b.Property<string>("ClosedByRole")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("closed_by_role");
+
+                    b.Property<Guid>("ClosedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("closed_by_user_id");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<DateTimeOffset?>("PeriodStartUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("period_start_utc");
+
+                    b.Property<string>("Report")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("report");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("request_fingerprint");
+
+                    b.Property<int>("SequenceNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("sequence_number");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_day_closings_tenant_idempotency_key");
+
+                    b.HasIndex("TenantId", "BranchId", "SequenceNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_day_closings_branch_sequence");
+
+                    b.ToTable("day_closings", "tenancy", t =>
+                        {
+                            t.HasCheckConstraint("ck_day_closings_sequence", "sequence_number >= 1");
+                        });
+                });
+
             modelBuilder.Entity("RestaurantOrder.Domain.Branches.Branch", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3485,6 +3910,85 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_memberships_branches_tenant_id_branch_id");
                 });
 
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.Bill", b =>
+                {
+                    b.HasOne("RestaurantOrder.Domain.Billing.DayClosing", null)
+                        .WithMany()
+                        .HasForeignKey("DayClosingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_bills_day_closing");
+
+                    b.HasOne("RestaurantOrder.Domain.Floor.DiningSession", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BranchId", "DiningSessionId")
+                        .HasPrincipalKey("TenantId", "BranchId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bills_dining_session");
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.BillPayment", b =>
+                {
+                    b.HasOne("RestaurantOrder.Domain.Billing.DayClosing", null)
+                        .WithMany()
+                        .HasForeignKey("DayClosingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_bill_payments_day_closing");
+
+                    b.HasOne("RestaurantOrder.Domain.Billing.Bill", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BranchId", "BillId")
+                        .HasPrincipalKey("TenantId", "BranchId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bill_payments_bill");
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.BillPaymentItem", b =>
+                {
+                    b.HasOne("RestaurantOrder.Domain.Billing.BillPayment", null)
+                        .WithMany("Items")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bill_payment_items_payment");
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.BillRefund", b =>
+                {
+                    b.HasOne("RestaurantOrder.Domain.Billing.DayClosing", null)
+                        .WithMany()
+                        .HasForeignKey("DayClosingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_bill_refunds_day_closing");
+
+                    b.HasOne("RestaurantOrder.Domain.Billing.BillPayment", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bill_refunds_payment");
+
+                    b.HasOne("RestaurantOrder.Domain.Billing.Bill", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BranchId", "BillId")
+                        .HasPrincipalKey("TenantId", "BranchId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bill_refunds_bill");
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.DayClosing", b =>
+                {
+                    b.HasOne("RestaurantOrder.Domain.Branches.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BranchId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_day_closings_branch");
+                });
+
             modelBuilder.Entity("RestaurantOrder.Domain.Branches.Branch", b =>
                 {
                     b.HasOne("RestaurantOrder.Domain.Tenants.Tenant", null)
@@ -4119,6 +4623,11 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                         .HasPrincipalKey("TenantId", "BranchId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_station_tickets_preparation_station");
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.BillPayment", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("RestaurantOrder.Domain.Catalog.MenuItem", b =>

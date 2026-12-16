@@ -109,7 +109,8 @@ internal static class FloorEndpointHelpers
 
         if (ex is ResourceNotFoundException or DuplicateCodeException
             or ConcurrencyConflictException or ConcurrencyPreconditionException or InvalidAuthorizationScopeException
-            or DomainException or ArgumentException or JwtClaimValidationException)
+            or DomainException or ArgumentException or JwtClaimValidationException
+            or RestaurantOrder.Domain.Billing.BillingConflictException)
         {
             logger?.LogInformation(
                 "Handled domain error {ExceptionType}: {Message}. CorrelationId: {CorrelationId}",
@@ -145,6 +146,12 @@ internal static class FloorEndpointHelpers
                 detail: "Security and rate limiting services are temporarily unavailable. Please try again later.",
                 type: "https://httpstatuses.com/503",
                 extensions: extensions),
+            RestaurantOrder.Domain.Billing.BillingConflictException bce => Results.Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Conflict",
+                detail: bce.Message,
+                type: "https://httpstatuses.com/409",
+                extensions: new Dictionary<string, object?>(extensions) { ["errorCode"] = bce.Code }),
             // Kimliksiz veya geçersiz claim'li istek sunucu hatası değildir; ayrıntı sızdırmadan 401 döner.
             JwtClaimValidationException => Results.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Unauthorized", detail: "Authentication required.", type: "https://httpstatuses.com/401", extensions: extensions),
             ResourceNotFoundException rnfe => Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: rnfe.Message, type: "https://httpstatuses.com/404", extensions: extensions),

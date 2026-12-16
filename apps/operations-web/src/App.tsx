@@ -19,6 +19,7 @@ import { OperationsFloorContainer } from './floor/OperationsFloorContainer';
 import { useOperationsRealtimeCoordinator } from './floor/useOperationsRealtimeCoordinator';
 import { OperationsCallsDrawer } from './floor/OperationsCallsDrawer';
 import { KdsView } from './kds/KdsView';
+import { DayClosingDrawer } from './billing/DayClosingDrawer';
 
 export interface OperationsAppProps {
   hasActiveTables?: boolean;
@@ -29,6 +30,7 @@ export interface OperationsAppProps {
 
 const KDS_ONLY_ROLES = ['Kitchen', 'Bar'];
 const KDS_VIEWER_ROLES = ['BranchManager', 'RestaurantAdmin'];
+const DAY_CLOSING_ROLES = ['BranchManager', 'RestaurantAdmin'];
 const SERVING_ROLES = ['Waiter', 'BranchManager'];
 
 export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?: () => void }> = ({
@@ -36,6 +38,7 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
   onOpenKds,
 }) => {
   const [isCallsDrawerOpen, setIsCallsDrawerOpen] = useState(false);
+  const [isDayClosingOpen, setIsDayClosingOpen] = useState(false);
   const [focusedTableId, setFocusedTableId] = useState<string | null>(null);
 
   const { terminal, staffUser, logoutStaff, lockTerminal } = useTerminal();
@@ -84,6 +87,7 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
     setFocusedTableId(null);
   };
 
+  const canCloseDay = DAY_CLOSING_ROLES.includes(staffUser?.role ?? '');
   const pendingCallsCount = activeRequests.length;
   const readyItemsCount = readyItems.length;
 
@@ -115,6 +119,11 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
             {onOpenKds && (
               <Button variant="outline" size="sm" onClick={onOpenKds}>
                 Mutfak / Bar
+              </Button>
+            )}
+            {canCloseDay && (
+              <Button variant="outline" size="sm" onClick={() => setIsDayClosingOpen(true)}>
+                Gün Sonu
               </Button>
             )}
             <Button
@@ -195,6 +204,10 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
         onClearActionError={() => setActionError(null)}
         realtimeStatus={realtimeStatus}
       />
+
+      {canCloseDay && terminal && (
+        <DayClosingDrawer isOpen={isDayClosingOpen} onClose={() => setIsDayClosingOpen(false)} branchId={terminal.branchId} />
+      )}
     </AppShell>
   );
 };

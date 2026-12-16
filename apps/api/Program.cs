@@ -30,7 +30,9 @@ builder.Services.AddScoped<ITenantContextResolver>(sp =>
     return ActivatorUtilities.CreateInstance<DefaultTenantContextResolver>(sp);
 });
 
-builder.Services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<ITenantContextAccessor>().TenantContext);
+// Transient: kimlik doğrulama, kiracı ara katmanından önce bu servisi çözer. Scoped olsaydı boş bağlam istek
+// boyunca saklanır ve uçlar kiracıyı hiç görmezdi. Güncel değer her çözümlemede erişimciden okunur.
+builder.Services.AddTransient<ITenantContext>(sp => sp.GetRequiredService<ITenantContextAccessor>().TenantContext);
 
 builder.Services.AddSingleton<RestaurantOrder.Api.Auth.IAuthCookieService, RestaurantOrder.Api.Auth.AuthCookieService>();
 builder.Services.AddRealtimeEvents(builder.Configuration, builder.Environment);
@@ -426,6 +428,7 @@ RestaurantOrder.Api.Floor.FloorEndpoints.MapFloorEndpoints(app);
 RestaurantOrder.Api.Orders.CustomerOrderEndpoints.MapCustomerOrderEndpoints(app);
 RestaurantOrder.Api.Orders.StaffOrderEndpoints.MapStaffOrderEndpoints(app);
 RestaurantOrder.Api.Kds.KdsEndpoints.MapKdsEndpoints(app);
+RestaurantOrder.Api.Billing.BillingEndpoints.MapBillingEndpoints(app);
 RestaurantOrder.Api.Realtime.RealtimeServiceExtensions.MapRealtimeEndpoints(app);
 
 app.Run();

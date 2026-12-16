@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import type { SeededCustomerScenario } from './e2e-catalog-seed';
+import { cancelSessionItems, type SeededCustomerScenario } from './e2e-catalog-seed';
 
 export async function enterCustomerSession(page: any, scenario: SeededCustomerScenario) {
   await page.goto(`http://127.0.0.1:3001/q/${encodeURIComponent(scenario.qrToken)}`);
@@ -61,6 +61,7 @@ export async function transitionSessionToClosed(request: any, scenario: SeededCu
     currentToken = billData.concurrencyToken;
   }
 
+  await cancelSessionItems(request, scenario, scenario.sessionId);
   const closeRes = await request.post(
     `/api/v1/floor/branches/${scenario.branchId}/sessions/${scenario.sessionId}/close`,
     {

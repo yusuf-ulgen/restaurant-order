@@ -146,7 +146,7 @@ public partial class FloorService
             branchId,
             table,
             request.GuestCount,
-            request.AssignedWaiterId);
+            request.AssignedWaiterId ?? (actor.Role == AuthRole.Waiter ? actor.SubjectId : null));
 
         _dbContext.DiningSessions.Add(session);
 
@@ -261,6 +261,53 @@ public partial class FloorService
         return MapSession(session);
     }
 
+    /// <summary>
+    /// Garson, sorumlusu olmayan (ör. QR ile açılmış) masayı üstlenir. POS tahsilatı ve garsona bahşiş bu atamaya bağlıdır.
+    /// </summary>
+    public async Task<DiningSessionDto> ClaimSessionAsync(
+        TenantId tenantId,
+        BranchId branchId,
+        DiningSessionId sessionId,
+        AuthenticatedPrincipal actor,
+        CancellationToken ct = default)
+    {
+        EnsureBranchAccess(tenantId, branchId, actor);
+        if (actor.Role != AuthRole.Waiter)
+        {
+            throw new InvalidAuthorizationScopeException("Only waiters can claim a table.");
+        }
+
+        var session = await _dbContext.DiningSessions
+            .FirstOrDefaultAsync(s => s.TenantId == tenantId && s.BranchId == branchId && s.Id == sessionId, ct)
+            ?? throw new ResourceNotFoundException($"Dining session '{sessionId.Value}' was not found in branch '{branchId.Value}'.");
+
+        if (session.AssignedWaiterId == actor.SubjectId)
+        {
+            return MapSession(session);
+        }
+
+        if (session.AssignedWaiterId.HasValue)
+        {
+            throw new ConcurrencyConflictException("The table is already assigned to another waiter.");
+        }
+
+        session.AssignWaiter(actor.SubjectId);
+        await ExecuteInTenantTransactionAsync(tenantId, async () =>
+        {
+            AddAuditEvent(tenantId, SecurityAuditEventType.DiningSessionClaimed, actor, branchId, new { sessionId = session.Id.Value });
+            try
+            {
+                await _dbContext.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new ConcurrencyConflictException("The table was modified by another staff member.");
+            }
+        }, ct);
+
+        return MapSession(session);
+    }
+
     public async Task<DiningSessionDto> CloseSessionAsync(
         TenantId tenantId,
         BranchId branchId,
@@ -292,6 +339,12 @@ public partial class FloorService
 
         await ExecuteInTenantTransactionAsync(tenantId, async () =>
         {
+            // Kilit; ödeme, iptal ve sipariş akışlarıyla sıraya sokar. Oturum satırı bu arada değiştiyse
+            // eşzamanlılık belirteci kaydı reddeder.
+            await RestaurantOrder.Infrastructure.Orders.OrderSessionLock.AcquireAsync(_dbContext, tenantId, branchId, sessionId, ct);
+            await RestaurantOrder.Infrastructure.Billing.SessionSettlement.SettleOnCloseAsync(
+                _dbContext, tenantId, branchId, sessionId, DateTimeOffset.UtcNow, ct);
+
             AddAuditEvent(tenantId, SecurityAuditEventType.DiningSessionClosed, actor, branchId, new
             {
                 sessionId = session.Id.Value,

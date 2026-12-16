@@ -11,6 +11,7 @@ import { DigitalMenuView } from '../components/menu/DigitalMenuView';
 import { CartProvider, useCart } from '../cart/CartContext';
 import { CartSheet } from '../components/cart/CartSheet';
 import { ServiceRequestSheet } from '../components/service/ServiceRequestSheet';
+import { CustomerBillSheet } from '../components/service/CustomerBillSheet';
 import { OrderConfirmationSheet } from '../components/cart/OrderConfirmationSheet';
 import { OrderSuccessSheet } from '../components/cart/OrderSuccessSheet';
 import { OrderHistorySheet } from '../components/cart/OrderHistorySheet';
@@ -38,6 +39,7 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
   const [isSuccessOpen, setIsSuccessOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isBillOpen, setIsBillOpen] = useState(false);
   const [lastPlacedOrder, setLastPlacedOrder] = useState<CustomerOrderResponseDto | null>(null);
   const [activeOrders, setActiveOrders] = useState<CustomerOrderResponseDto[]>([]);
   const [orderRefreshKey, setOrderRefreshKey] = useState(0);
@@ -194,6 +196,16 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
                 variant="secondary"
                 size="md"
                 className="customer-action-btn-secondary"
+                onClick={() => setIsBillOpen(true)}
+                data-testid="view-bill-btn"
+                style={{ minHeight: '44px' }}
+              >
+                Hesabım
+              </Button>
+              <Button
+                variant="secondary"
+                size="md"
+                className="customer-action-btn-secondary"
                 onClick={() => setIsServiceSheetOpen(true)}
                 data-testid="request-service-btn"
                 style={{ minHeight: '44px' }}
@@ -253,6 +265,8 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
         onViewOrders={() => setIsHistoryOpen(true)}
         onBrowseMenu={() => setActiveTab('menu')}
       />
+
+      <CustomerBillSheet isOpen={isBillOpen} onClose={() => setIsBillOpen(false)} onSessionExpired={onLeaveSession} revision={orderRefreshKey} />
 
       {/* Order History Bottom Sheet (Phase 8.4) */}
       <OrderHistorySheet

@@ -371,6 +371,29 @@ export async function seedCustomerExperienceScenario(
   };
 }
 
+/** Masada borç veya servis edilmemiş ürün kalmasın diye oturumun kalemlerini yönetici yetkisiyle iptal eder. */
+export async function cancelSessionItems(
+  request: APIRequestContext,
+  scenario: SeededCustomerScenario,
+  sessionId: string
+): Promise<void> {
+  const headers = { Authorization: `Bearer ${scenario.adminToken}` };
+  const url = `/api/v1/floor/branches/${scenario.branchId}/sessions/${sessionId}/orders`;
+  const orders = await request.get(url, { headers });
+  if (!orders.ok()) return;
+  for (const order of await orders.json()) {
+    let token = order.concurrencyToken;
+    for (const item of order.items) {
+      if (item.status === 'Cancelled') continue;
+      const res = await request.post(`${url}/${order.id}/items/${item.id}/cancel`, {
+        headers: { ...headers, 'If-Match': `"${token}"` },
+        data: { reason: 'E2E temizliği' },
+      });
+      if (res.ok()) token = (await res.json()).concurrencyToken;
+    }
+  }
+}
+
 export async function cleanupCustomerScenario(
   request: APIRequestContext,
   scenario: SeededCustomerScenario
@@ -389,6 +412,7 @@ export async function cleanupCustomerScenario(
       const sessions = await sessionsRes.json();
       for (const s of sessions) {
         if (s.status !== 'Closed') {
+          await cancelSessionItems(request, scenario, s.id);
           let token = s.concurrencyToken;
           if (s.status === 'Open') {
             const actRes = await request.post(
