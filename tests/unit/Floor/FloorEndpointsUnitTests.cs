@@ -48,6 +48,19 @@ public class FloorEndpointsUnitTests
     }
 
     [Fact]
+    public void HandleException_WithMissingOrInvalidClaims_Returns401WithoutLeakingValidationDetail()
+    {
+        // Kimliksiz istek GetActor içinde JwtClaimValidationException üretir; 500 değil 401 dönmelidir.
+        var result = FloorEndpointHelpers.HandleException(
+            new RestaurantOrder.Application.Auth.JwtClaimValidationException("Claims dictionary cannot be null or empty."));
+        var problem = AssertProblem(result, StatusCodes.Status401Unauthorized);
+
+        Assert.Equal("Unauthorized", problem.ProblemDetails.Title);
+        Assert.Equal("Authentication required.", problem.ProblemDetails.Detail);
+        Assert.DoesNotContain("Claims dictionary", problem.ProblemDetails.Detail);
+    }
+
+    [Fact]
     public void HandleException_WithHttpContext_PreservesCorrelationIdHeaderAndMasksSensitiveDetail()
     {
         var httpContext = new DefaultHttpContext();

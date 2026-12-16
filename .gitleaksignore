@@ -10,5 +10,7 @@ d3f72d15aa92062399f6c46cabb062fcfef8683c:tests/integration/RestaurantConfigTestH
 tests/integration/RestaurantConfigTestHelpers.cs:generic-api-key:38
 # PR #24: yalnızca maskelenmeyi sınayan sentetik fixture; taranan eski commit korunur.
 a4b2d5bd989f090ae0c1e52be8c85180fea9f8ad:tests/unit/Events/OperationalOutboxDispatcherTests.cs:generic-api-key:293
+# Faz 10: yalnızca idempotency tekrarını sınayan sentetik fixture değeri; gerçek anahtar değildir. Taranan eski commit korunur.
+7dc81e4ddefe9f9fe5c41c992d101436439692a9:apps/operations-web/src/floor/__tests__/staff-order-idempotency.test.tsx:generic-api-key:211
 # Mevcut CI sentetik JWT fallback fixture'ının yeni satırı; gerçek kasa değeri istisna değildir.
 .github/workflows/ci.yml:generic-api-key:157

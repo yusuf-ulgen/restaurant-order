@@ -33,7 +33,18 @@ public static class RestaurantConfigTestHelpers
 
     public static HttpClient CreateTestClient(TestcontainersFixture fixture)
     {
-        var factory = new WebApplicationFactory<RestaurantOrder.Api.Program>().WithWebHostBuilder(builder =>
+        return CreateTestFactory(fixture).CreateClient(new WebApplicationFactoryClientOptions
+        {
+            HandleCookies = false
+        });
+    }
+
+    /// <summary>
+    /// Test API hostunu kurar. Host yaşam döngüsünü kendisi yönetmek isteyen testler içindir.
+    /// </summary>
+    public static WebApplicationFactory<RestaurantOrder.Api.Program> CreateTestFactory(TestcontainersFixture fixture)
+    {
+        return new WebApplicationFactory<RestaurantOrder.Api.Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Development");
             builder.UseSetting("ConnectionStrings:Database", fixture.DatabaseConnectionString);
@@ -54,11 +65,6 @@ public static class RestaurantConfigTestHelpers
                     .ReturnsAsync(true);
                 services.AddScoped(_ => mockValidator.Object);
             });
-        });
-
-        return factory.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            HandleCookies = false
         });
     }
 
