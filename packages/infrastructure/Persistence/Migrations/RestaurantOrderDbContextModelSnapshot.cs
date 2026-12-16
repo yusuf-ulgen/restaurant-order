@@ -3679,6 +3679,257 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RestaurantOrder.Domain.Printing.PrintBridge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("branch_id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<DateTimeOffset?>("LastSeenAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_at_utc");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset?>("RevokedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at_utc");
+
+                    b.Property<string>("SecretHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("secret_hash");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "BranchId");
+
+                    b.ToTable("print_bridges", "tenancy");
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Printing.PrintJob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempt_count");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("branch_id");
+
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at_utc");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Document")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("document");
+
+                    b.Property<Guid?>("FailedOverFromPrinterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("failed_over_from_printer_id");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("last_error");
+
+                    b.Property<DateTimeOffset?>("LeaseExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lease_expires_at_utc");
+
+                    b.Property<Guid?>("LeaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lease_id");
+
+                    b.Property<DateTimeOffset>("NextAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at_utc");
+
+                    b.Property<Guid>("PrinterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("printer_id");
+
+                    b.Property<Guid?>("ReprintOfJobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reprint_of_job_id");
+
+                    b.Property<Guid?>("RequestedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requested_by_user_id");
+
+                    b.Property<DateTimeOffset?>("ResolvedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at_utc");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<int>("Status")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_print_jobs_tenant_idempotency_key");
+
+                    b.HasIndex("TenantId", "BranchId", "CreatedAtUtc")
+                        .HasDatabaseName("ix_print_jobs_branch_created");
+
+                    b.HasIndex("TenantId", "BranchId", "NextAttemptAtUtc")
+                        .HasDatabaseName("ix_print_jobs_open")
+                        .HasFilter("status IN (1, 2, 3)");
+
+                    b.HasIndex("TenantId", "BranchId", "PrinterId");
+
+                    b.ToTable("print_jobs", "tenancy", t =>
+                        {
+                            t.HasCheckConstraint("ck_print_jobs_kind", "kind IN (1, 2, 3, 4)");
+
+                            t.HasCheckConstraint("ck_print_jobs_lease", "(status = 2) = (lease_expires_at_utc IS NOT NULL) AND (status <> 2 OR lease_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_print_jobs_status", "status IN (1, 2, 3, 4, 5, 6)");
+                        });
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Printing.Printer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BackupPrinterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("backup_printer_id");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("branch_id");
+
+                    b.Property<int>("CodePage")
+                        .HasColumnType("integer")
+                        .HasColumnName("code_page");
+
+                    b.Property<int>("Columns")
+                        .HasColumnType("integer")
+                        .HasColumnName("columns");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("concurrency_token");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Host")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("host");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("Port")
+                        .HasColumnType("integer")
+                        .HasColumnName("port");
+
+                    b.Property<bool>("PrintsBills")
+                        .HasColumnType("boolean")
+                        .HasColumnName("prints_bills");
+
+                    b.Property<bool>("PrintsUnassigned")
+                        .HasColumnType("boolean")
+                        .HasColumnName("prints_unassigned");
+
+                    b.Property<string>("StationIds")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("station_ids");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BackupPrinterId");
+
+                    b.ToTable("printers", "tenancy", t =>
+                        {
+                            t.HasCheckConstraint("ck_printers_backup", "backup_printer_id IS NULL OR backup_printer_id <> id");
+
+                            t.HasCheckConstraint("ck_printers_code_page", "code_page IN (1, 2, 3)");
+
+                            t.HasCheckConstraint("ck_printers_columns", "columns BETWEEN 24 AND 64");
+
+                            t.HasCheckConstraint("ck_printers_port", "port BETWEEN 1024 AND 65535");
+                        });
+                });
+
             modelBuilder.Entity("RestaurantOrder.Domain.Tenants.Tenant", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4623,6 +4874,45 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                         .HasPrincipalKey("TenantId", "BranchId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_station_tickets_preparation_station");
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Printing.PrintBridge", b =>
+                {
+                    b.HasOne("RestaurantOrder.Domain.Branches.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BranchId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_print_bridges_branch");
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Printing.PrintJob", b =>
+                {
+                    b.HasOne("RestaurantOrder.Domain.Printing.Printer", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BranchId", "PrinterId")
+                        .HasPrincipalKey("TenantId", "BranchId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_print_jobs_printer");
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Printing.Printer", b =>
+                {
+                    b.HasOne("RestaurantOrder.Domain.Printing.Printer", null)
+                        .WithMany()
+                        .HasForeignKey("BackupPrinterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_printers_backup");
+
+                    b.HasOne("RestaurantOrder.Domain.Branches.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BranchId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_printers_branch");
                 });
 
             modelBuilder.Entity("RestaurantOrder.Domain.Billing.BillPayment", b =>

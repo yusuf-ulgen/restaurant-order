@@ -145,11 +145,11 @@ public sealed partial class Order
     /// <summary>
     /// Marks a specific item within the order as Served.
     /// </summary>
-    public void MarkItemServed(OrderItemId itemId, DateTimeOffset? nowUtc = null)
+    public void MarkItemServed(OrderItemId itemId, DateTimeOffset? nowUtc = null, bool skipPreparation = false)
     {
         var item = FindItemOrThrow(itemId);
         var timestamp = nowUtc ?? DateTimeOffset.UtcNow;
-        item.MarkServed(timestamp);
+        item.MarkServed(timestamp, skipPreparation);
 
         RefreshDerivedStatus(timestamp);
         ConcurrencyToken = Guid.NewGuid();

@@ -155,6 +155,10 @@
       "reason": "Machine-generated EF Core migration designer metadata for billing tables (Phase 13)."
     },
     {
+      "path": "packages/infrastructure/Persistence/Migrations/20261216190309_AddPrinting.Designer.cs",
+      "reason": "Machine-generated EF Core migration designer metadata for printing tables (Phase 12)."
+    },
+    {
       "path": "deploy/migrations/latest_bundle.sql",
       "reason": "Machine-generated cumulative idempotent migration SQL bundle produced by migration-ops script."
     }

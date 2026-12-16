@@ -48,7 +48,7 @@
 
 - **Onay gerekli:** [ADR-0014](./adr/0014-bill-money-and-payment-model.md); özellikle borçlu ve servis edilmemiş masanın kapatılamaması ile açık servis çağrılarının kapanışta tamamlanması (R14, R19).
 - **Onay gerekli:** Müdürün indirim ve iadeyi ayrıca PIN girmeden kendi oturumuyla yapabilmesi. Kural hazırlıktaki ürün iptaliyle aynıdır.
-- **KDS kullanmayan şube:** Kalem yalnızca KDS'te hazırlandıktan sonra servis edilebilir. KDS kullanılmıyorsa kalemler servis edilmiş sayılmaz ve masa kapatılamaz. Bu şubeler için ayrı bir kural kararı gerekir.
+- KDS kullanmayan şubede masa kapatma sorunu Faz 12'de çözüldü: hazırlık ekranı kapalı kuyruğun ürünlerini garson doğrudan servis eder ([Faz 12 takibi](./PHASE-12-TRACKER.md)).
 - Kapanmış masanın ödemesi API ile iade edilebilir; arayüzde kapanmış hesap araması yoktur.
 - Vardiya/puantaj kaydı yoktur; havuz için çalışma saatleri elle girilir.
 - Ödeme yapmadan ayrılan müşteri için ayrı "tahsil edilemedi" kaydı yoktur.

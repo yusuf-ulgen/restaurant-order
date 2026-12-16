@@ -106,6 +106,11 @@ public static class SecurityAuditEventType
     public const string DiningSessionClosed = "dining_session_closed";
     public const string DiningSessionClaimed = "dining_session_claimed";
     public const string BillDiscountChanged = "bill_discount_changed";
+
+    // Printing (Phase 12)
+    public const string PrinterChanged = "printer_changed";
+    public const string PrintBridgeRegistered = "print_bridge_registered";
+    public const string PrintBridgeRevoked = "print_bridge_revoked";
     public const string TableQrRotated = "table_qr_rotated";
     public const string QrExchanged = "qr_exchanged";
 

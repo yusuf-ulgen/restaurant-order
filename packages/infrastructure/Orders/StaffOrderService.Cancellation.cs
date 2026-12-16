@@ -140,6 +140,11 @@ public sealed partial class StaffOrderService
 
         await RestaurantOrder.Infrastructure.Kds.StationTicketStore.ApplyItemChangeAsync(_dbContext, order, item, nowUtc, cancellationToken);
 
+        if (previousItemStatus is OrderItemStatus.Submitted or OrderItemStatus.InPreparation)
+        {
+            await RestaurantOrder.Infrastructure.Printing.PrintQueue.EnqueueCancellationAsync(_dbContext, order, item, nowUtc, cancellationToken);
+        }
+
         await RestaurantOrder.Infrastructure.Billing.SessionSettlement.RecalculateAfterCancellationAsync(_dbContext, tenantId, sessionId, nowUtc, cancellationToken);
 
         // Record immutable audit entry with snapshot minor units (WITHOUT customer notes)

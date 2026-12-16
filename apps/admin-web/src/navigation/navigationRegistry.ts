@@ -134,11 +134,12 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   },
   printers: {
     id: 'printers',
-    defaultLabel: 'Yazıcılar & ESC/POS (Yakında)',
+    defaultLabel: 'Yazıcılar',
     defaultSection: 'system',
     defaultOrder: 1,
-    defaultDisabled: true,
+    defaultDisabled: false,
     requiredPermission: 'branch.printers.manage',
+    allowedRoles: ['RestaurantAdmin', 'BranchManager'],
     href: '#/system/printers',
   },
   reports: {

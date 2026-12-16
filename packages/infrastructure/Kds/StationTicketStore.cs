@@ -12,7 +12,7 @@ namespace RestaurantOrder.Infrastructure.Kds;
 /// </summary>
 internal static class StationTicketStore
 {
-    /// <summary>Yeni siparişi istasyonlara böler ve fişleri bağlama ekler (SaveChanges çağırana aittir).</summary>
+    /// <summary>Yeni siparişi istasyonlara böler; KDS fişlerini ve yazdırma işlerini bağlama ekler (SaveChanges çağırana aittir).</summary>
     public static async Task RouteNewOrderAsync(
         RestaurantOrderDbContext db, Order order, DateTimeOffset nowUtc, CancellationToken ct)
     {
@@ -29,6 +29,7 @@ internal static class StationTicketStore
                 .ToDictionaryAsync(s => s.Id.Value, s => s.StationType, ct);
 
         db.StationTickets.AddRange(StationTicket.RouteOrder(order, stationTypes, nowUtc));
+        await RestaurantOrder.Infrastructure.Printing.PrintQueue.EnqueueOrderAsync(db, order, nowUtc, ct);
     }
 
     /// <summary>KDS dışındaki bir kalem değişikliğini (iptal, servis) siparişin fişlerine yansıtır.</summary>

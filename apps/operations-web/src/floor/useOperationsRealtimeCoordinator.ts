@@ -38,7 +38,7 @@ export interface OperationsRealtimeCoordinatorOptions {
   onSessionRevoked?: () => void;
 }
 
-const CHIME_EVENT_TYPES = new Set<string>(['order.created', 'table.service_requested', 'kds.ticket_bumped']);
+const CHIME_EVENT_TYPES = new Set<string>(['order.created', 'table.service_requested', 'kds.ticket_bumped', 'print.job_failed']);
 
 export function useOperationsRealtimeCoordinator({
   terminal,
@@ -265,6 +265,9 @@ export function useOperationsRealtimeCoordinator({
         scheduleFloorRefresh();
       } else if (eventType === 'menu.item_availability_changed') {
         title = 'Menü Stok Durumu Değişti';
+      } else if (eventType === 'print.job_failed') {
+        title = eventData.status === 'Uncertain' ? 'Fişin Basıldığı Doğrulanamadı' : 'Fiş Basılamadı';
+        subtitle = eventData.title as string | undefined;
       } else if (eventType === 'bill.updated') {
         title = eventData.status === 'Paid' ? 'Hesap Ödendi' : 'Hesap Güncellendi';
         scheduleFloorRefresh();

@@ -6,6 +6,7 @@ import { ManagerActionForm } from './ManagerActionForm';
 import { PaymentForm } from './PaymentForm';
 import { formatMoney } from './money';
 import { useIdempotentKey } from './useIdempotentKey';
+import { PrintBillButton } from '../printing/PrintBillButton';
 
 export interface SessionBillPanelProps {
   branchId: string;
@@ -125,6 +126,8 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
         {bill.paidMinorUnits > 0 && <Line label="Ödenen" value={money(bill.paidMinorUnits)} />}
         <Line label="Kalan" value={money(bill.balanceMinorUnits)} strong />
       </div>
+
+      {bill.lines.length > 0 && <PrintBillButton branchId={branchId} sessionId={sessionId} />}
 
       {bill.payments.length > 0 && (
         <ul aria-label="Ödemeler" style={{ listStyle: 'none', margin: 0, padding: 0 }}>

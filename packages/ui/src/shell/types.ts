@@ -32,6 +32,7 @@ export interface HeaderConfig {
   showMobileMenuToggle?: boolean;
   onMobileMenuToggle?: () => void;
   isMobileMenuOpen?: boolean;
+  className?: string;
 }
 
 export interface FooterLinkConfig {

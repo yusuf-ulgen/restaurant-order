@@ -71,6 +71,16 @@ public record TableSessionClosedEventData(
 );
 
 /// <summary>
+/// Data payload for 'print.job_failed' event: a print job failed or its outcome is unknown and staff must act.
+/// </summary>
+public record PrintJobFailedEventData(
+    [property: JsonPropertyName("print_job_id")] Guid PrintJobId,
+    [property: JsonPropertyName("title")] string Title,
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("occurred_at_utc")] DateTimeOffset OccurredAtUtc
+);
+
+/// <summary>
 /// Data payload for 'bill.updated' event: a discount, payment or refund changed the session's bill.
 /// </summary>
 public record BillUpdatedEventData(

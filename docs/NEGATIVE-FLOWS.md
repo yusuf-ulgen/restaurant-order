@@ -16,7 +16,7 @@ Masa 4'te iki misafir aynı anda sipariş gönderirse `table_session_id` üzerin
 
 ### 2.3. Yazıcı Çevrimdışı veya Kâğıt Bitti
 
-TCP bağlantısının varsayılan 3000 ms zaman aşımı ya da `OFFLINE / PAPER_EMPTY` durum baytı hatayı bildirir. Sipariş ve KDS fişleri veritabanında oluşturulur; yazıcı arızası dijital akışı engellemez. İş `printer_spooler` kuyruğunda `FAILED_RETRYING` durumuna alınır. Garson ve yönetim ekranlarında "Mutfak yazıcısı çevrimdışı; lütfen kâğıdı kontrol edin" uyarısı gösterilir. Yazıcı düzeldikten sonra yetkili garson/kasiyer açık bir yeniden yazdırma işlemi başlatabilir.
+TCP bağlantısının varsayılan 3000 ms zaman aşımı ya da `OFFLINE / PAPER_EMPTY` durum baytı hatayı bildirir. Sipariş ve KDS fişleri veritabanında oluşturulur; yazıcı arızası dijital akışı engellemez. İş `Retrying` durumuna alınır; denemeler ve yedek yazıcı da sonuç vermezse garson ekranında "Yazıcı sorunu" uyarısı gösterilir. Yazıcı düzeldikten sonra yetkili garson/kasiyer açık bir yeniden yazdırma işlemi başlatabilir.
 
 ### 2.4. Kart Reddedilmesi veya Ödeme Zaman Aşımı
 

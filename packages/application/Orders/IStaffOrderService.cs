@@ -44,6 +44,10 @@ public interface IStaffOrderService
         AuthenticatedPrincipal actor,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Çağıranın şu anda servis edildi işaretleyebileceği kalemler (hazır olanlar ve KDS'siz kuyruktakiler).</summary>
+    Task<IReadOnlyList<Guid>> ListServableItemsAsync(
+        TenantId tenantId, BranchId branchId, DiningSessionId sessionId, AuthenticatedPrincipal actor, CancellationToken cancellationToken = default);
+
     Task<StaffOrderResponseDto> ServeOrderItemAsync(
         TenantId tenantId,
         BranchId branchId,

@@ -12,7 +12,7 @@ WebSocket / SSE canlı olay katmanı [Proposed / ADR Required]
                                       ↓
 Modüler monolit: IAM/RBAC | Menü/katalog | Masa/salon | Sipariş/hazırlık fişi | Hesap/ödeme | Yazdırma
                                       ↓
-PostgreSQL 16 + RLS [ACCEPTED] | Şube ağı ESC/POS yazıcı köprüsü [Proposed]
+PostgreSQL 16 + RLS [ACCEPTED] | Şube ağı ESC/POS yazıcı köprüsü [ACCEPTED]
 ```
 
 Şema başlangıç taslağıdır; aşağıdaki karar tablosunda belirtilen kabul edilmiş ADR'ler teknoloji seçimi için esastır. SignalR seçilmiştir; ayrıntılı hub tasarımı daha sonraki fazdadır.
@@ -48,7 +48,7 @@ Modüller açık hizmet arayüzleri veya alan olayları üzerinden haberleşir:
 
 - Mutfak hazırlık fişleri ve müşteri hesapları fiziksel termal yazıcılara gönderilir.
 - Protokol: Ethernet/Wi-Fi üzerinden TCP/IP ile ESC/POS.
-- Yerel hafif yazdırma aracısı veya backend kuyruğu; soket bağlantısı, zaman aşımı ve kâğıt bitmesini yönetir `[Proposed / ADR Required]`.
+- Kuyruk PostgreSQL'dedir. Şubedeki köprü (`apps/print-bridge`) işleri HTTPS ile çeker; soket bağlantısı, zaman aşımı ve kâğıt bitmesini yönetir `[ACCEPTED / ADR-0005]`.
 
 ## 3. Teknoloji Kararları
 
@@ -64,7 +64,7 @@ Modüller açık hizmet arayüzleri veya alan olayları üzerinden haberleşir:
 | Arka plan işleme | API'den ayrı worker (`apps/worker`) | `ACCEPTED` | [ADR-0001](./adr/0001-technology-stack.md) |
 | Konteyner ve yerel geliştirme | Docker, Docker Compose | `ACCEPTED` | [ADR-0001](./adr/0001-technology-stack.md) |
 | Kalıcılık kitaplığı | EF Core 10, Npgsql | `ACCEPTED` | [ADR-0002](./adr/0002-persistence-selection.md) |
-| Termal yazıcı köprüsü | Yerel Node/Go soket hizmeti veya doğrudan IP | `[Proposed / ADR Required]` | `ADR-0005`, bekliyor |
+| Termal yazıcı köprüsü | Şubede çalışan .NET 10 köprü | `[ACCEPTED]` | [ADR-0005](./adr/0005-branch-print-bridge.md) |
 | Ödeme ağ geçidi | Çok sağlayıcılı uyarlayıcı (Stripe, Iyzico vb.) | `[Proposed / ADR Required]` | `ADR-0006`, bekliyor |
 
 ## 4. Mimari Değişmez Kurallar

@@ -55,3 +55,14 @@
   font-weight: var(--ro-font-weight-bold);
   color: var(--ro-color-text-primary);
 }
+
+/* Dar ekranda işlem düğmeleri başlığın altına iner; aksi halde ekran dışında kalıp erişilemez olurlar. */
+@media (max-width: 1023px) {
+  .operations-header {
+    flex-wrap: wrap;
+  }
+
+  .operations-header [data-testid='header-actions'] {
+    flex: 1 1 100% !important;
+  }
+}

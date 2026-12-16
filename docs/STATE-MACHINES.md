@@ -83,6 +83,7 @@ Bu masa/sipariş/hesap akışları planlanan fazları anlatır; uygulanmış uç
 | `IN_PREPARATION`| `SUPERVISOR_VOID` | `CANCELLED` | Restoran Admini, Müdür | Doğrudan orders.items.void_in_prep yetkili aktör kendi oturumuyla iptal edebilir; yetkisiz personel adına şube müdürü PIN doğrulaması ve zorunlu gerekçe gerekir. |
 | `READY` | `RECALL_TICKET` | `IN_PREPARATION`| Mutfak, Bar | Yanlışlıkla hazır işaretlenen fiş hazırlığa geri döner. |
 | `READY` | `DELIVER_TO_TABLE` | `SERVED` | Garson | Garson masaya teslimi doğrular. |
+| `SUBMITTED`, `PREPARING` | `DELIVER_TO_TABLE` | `SERVED` | Garson, Müdür | Yalnızca kuyruğun hazırlık ekranı (`KitchenDisplay` / `BarDisplay`) kapalıysa. |
 | `SERVED` | `POST_SERVICE_VOID` | `CANCELLED` | Restoran Admini, Müdür | Doğrudan orders.items.void_in_prep yetkili aktör kendi oturumuyla veya yetkisiz personel adına şube müdürü PIN doğrulaması ile zayiat iptali yapabilir; denetim kaydı ve gerekçe zorunludur. |
 
 > **Faz 8 Sipariş Çekirdeği ve Deterministik Durum Türetme (Order.DeriveStatus):**

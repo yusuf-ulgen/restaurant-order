@@ -6,9 +6,21 @@ import { formatMoneyMinorUnits } from './types';
 export interface SessionOrderRoundsListProps {
   orders: StaffOrderResponseDto[];
   onCancelItem?: (order: StaffOrderResponseDto, item: StaffOrderItemDto) => void;
+  /** Çağıranın şu anda servis edildi işaretleyebileceği kalemler. */
+  servableItemIds?: string[];
+  isBusy?: boolean;
+  onServeItem?: (order: StaffOrderResponseDto, item: StaffOrderItemDto) => void;
+  onReprintOrder?: (order: StaffOrderResponseDto) => void;
 }
 
-export const SessionOrderRoundsList: React.FC<SessionOrderRoundsListProps> = ({ orders, onCancelItem }) => {
+export const SessionOrderRoundsList: React.FC<SessionOrderRoundsListProps> = ({
+  orders,
+  onCancelItem,
+  servableItemIds = [],
+  isBusy = false,
+  onServeItem,
+  onReprintOrder,
+}) => {
   const totalSubtotal = orders.reduce((sum, ord) => sum + (ord.subtotalMinorUnits ?? 0), 0);
   const totalTax = orders.reduce((sum, ord) => sum + (ord.taxMinorUnits ?? 0), 0);
   const totalServiceCharge = orders.reduce((sum, ord) => sum + (ord.serviceChargeMinorUnits ?? 0), 0);
@@ -84,6 +96,25 @@ export const SessionOrderRoundsList: React.FC<SessionOrderRoundsListProps> = ({ 
                           <span style={{ fontWeight: 600 }}>
                             {formatMoneyMinorUnits(it.lineTotalMinorUnits, ord.currency)}
                           </span>
+                          {onServeItem && servableItemIds.includes(it.id) && (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => onServeItem(ord, it)}
+                              aria-label={`${it.itemName} Servis Edildi`}
+                              style={{
+                                background: 'transparent',
+                                border: '1px solid #16a34a',
+                                color: '#166534',
+                                borderRadius: '4px',
+                                fontSize: '0.75rem',
+                                padding: '2px 6px',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Servis Edildi
+                            </button>
+                          )}
                           {!isCancelled && onCancelItem && (
                             <button
                               type="button"
@@ -107,6 +138,16 @@ export const SessionOrderRoundsList: React.FC<SessionOrderRoundsListProps> = ({ 
                     );
                   })}
                 </div>
+                {onReprintOrder && ord.status !== 'Cancelled' && (
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => onReprintOrder(ord)}
+                    style={{ marginTop: '8px', minHeight: '36px', background: 'transparent', border: '1px solid #d1d5db', borderRadius: '4px', cursor: 'pointer' }}
+                  >
+                    Hazırlık Fişini Yeniden Yazdır
+                  </button>
+                )}
               </div>
             ))}
           </div>

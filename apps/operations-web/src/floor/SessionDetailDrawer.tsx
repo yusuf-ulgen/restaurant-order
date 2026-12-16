@@ -20,7 +20,7 @@ import {
   TABLE_STATUS_VISUALS,
   calculateSeatedDurationMinutes,
 } from './types';
-import { SessionOrderRoundsList } from './SessionOrderRoundsList';
+import { SessionRounds } from '../printing/SessionRounds';
 import { StaffOrderDrawer } from './StaffOrderDrawer';
 import { CancelItemModal } from './CancelItemModal';
 import { SessionBillPanel } from '../billing/SessionBillPanel';
@@ -342,8 +342,11 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
             )}
 
             {/* Sipariş Turları & Sipariş Özeti */}
-            <SessionOrderRoundsList
+            <SessionRounds
+              branchId={branchId}
+              sessionId={activeSessionId}
               orders={orders}
+              onChanged={() => loadDetailData(activeSessionId)}
               onCancelItem={(ord, it) => setCancellingItemData({ order: ord, item: it })}
             />
 
