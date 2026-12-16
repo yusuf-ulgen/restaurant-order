@@ -20,6 +20,9 @@ public class RealtimeSubscriberRoutingTests
     [InlineData("table.service_requested", false)]
     [InlineData("table.service_request_status_changed", true)]
     [InlineData("table.service_request_status_changed", false)]
+    [InlineData("kds.ticket_bumped", false)]
+    [InlineData("table.session_transferred", false)]
+    [InlineData("table.session_merged", false)]
     [InlineData("table.session_closed", true)]
     [InlineData("table.session_closed", false)]
     [InlineData("menu.item_availability_changed", true)]
@@ -60,7 +63,7 @@ public class RealtimeSubscriberRoutingTests
         await service.HandleBroadcastMessageAsync(JsonSerializer.Serialize(new {
             event_id = Guid.NewGuid(), tenant_id = tenant, branch_id = branch, event_type = type, data }));
         var expected = new List<string> { "floor" };
-        if (type.StartsWith("order.")) expected.AddRange(["kitchen", "bar"]);
+        if (type.StartsWith("order.") || type is "kds.ticket_bumped" or "table.session_transferred" or "table.session_merged") expected.AddRange(["kitchen", "bar"]);
         if (hasSession || type is "menu.item_availability_changed" or "catalog.policy_invalidated") expected.Add("customer");
         Assert.Equal(expected.Order(), delivered.Order());
         Assert.Equal(delivered.Count, delivered.Distinct().Count());

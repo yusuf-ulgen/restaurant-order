@@ -249,6 +249,15 @@ public sealed class RedisEventSubscriberService : BackgroundService
                     }
                     break;
 
+                case RealtimeEventTypes.KdsTicketBumped:
+                case RealtimeEventTypes.TableSessionTransferred:
+                case RealtimeEventTypes.TableSessionMerged:
+                    // Garson hazır ürünü, istasyonlar ise fişin güncel masasını görmelidir.
+                    await SendGroupAsync(floorGroup);
+                    await SendGroupAsync(kitchenGroup);
+                    await SendGroupAsync(barGroup);
+                    break;
+
                 case RealtimeEventTypes.MenuItemAvailabilityChanged:
                 case RealtimeEventTypes.CatalogPolicyInvalidated:
                     await SendGroupAsync(catalogGroup);

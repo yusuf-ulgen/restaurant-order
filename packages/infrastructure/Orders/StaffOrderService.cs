@@ -222,6 +222,7 @@ public sealed partial class StaffOrderService : IStaffOrderService
             fingerprint);
 
         _dbContext.Orders.Add(order);
+        await RestaurantOrder.Infrastructure.Kds.StationTicketStore.RouteNewOrderAsync(_dbContext, order, nowUtc, cancellationToken);
 
         // 7. Audit entry (customer notes strictly masked)
         var auditDetails = new

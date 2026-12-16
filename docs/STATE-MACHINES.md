@@ -93,7 +93,8 @@ Bu masa/sipariş/hesap akışları planlanan fazları anlatır; uygulanmış uç
 >   3. İptal edilmemiş tüm kalemler `Ready` veya `Served` ve en az biri `Ready` ise -> Sipariş durumu `Ready`.
 >   4. Herhangi bir kalem `InPreparation` ise veya karışık hazırlık evresindeyse (`Submitted` ile `Ready`/`Served` bir arada) -> Sipariş durumu `InPreparation`.
 >   5. Yalnızca `Submitted` durumundaki kalemler varsa -> Sipariş durumu `Submitted`.
-> - İstasyon fişinin istasyon tarafından kabul edilmesi (`Acknowledged`), gelecekteki `StationTicket` (KDS) alanına aittir; `Order` aggregate'inde durum değildir.
+> - İstasyon fişinin kabul edilmesi (`Acknowledged`) `StationTicket` durumudur; `Order` aggregate'inde durum değildir. Fiş durumu kendi kalemlerinden türetilir: tümü iptal → `Cancelled`; tümü `Served` → `Completed`; tümü `Ready`/`Served` → `Ready`; tümü `Submitted` → `Queued`; diğer → `Acknowledged`.
+> - `RECALL_TICKET` yalnızca `Ready` kalemleri geri alır; servis edilmiş kalem geri çağrılmaz. `DELIVER_TO_TABLE`, `orders.items.serve` yetkisi (Garson, Şube Müdürü) gerektirir; kalem artık `Ready` değilse `409 Conflict` döner.
 > - `Paid`, sipariş durumu değildir; ilerideki `Bill` (Hesap/Adisyon) durumudur.
 > - `Closed`, `DiningSession` ve `Bill` yaşam döngüsüne aittir; `Order` veya `OrderItem` durumları arasında yer almaz.
 > - Her durum geçişinde `Order.ConcurrencyToken` yenilenir; eski ETag / `If-Match` ile yapılan istekler `409 Conflict` veya `412 Precondition Failed` ile korunur.

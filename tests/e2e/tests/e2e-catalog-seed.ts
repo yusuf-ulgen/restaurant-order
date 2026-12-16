@@ -14,6 +14,7 @@ export interface SeededCustomerScenario {
   categoryIdDrink: string;
   itemBurgerId: string;
   itemDrinkId: string;
+  drinkName: string;
   itemOutOfStockId: string;
   variantSingleId: string;
   variantDoubleId: string;
@@ -164,6 +165,26 @@ export async function seedCustomerExperienceScenario(
   });
   if (!actMenuRes.ok()) throw new Error(`Activate menu failed: ${await actMenuRes.text()}`);
 
+  // 4b. Mutfak ve bar istasyonları (paylaşılan şubede sabit kodla yeniden kullanılır)
+  const ensureStation = async (code: string, displayName: string, stationType: 'Kitchen' | 'Bar'): Promise<string> => {
+    const url = `/api/v1/restaurant-config/branches/${branchId}/stations`;
+    const find = async (): Promise<string | undefined> => {
+      const listRes = await request.get(url, { headers: authHeaders });
+      if (!listRes.ok()) throw new Error(`List stations failed: ${await listRes.text()}`);
+      return (await listRes.json()).find((s: { code: string; id: string }) => s.code === code)?.id;
+    };
+    const existing = await find();
+    if (existing) return existing;
+    const res = await request.post(url, { headers: authHeaders, data: { code, displayName, stationType, sortOrder: 0 } });
+    if (res.ok()) return (await res.json()).id;
+    // Paralel test aynı istasyonu önce oluşturmuş olabilir.
+    const concurrent = await find();
+    if (!concurrent) throw new Error(`Create station failed: ${await res.text()}`);
+    return concurrent;
+  };
+  const kitchenStationId = await ensureStation('e2e-mutfak', 'E2E Mutfak', 'Kitchen');
+  const barStationId = await ensureStation('e2e-bar', 'E2E Bar', 'Bar');
+
   // 5. Categories
   const catBurgerRes = await request.post(`/api/v1/catalog/branches/${branchId}/menus/${menu.id}/categories`, {
     headers: authHeaders,
@@ -195,6 +216,7 @@ export async function seedCustomerExperienceScenario(
     data: {
       categoryId: catBurger.id,
       name: 'Gourmet Burger',
+      preparationStationId: kitchenStationId,
       slug: `gourmet-burger-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
       basePriceMinorUnits: 18000,
       shortDescription: 'Özel gurme burger',
@@ -285,12 +307,14 @@ export async function seedCustomerExperienceScenario(
   });
   if (!assignOptRes.ok()) throw new Error(`Assign opt modifier group failed: ${await assignOptRes.text()}`);
 
-  // 7. Item 2: Ayran (Drink, no image)
+  // 7. Item 2: Ayran (Drink, no image). Şube genelindeki 86 listesinde ayırt edilebilmesi için masaya özgü ad taşır.
+  const drinkName = `Ayran ${uniqueTableNumber}`;
   const drinkRes = await request.post(`/api/v1/catalog/branches/${branchId}/menus/${menu.id}/items`, {
     headers: authHeaders,
     data: {
       categoryId: catDrink.id,
-      name: 'Ayran',
+      name: drinkName,
+      preparationStationId: barStationId,
       slug: `ayran-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
       basePriceMinorUnits: 3000,
       shortDescription: 'Geleneksel yayık ayranı.',
@@ -337,6 +361,7 @@ export async function seedCustomerExperienceScenario(
     categoryIdDrink: catDrink.id,
     itemBurgerId: burger.id,
     itemDrinkId: drink.id,
+    drinkName,
     itemOutOfStockId: oosItem.id,
     variantSingleId: vSingle.id,
     variantDoubleId: vDouble.id,

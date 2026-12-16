@@ -39,6 +39,7 @@ public static class Permissions
     public const string OrdersStaffCreate = "orders.staff.create";
     public const string OrdersItemsCancelPrePrep = "orders.items.cancel_pre_prep";
     public const string OrdersItemsVoidInPrep = "orders.items.void_in_prep";
+    public const string OrdersItemsServe = "orders.items.serve";
 
     // KDS Preparation
     public const string KdsKitchenView = "kds.kitchen.view";
@@ -91,6 +92,7 @@ public static class Permissions
         OrdersStaffCreate,
         OrdersItemsCancelPrePrep,
         OrdersItemsVoidInPrep,
+        OrdersItemsServe,
         KdsKitchenView,
         KdsBarView,
         KdsTicketUpdate,

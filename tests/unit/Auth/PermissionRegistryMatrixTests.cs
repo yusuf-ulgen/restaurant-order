@@ -9,9 +9,9 @@ public class PermissionRegistryMatrixTests
     private readonly IPermissionRegistry _registry = new PermissionRegistry();
 
     [Fact]
-    public void Permissions_All_ContainsExactlyThirtyEightPermissions()
+    public void Permissions_All_ContainsExactlyThirtyNinePermissions()
     {
-        Assert.Equal(38, Permissions.All.Count);
+        Assert.Equal(39, Permissions.All.Count);
     }
 
     [Theory]
@@ -31,11 +31,11 @@ public class PermissionRegistryMatrixTests
     [Theory]
     [InlineData(AuthRole.SuperAdmin, 4)]
     [InlineData(AuthRole.RestaurantAdmin, 29)]
-    [InlineData(AuthRole.BranchManager, 28)]
+    [InlineData(AuthRole.BranchManager, 29)]
     [InlineData(AuthRole.Cashier, 14)]
     [InlineData(AuthRole.Kitchen, 7)]
     [InlineData(AuthRole.Bar, 7)]
-    [InlineData(AuthRole.Waiter, 12)]
+    [InlineData(AuthRole.Waiter, 13)]
     [InlineData(AuthRole.Customer, 8)]
     public void PermissionRegistry_GetPermissionsForRole_ReturnsExactCount(AuthRole role, int expectedCount)
     {
@@ -97,6 +97,7 @@ public class PermissionRegistryMatrixTests
                 Permissions.PlatformFeesManage or
                 Permissions.PlatformAuditView or
                 Permissions.OrdersQrCreate or
+                Permissions.OrdersItemsServe or
                 Permissions.KdsTicketUpdate or
                 Permissions.KdsTicketRecall or
                 Permissions.BillingBillRequest or
@@ -173,6 +174,7 @@ public class PermissionRegistryMatrixTests
                 Permissions.FloorStatusView or
                 Permissions.OrdersStaffCreate or
                 Permissions.OrdersItemsCancelPrePrep or
+                Permissions.OrdersItemsServe or
                 Permissions.BillingBillRequest or
                 Permissions.BillingBillSplit or
                 Permissions.ServiceRequestManage or

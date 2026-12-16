@@ -19,8 +19,7 @@ public static class RealtimeEventTypes
     public const string CatalogPolicyInvalidated = "catalog.policy_invalidated";
 
     /// <summary>
-    /// Phase 11 forward contract: station ticket bumped on KDS.
-    /// Strictly reserved for Phase 11; do not emit in Phase 9.
+    /// Bir istasyon fişinin iptal edilmemiş tüm kalemleri hazır olduğunda yayınlanır.
     /// </summary>
     public const string KdsTicketBumped = "kds.ticket_bumped";
 }

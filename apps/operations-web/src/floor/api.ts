@@ -27,7 +27,7 @@ export class ApiError extends Error {
   }
 }
 
-async function handleResponse<T>(res: Response): Promise<T> {
+export async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     let errorDetail = res.statusText;
     let errorCode: string | undefined;
@@ -299,6 +299,15 @@ export async function cancelStaffOrderItem(
         concurrencyToken: token,
       }),
     }
+  );
+  return handleResponse<StaffOrderResponseDto>(res);
+}
+
+/** Hazır kalemin masaya teslim edildiğini kaydeder. Önkoşul kalemin sunucuda hâlâ hazır olmasıdır. */
+export async function serveOrderItem(branchId: string, item: ReadyOrderItemDto): Promise<StaffOrderResponseDto> {
+  const res = await fetchWithCsrf(
+    `/api/v1/floor/branches/${branchId}/sessions/${item.diningSessionId}/orders/${item.orderId}/items/${item.itemId}/serve`,
+    { method: 'POST' }
   );
   return handleResponse<StaffOrderResponseDto>(res);
 }

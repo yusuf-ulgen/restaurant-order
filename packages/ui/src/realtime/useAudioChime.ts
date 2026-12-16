@@ -2,6 +2,14 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 
 const STORAGE_KEY = 'restaurant_order_chime_muted';
 
+function readStoredMute(): boolean | null {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === 'true';
+  } catch {
+    return null;
+  }
+}
+
 export interface UseAudioChimeReturn {
   isMuted: boolean;
   toggleMute: () => void;
@@ -9,13 +17,7 @@ export interface UseAudioChimeReturn {
 }
 
 export function useAudioChime(): UseAudioChimeReturn {
-  const [isMuted, setIsMuted] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [isMuted, setIsMuted] = useState<boolean>(() => readStoredMute() ?? false);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
 
@@ -67,7 +69,8 @@ export function useAudioChime(): UseAudioChimeReturn {
   }, []);
 
   const playChime = useCallback(() => {
-    if (isMuted) return;
+    // Sessize alma düğmesi başka bir bileşenin kanca örneğinde olabilir; kaynak ortak kayıttır.
+    if (readStoredMute() ?? isMuted) return;
 
     // Optional haptic vibration
     try {

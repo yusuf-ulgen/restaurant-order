@@ -55,8 +55,8 @@
 - **OrderItem:** Siparişteki satır kalemi. `menu_item_id`, `item_variant_id`, ürün/varyant ad snapshot'ları, miktar, birim fiyat, vergi oranı baz puanı (`TaxRateBasisPoints`), hazırlık istasyonu (`PreparationStationId`), müşteri notu sanitizasyonu ve satır durumu (`OrderItemStatus`) taşır.
 - **OrderItemModifier:** Kaleme seçilen ek malzeme snapshot'ı. `modifier_group_id`, `modifier_option_id`, grup adı, seçenek adı ve `price_delta_minor_units` değerlerini değişmez olarak saklar.
 - **OrderAuditEntry:** Sipariş oluşturma, durum geçişi veya kalem iptali/zayiatı anında üretilen değişmez (immutable) denetim kaydıdır. PostgreSQL trigger'ı ile UPDATE/DELETE engellenmiştir. Güvenlik ve veri koruması gereği serbest metin müşteri notları audit detaylarına kopyalanmaz; maskeli metadata saklanır.
-- **StationTicket (KitchenTicket / BarTicket):** Gelecekteki Faz 11 KDS aşamasına ait olup siparişin belirli mutfak/bar istasyonuna yönlendirilen alt kümesini temsil eder.
-- **TicketItem:** İstasyon fişinin tek kalemi; istasyon ekranında hazırlık durumunu izler.
+- **StationTicket:** Siparişin tek hazırlık istasyonuna düşen alt kümesi. `KdsQueue` (`Kitchen`, `Bar`), türetilmiş durum (`Queued`, `Acknowledged`, `Ready`, `Completed`, `Cancelled`), zaman damgaları, geri çağırma sayısı ve kendi eşzamanlılık belirtecini taşır. İstasyonsuz ve `Other` türü kalemler mutfak kuyruğuna düşer.
+- **Fiş kalemi:** Ayrı varlık değildir; fişin siparişi ve istasyonuyla eşleşen `OrderItem` kayıtlarıdır. Hazırlık durumunun tek kaynağı `OrderItem.Status` değeridir.
 
 ### 3.6. Hesap, Ödeme ve Bahşiş
 

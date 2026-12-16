@@ -46,6 +46,7 @@ public class RestaurantOrderDbContext : DbContext
     public DbSet<RestaurantOrder.Domain.Orders.OrderItem> OrderItems => Set<RestaurantOrder.Domain.Orders.OrderItem>();
     public DbSet<RestaurantOrder.Domain.Orders.OrderItemModifier> OrderItemModifiers => Set<RestaurantOrder.Domain.Orders.OrderItemModifier>();
     public DbSet<RestaurantOrder.Domain.Orders.OrderAuditEntry> OrderAuditEntries => Set<RestaurantOrder.Domain.Orders.OrderAuditEntry>();
+    public DbSet<RestaurantOrder.Domain.Orders.StationTicket> StationTickets => Set<RestaurantOrder.Domain.Orders.StationTicket>();
     public DbSet<RestaurantOrder.Domain.Events.OperationalOutboxMessage> OperationalOutbox => Set<RestaurantOrder.Domain.Events.OperationalOutboxMessage>();
     public DbSet<RestaurantOrder.Domain.Notifications.DeviceRegistration> DeviceRegistrations => Set<RestaurantOrder.Domain.Notifications.DeviceRegistration>();
     public DbSet<RestaurantOrder.Domain.Notifications.NotificationDelivery> NotificationDeliveries => Set<RestaurantOrder.Domain.Notifications.NotificationDelivery>();
@@ -129,6 +130,7 @@ public class RestaurantOrderDbContext : DbContext
         modelBuilder.Entity<RestaurantOrder.Domain.Floor.ServiceRequest>().HasQueryFilter(sr => HasTenant && sr.TenantId == CurrentTenantId);
         modelBuilder.Entity<RestaurantOrder.Domain.Orders.Order>().HasQueryFilter(o => HasTenant && o.TenantId == CurrentTenantId);
         modelBuilder.Entity<RestaurantOrder.Domain.Orders.OrderItem>().HasQueryFilter(i => HasTenant && i.TenantId == CurrentTenantId);
+        modelBuilder.Entity<RestaurantOrder.Domain.Orders.StationTicket>().HasQueryFilter(t => HasTenant && t.TenantId == CurrentTenantId);
         modelBuilder.Entity<RestaurantOrder.Domain.Orders.OrderAuditEntry>().HasQueryFilter(a => HasTenant && a.TenantId == CurrentTenantId);
 
         // IAM tenant-scoped entity filters

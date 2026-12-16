@@ -138,6 +138,8 @@ public sealed partial class StaffOrderService
             throw new DomainException($"Cannot cancel OrderItem in status '{item.Status}'.");
         }
 
+        await RestaurantOrder.Infrastructure.Kds.StationTicketStore.ApplyItemChangeAsync(_dbContext, order, item, nowUtc, cancellationToken);
+
         // Record immutable audit entry with snapshot minor units (WITHOUT customer notes)
         var auditDetails = new
         {

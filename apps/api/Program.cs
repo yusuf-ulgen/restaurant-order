@@ -425,6 +425,7 @@ RestaurantOrder.Api.Catalog.CatalogEndpoints.MapCatalogEndpoints(app);
 RestaurantOrder.Api.Floor.FloorEndpoints.MapFloorEndpoints(app);
 RestaurantOrder.Api.Orders.CustomerOrderEndpoints.MapCustomerOrderEndpoints(app);
 RestaurantOrder.Api.Orders.StaffOrderEndpoints.MapStaffOrderEndpoints(app);
+RestaurantOrder.Api.Kds.KdsEndpoints.MapKdsEndpoints(app);
 RestaurantOrder.Api.Realtime.RealtimeServiceExtensions.MapRealtimeEndpoints(app);
 
 app.Run();

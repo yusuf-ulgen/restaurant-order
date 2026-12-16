@@ -18,6 +18,7 @@ import { PinPadView } from './auth/PinPadView';
 import { OperationsFloorContainer } from './floor/OperationsFloorContainer';
 import { useOperationsRealtimeCoordinator } from './floor/useOperationsRealtimeCoordinator';
 import { OperationsCallsDrawer } from './floor/OperationsCallsDrawer';
+import { KdsView } from './kds/KdsView';
 
 export interface OperationsAppProps {
   hasActiveTables?: boolean;
@@ -26,8 +27,13 @@ export interface OperationsAppProps {
   initialStaff?: UserPrincipalDto | null;
 }
 
-export const OperationsContent: React.FC<{ hasActiveTables?: boolean }> = ({
+const KDS_ONLY_ROLES = ['Kitchen', 'Bar'];
+const KDS_VIEWER_ROLES = ['BranchManager', 'RestaurantAdmin'];
+const SERVING_ROLES = ['Waiter', 'BranchManager'];
+
+export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?: () => void }> = ({
   hasActiveTables = true,
+  onOpenKds,
 }) => {
   const [isCallsDrawerOpen, setIsCallsDrawerOpen] = useState(false);
   const [focusedTableId, setFocusedTableId] = useState<string | null>(null);
@@ -57,6 +63,7 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean }> = ({
     setActionError,
     handleAcknowledge,
     handleComplete,
+    handleServe,
     handleDismissNotification,
     handleClearAllNotifications,
   } = useOperationsRealtimeCoordinator({
@@ -105,6 +112,11 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean }> = ({
               Çağrılar ({pendingCallsCount})
               {readyItemsCount > 0 && ` • 🍽️ ${readyItemsCount}`}
             </Button>
+            {onOpenKds && (
+              <Button variant="outline" size="sm" onClick={onOpenKds}>
+                Mutfak / Bar
+              </Button>
+            )}
             <Button
               variant="outline"
               size="sm"
@@ -174,6 +186,7 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean }> = ({
         notifications={notifications}
         onAcknowledgeRequest={handleAcknowledge}
         onCompleteRequest={handleComplete}
+        onServeItem={SERVING_ROLES.includes(staffUser?.role ?? '') ? handleServe : undefined}
         onDismissNotification={handleDismissNotification}
         onClearAllNotifications={handleClearAllNotifications}
         onGoToTable={handleGoToTable}
@@ -191,6 +204,7 @@ export const AppContent: React.FC<OperationsAppProps> = ({
   initialError = false,
 }) => {
   const { terminal, isEnrolled, staffUser } = useTerminal();
+  const [isKdsOpen, setIsKdsOpen] = useState(false);
 
   if (initialError) {
     throw new Error('Operasyon verileri yüklenemedi.');
@@ -206,8 +220,17 @@ export const AppContent: React.FC<OperationsAppProps> = ({
     return <PinPadView terminal={terminal} />;
   }
 
-  // State 3: AUTHENTICATED -> OperationsContent with AppShell
-  return <OperationsContent hasActiveTables={hasActiveTables} />;
+  // State 3: AUTHENTICATED -> Mutfak/bar personeli yalnızca KDS'i, diğer roller salon ekranını görür.
+  if (KDS_ONLY_ROLES.includes(staffUser.role)) {
+    return <KdsView />;
+  }
+
+  const canViewKds = KDS_VIEWER_ROLES.includes(staffUser.role);
+  if (canViewKds && isKdsOpen) {
+    return <KdsView onExit={() => setIsKdsOpen(false)} />;
+  }
+
+  return <OperationsContent hasActiveTables={hasActiveTables} onOpenKds={canViewKds ? () => setIsKdsOpen(true) : undefined} />;
 };
 
 export const App: React.FC<OperationsAppProps> = ({

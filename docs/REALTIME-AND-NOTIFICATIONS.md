@@ -45,7 +45,8 @@ Olaylar standart, sürümlenmiş JSON zarfı (`EventEnvelope`) kullanır:
 | `menu.item_availability_changed` | Yönetim, mutfak | Müşteri QR, salon, istasyon | `item_id`, `item_variant_id`, `is_available`, `reason_code` |
 | `table.session_closed` | Kasa, garson | Müşteri QR, yönetim | `dining_session_id`, `table_id`, `closed_at_utc` |
 | `catalog.policy_invalidated` | Yönetim | Müşteri QR | `policy_fingerprint`, `invalidated_at_utc` (fiyat/politika yeniden onay tetikleyicisi) |
-| `kds.ticket_bumped` *(Faz 11)* | KDS | Salon | `ticket_id`, `station` (Faz 11 KDS fazına ayrılmıştır) |
+| `kds.ticket_bumped` | KDS | Salon, istasyonlar | `ticket_id`, `table_id`, `station` (`Kitchen`/`Bar`), `bumped_at_utc`; fişin kalan tüm kalemleri hazır olunca yayınlanır |
+| `table.session_transferred`, `table.session_merged` | Salon | Salon, istasyonlar | Fişlerin güncel masayı göstermesi için istasyonlara da iletilir |
 
 ## 3. Kanal ve Grup Ayrımı
 
