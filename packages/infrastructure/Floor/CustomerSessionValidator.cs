@@ -83,7 +83,7 @@ public sealed class CustomerSessionValidator : ICustomerSessionValidator
                     .Where(s => s.TenantId == new TenantId(tenantId) &&
                                 s.BranchId == new BranchId(branchId) &&
                                 s.Id == DiningSessionId.From(tableSessionId))
-                    .Select(s => new { s.Status })
+                    .Select(s => new { s.Status, IsTenantActive = _dbContext.Tenants.Any(t => t.Id == s.TenantId && t.Status == TenantStatus.Active) })
                     .FirstOrDefaultAsync(ct);
 
                 if (session == null)
@@ -91,7 +91,7 @@ public sealed class CustomerSessionValidator : ICustomerSessionValidator
                     return false;
                 }
 
-                isActive = session.Status != DiningSessionStatus.Closed;
+                isActive = session.Status != DiningSessionStatus.Closed && session.IsTenantActive;
                 if (tx != null)
                 {
                     await tx.CommitAsync(ct);

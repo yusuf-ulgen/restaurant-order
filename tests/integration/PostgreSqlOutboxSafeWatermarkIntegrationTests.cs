@@ -17,6 +17,9 @@ public class PostgreSqlOutboxSafeWatermarkIntegrationTests(TestcontainersFixture
         await h.StartAsync();
         var scope = await h.SeedBranchAsync();
         var staff = await h.SeedStaffAsync(scope);
+        using var client = Phase9RealtimeHarness.Client(h.B, staff.Token);
+        // Yeni açılan API'nin ilk isteği saniyeler sürebilir. Isınmazsa aşağıdaki süreler kilidi değil açılışı ölçer.
+        (await client.GetAsync("/api/v1/events/sync?since_sequence=0")).EnsureSuccessStatusCode();
         await using var older = new NpgsqlConnection(fixture.DatabaseConnectionString);
         await using var newer = new NpgsqlConnection(fixture.DatabaseConnectionString);
         await older.OpenAsync(); await newer.OpenAsync();
@@ -41,7 +44,6 @@ public class PostgreSqlOutboxSafeWatermarkIntegrationTests(TestcontainersFixture
         var high = await Insert(older, olderTx);
         Assert.True(high > low);
         await olderTx.CommitAsync();
-        using var client = Phase9RealtimeHarness.Client(h.B, staff.Token);
         var scan = client.GetAsync($"/api/v1/events/sync?since_sequence={low - 1}&limit=100");
         await Task.Delay(150);
         Assert.False(scan.IsCompleted, "HTTP cursor must not pass an uncommitted lower sequence, even when the higher sequence has an older XID.");

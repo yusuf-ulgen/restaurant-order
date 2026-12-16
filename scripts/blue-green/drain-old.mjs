@@ -29,6 +29,7 @@ export async function runDrainOld(options = {}) {
     `restaurant-order-customer-web-${oldColor}`,
     `restaurant-order-operations-web-${oldColor}`,
     `restaurant-order-admin-web-${oldColor}`,
+    `restaurant-order-platform-web-${oldColor}`,
   ];
 
   const drainPlan = {
@@ -72,7 +73,7 @@ export async function runDrainOld(options = {}) {
     return { success: false, error: errorMsg, result: stopResult };
   }
 
-  // 5. Inspect all 5 container statuses to confirm stopped/exited
+  // 5. Inspect all 6 container statuses to confirm stopped/exited
   for (const containerName of containersToCheck) {
     const inspectResult = await runner.run('docker', [
       'inspect',
@@ -80,6 +81,10 @@ export async function runDrainOld(options = {}) {
       '{{.State.Status}}',
       containerName,
     ]);
+
+    // platform-web'den önceki sürümü taşıyan yuvada bu konteyner hiç yoktur; durdurulacak bir şey de yoktur.
+    const isMissing = /no such (object|container)/i.test(inspectResult.stderr || '');
+    if (!inspectResult.success && isMissing && containerName.includes('-platform-web-')) continue;
 
     if (!inspectResult.success) {
       const errorMsg = `Failed to inspect container '${containerName}': ${inspectResult.stderr || inspectResult.stdout}. Drain verification failed.`;
@@ -96,7 +101,7 @@ export async function runDrainOld(options = {}) {
     }
   }
 
-  logStep('DRAIN-OLD', 'PASS', `Retired slot '${oldColor}' stopped gracefully and all 5 containers verified non-running.`);
+  logStep('DRAIN-OLD', 'PASS', `Retired slot '${oldColor}' stopped gracefully and all 6 containers verified non-running.`);
   return { success: true, dryRun: false, plan: drainPlan };
 }
 

@@ -139,6 +139,11 @@ public sealed class StaffPinAuthService : IStaffPinAuthService
         var membership = await _dbContext.Memberships
             .FirstOrDefaultAsync(m => m.UserId == userIdVo && m.TenantId == tenantId && m.BranchId == branchId && m.IsActive, ct);
 
+        if (!await _dbContext.Tenants.AnyAsync(t => t.Id == tenantId && t.Status == TenantStatus.Active, ct))
+        {
+            throw new PinAuthFailureException("Tenant is not active.");
+        }
+
         if (membership == null)
         {
             await _rateLimiter.RecordFailedAttemptAsync(command.TerminalId, null, ct);

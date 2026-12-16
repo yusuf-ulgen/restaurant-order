@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/yusuf-ulgen/restaurant-order/docs/schemas/release-manifest.schema.json",
   "title": "Release Manifest",
-  "description": "Schema for restaurant-order CI/CD release manifests. Describes all 5 production images with immutable sha256 digests.",
+  "description": "Schema for restaurant-order CI/CD release manifests. Describes all 6 production images with immutable sha256 digests.",
   "type": "object",
   "required": ["version", "releaseId", "createdAt", "images"],
   "additionalProperties": true,
@@ -31,14 +31,15 @@
     "images": {
       "type": "object",
       "description": "Map of image keys to image metadata. All 5 keys are required.",
-      "required": ["api", "worker", "customer-web", "operations-web", "admin-web"],
+      "required": ["api", "worker", "customer-web", "operations-web", "admin-web", "platform-web"],
       "additionalProperties": false,
       "properties": {
         "api": { "$ref": "#/$defs/imageEntry" },
         "worker": { "$ref": "#/$defs/imageEntry" },
         "customer-web": { "$ref": "#/$defs/imageEntry" },
         "operations-web": { "$ref": "#/$defs/imageEntry" },
-        "admin-web": { "$ref": "#/$defs/imageEntry" }
+        "admin-web": { "$ref": "#/$defs/imageEntry" },
+        "platform-web": { "$ref": "#/$defs/imageEntry" }
       }
     }
   },

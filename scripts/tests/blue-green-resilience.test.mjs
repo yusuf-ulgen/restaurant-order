@@ -41,7 +41,7 @@ const cutoverOpts = (tempDir, extra = {}) => ({
   nginxDir: tempDir, stateFile: path.join(tempDir, 'state.json'), ...extra,
 });
 
-test('resilience: drain-old stops and verifies all 5 containers exited', async () => {
+test('resilience: drain-old stops and verifies all 6 containers exited', async () => {
   const inspectCalls = [];
   const fakeRunner = new FakeCommandRunner(async (cmd, args) => {
     if (cmd === 'docker' && args[0] === 'compose' && args.includes('stop')) return { success: true, exitCode: 0, stdout: 'Stopped' };
@@ -59,10 +59,10 @@ test('resilience: drain-old stops and verifies all 5 containers exited', async (
   assert.equal(result.success, true);
   assert.equal(result.plan.drainingSlot, 'blue');
   assert.equal(result.plan.composeProject, 'restaurant-order-blue');
-  assert.equal(inspectCalls.length, 5);
+  assert.equal(inspectCalls.length, 6);
 });
 
-test('resilience: drain-old fails-closed if any of the 5 containers is still running', async () => {
+test('resilience: drain-old fails-closed if any of the 6 containers is still running', async () => {
   const fakeRunner = new FakeCommandRunner(async (cmd, args) => {
     if (cmd === 'docker' && args[0] === 'compose' && args.includes('stop')) return { success: true, exitCode: 0, stdout: 'Stopped' };
     if (cmd === 'docker' && args[0] === 'inspect') {
@@ -433,5 +433,28 @@ test('resilience: rollback without --emergency-override fails-closed without wri
     } finally {
       process.argv = originalArgv;
     }
+  });
+});
+
+test('resilience: a slot released before platform-web can still be drained and rolled back to', async () => {
+  const missing = { success: false, exitCode: 1, stdout: '', stderr: 'Error: No such object: restaurant-order-platform-web-blue' };
+  const runner = new FakeCommandRunner(async (cmd, args) => {
+    if (args[0] === 'inspect') return args.at(-1).includes('platform-web') ? missing : { success: true, exitCode: 0, stdout: 'exited\n' };
+    return { success: true, exitCode: 0 };
+  });
+  assert.equal((await runDrainOld({ color: 'blue', execute: true, dryRun: false, drainTimeoutSec: 0, runner })).success, true);
+
+  await withTempNginx(async ({ tempDir, upstreamConf }) => {
+    const cutover = await runCutover(cutoverOpts(tempDir, { runner, redisClient: new FakeRedisClient({ [REDIS_ACTIVE_SLOT_KEY]: 'blue' }) }));
+    assert.equal(cutover.success, true);
+    assert.ok(fs.readFileSync(upstreamConf, 'utf8').includes('server_name platform.*'));
+    assert.ok(fs.readFileSync(upstreamConf, 'utf8').includes('restaurant-order-platform-web-green:8080'));
+
+    const rollback = await runRollback({
+      color: 'green', targetColor: 'blue', execute: true, dryRun: false, confirmRollback: true, runner, nginxDir: tempDir,
+      stateFile: path.join(tempDir, 'state.json'), redisClient: new FakeRedisClient({ [REDIS_ACTIVE_SLOT_KEY]: 'green' }),
+    });
+    assert.equal(rollback.success, true);
+    assert.ok(!fs.readFileSync(upstreamConf, 'utf8').includes('platform'));
   });
 });

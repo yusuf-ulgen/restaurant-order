@@ -48,6 +48,7 @@ services:
       DATABASE_URL: ${DATABASE_URL}
       REDIS_URL: ${REDIS_URL:-redis:6379}
       JWT_SECRET: ${JWT_SECRET}
+      SUPER_ADMIN_EMAILS: ${SUPER_ADMIN_EMAILS:-}
       DEPLOYMENT_COLOR: ${DEPLOYMENT_COLOR:-blue}
       PORT: 5000
     ports:
@@ -86,6 +87,11 @@ services:
     container_name: restaurant-order-admin-web-staging
     ports:
       - "${ADMIN_WEB_PORT:-3002}:8080"
+
+  platform-web:
+    container_name: restaurant-order-platform-web-staging
+    ports:
+      - "${PLATFORM_WEB_PORT:-3004}:8080"
 
 volumes:
   postgres_staging_data:

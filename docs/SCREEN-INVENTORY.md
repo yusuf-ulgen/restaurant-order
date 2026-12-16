@@ -75,11 +75,11 @@
 
 | Ekran Kimliği | Ekran Adı | Erişim Rolü | Birincil Eylemler | Görüntülenen Temel Veriler |
 | :--- | :--- | :--- | :--- | :--- |
-| `SPAD-01`| **İşletme Dizini** | Süper Yönetici | Restoran organizasyonlarını arayın, filtreleyin, ekleyin veya askıya alın. | İşletme listesi, abonelik durumu, aktif şubeler, oluşturulma tarihi. |
-| `SPAD-02`| **İşletme Katılım Formu**| Süper Yönetici | İşletme oluşturun, ilk yöneticiyi atayın, özel etki alanlarını yapılandırın. | Kuruluş ayrıntıları, marka adı, ilk şube, faturalandırma planı seçici. |
-| `SPAD-03`| **Abonelik ve Faturalandırma** | Süper Yönetici | Platform katmanlarını, komisyon oranlarını yönetin, toplu hacmi görüntüleyin.| Plan fiyatlandırması, aktif işletme sayıları, aylık platform geliri. |
-| `SPAD-04`| **Platform Denetim Günlükleri** | Süper Yönetici | Denetim olaylarını işletmeye, aktöre veya eylem türüne göre filtreleyin. | Zaman damgası, işletme kimliği, aktör, etkinlik eylemi, IP adresi. |
-| `SPAD-05`| **Sistem Sağlığı Monitörü** | Süper Yönetici | Veritabanı gecikmesini, gerçek zamanlı soket bağlantılarını, çalışan kuyruklarını kontrol edin. | Durum göstergeleri, hata oranı grafikleri, aktif bağlantı sayaçları. |
+| `SPAD-01`| **İşletme Dizini** | Süper Yönetici | Restoranları arayın, süzün, askıya alın, yeniden açın, planını değiştirin, yöneticisini davet edin. | İşletme listesi, durum, şube ve açık masa sayısı, plan. Faz 15'te tamamlandı. |
+| `SPAD-02`| **İşletme Katılım Formu**| Süper Yönetici | İşletme, marka ve ilk şubeyi açın, ilk yöneticiyi davet edin. | İşletme kodu önerisi, saat dilimi, para birimi, plan seçici. Faz 15'te tamamlandı; özel etki alanı yok. |
+| `SPAD-03`| **Planlar ve Gelir** | Süper Yönetici | Planları ve komisyon oranlarını yönetin, aylık hacme bakın. | Plan ücreti, etkin işletme sayısı, kapanan hesaplar. Faz 15'te tamamlandı; komisyon Faz 16'da hesaplanır. |
+| `SPAD-04`| **Platform Denetim Günlükleri** | Süper Yönetici | Olayları işletmeye, kişiye veya türüne göre süzün. | Zaman, işletme, kişi, olay, IP adresi, ayrıntı. Faz 15'te tamamlandı. |
+| `SPAD-05`| **Sistem Sağlığı Monitörü** | Süper Yönetici | Veritabanı, Redis, kuyruk ve canlı bağlantıları denetleyin. | Durum göstergeleri, hata grafiği, bağlantı sayıları. Faz 15'te tamamlandı. |
 ## Aşama 5 Yönetici Kataloğu
 
 Yönetici menüsü ekranı şube menülerini, kategorileri, öğeleri, çeşitleri, değiştirici grupları/seçenekleri, diyet/alerjen meta verilerini ve hızlı86/yeniden stokla. Mevcut yönetici kabuğunu ve tasarım sistemini, duyarlı düzenleyici sayfalarını, güvenli metin önizlemesini ve izne duyarlı kontrolleri kullanır. Yalnızca katalog yönetimidir; müşteri siparişi daha sonraki bir aşama olarak kalır.

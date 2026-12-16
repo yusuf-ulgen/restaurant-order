@@ -20,6 +20,7 @@ export function runConfigValidate(options = {}) {
     'apps/customer-web/.env.example',
     'apps/operations-web/.env.example',
     'apps/admin-web/.env.example',
+    'apps/platform-web/.env.example',
   ];
 
   for (const envFile of requiredEnvFiles) {

@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Card, FormField, Input, Spinner } from '@restaurant-order/ui';
+import { Button, Card, FormField, Input, Spinner, DataTable, StatTile, tileGrid } from '@restaurant-order/ui';
 import { BranchSalesDto, DayClosingDto, SalesReportDto, StaffMemberDto } from '@restaurant-order/contracts';
 import { apiRequest } from '../apiRequest';
 import { useAuth } from '../auth/AuthContext';
 import { formatCurrency } from '../catalog/currencyUtils';
 import { useAdminConfig } from '../config/AdminConfigContext';
 import { DateRange, PRESETS, rangeError, toCsv } from './reportData';
-import { DailyChart, DataTable, HourlyChart, StatTile, tileGrid, TopItemsTable } from './SalesPanels';
+import { DailyChart, HourlyChart, TopItemsTable } from './SalesPanels';
 
 const methodName = (method: string) => (method === 'Cash' ? 'Nakit' : 'Kart (POS)');
 

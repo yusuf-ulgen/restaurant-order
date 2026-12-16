@@ -12,12 +12,15 @@ Her iki yuvada konteyner içi portlar: API 5000, Web 8080.
 Bağlantı Docker DNS ile restaurant-order-*-blue / *-green adlarına yapılır.
 ```
 
-Her iki yuva **değişmez imaj özetleriyle** çalışır. Ön kontrolde beş bileşenin özeti ayrı doğrulanır:
+Her iki yuva **değişmez imaj özetleriyle** çalışır. Ön kontrolde altı bileşenin özeti ayrı doğrulanır:
 - `API_IMAGE_DIGEST`
 - `WORKER_IMAGE_DIGEST`
 - `CUSTOMER_WEB_IMAGE_DIGEST`
 - `OPERATIONS_WEB_IMAGE_DIGEST`
 - `ADMIN_WEB_IMAGE_DIGEST`
+- `PLATFORM_WEB_IMAGE_DIGEST`
+
+Süper Admin adresi (`platform.*`) `nginx.conf` içinde değil, geçişte üretilen `upstream.conf` içindedir. `platform-web` içermeyen eski sürümün yuvasına dönülürse bu blok yazılmaz; adres, önceki sürüm yayındayken çalışmaz.
 
 Eş zamanlı Blue/Green yürütme sırasında Docker Compose konteyner veya ağ çakışmalarını önlemek için bağımsız Compose proje adları sıkı bir şekilde uygulanır:
 - Mavi Proje: `restaurant-order-blue`

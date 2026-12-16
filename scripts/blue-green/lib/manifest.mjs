@@ -15,7 +15,7 @@ export const EMPTY_CONTENT_DIGEST = 'sha256:e3b0c44298fc1c149afbf4c8996fb92427ae
  * All image keys required in a production release manifest.
  * Preflight fails if any of these is missing or invalid.
  */
-export const REQUIRED_IMAGE_KEYS = ['api', 'worker', 'customer-web', 'operations-web', 'admin-web'];
+export const REQUIRED_IMAGE_KEYS = ['api', 'worker', 'customer-web', 'operations-web', 'admin-web', 'platform-web'];
 
 /**
  * Validates whether a given string is a valid sha256 digest.
@@ -46,7 +46,7 @@ export function isLatestTagForbidden(tag) {
 
 /**
  * Loads and parses release-manifest.json.
- * Validates all 5 required image entries are present.
+ * Validates all 6 required image entries are present.
  */
 export function loadReleaseManifest(manifestPath = 'release-manifest.json') {
   const fullPath = path.isAbsolute(manifestPath)
@@ -70,7 +70,7 @@ export function loadReleaseManifest(manifestPath = 'release-manifest.json') {
     if (missingImages.length > 0) {
       return {
         success: false,
-        error: `Manifest is missing required image entries: ${missingImages.join(', ')}. All 5 images (api, worker, customer-web, operations-web, admin-web) are required.`,
+        error: `Manifest is missing required image entries: ${missingImages.join(', ')}. All 6 images (api, worker, customer-web, operations-web, admin-web, platform-web) are required.`,
       };
     }
 
@@ -81,14 +81,14 @@ export function loadReleaseManifest(manifestPath = 'release-manifest.json') {
 }
 
 /**
- * Resolves and validates image digests for all 5 production images.
+ * Resolves and validates image digests for all 6 production images.
  * Priority: explicit options > environment variables > release manifest.
  */
 export function resolveDigests(options = {}) {
   const manifestResult = loadReleaseManifest(options.manifestPath);
   const manifest = manifestResult.success ? manifestResult.manifest : null;
 
-  // Resolve all 5 image digests
+  // Resolve all 6 image digests
   const apiDigest = options.apiImageDigest ||
     process.env.API_IMAGE_DIGEST ||
     options.imageDigest ||
@@ -118,6 +118,11 @@ export function resolveDigests(options = {}) {
     manifest?.images?.['admin-web']?.digest ||
     null;
 
+  const platformWebDigest = options.platformWebImageDigest ||
+    process.env.PLATFORM_WEB_IMAGE_DIGEST ||
+    manifest?.images?.['platform-web']?.digest ||
+    null;
+
   const version = options.version || manifest?.version || 'unknown';
 
   const errors = [];
@@ -142,6 +147,7 @@ export function resolveDigests(options = {}) {
   validateDigest(customerWebDigest, 'CUSTOMER_WEB_IMAGE_DIGEST');
   validateDigest(operationsWebDigest, 'OPERATIONS_WEB_IMAGE_DIGEST');
   validateDigest(adminWebDigest, 'ADMIN_WEB_IMAGE_DIGEST');
+  validateDigest(platformWebDigest, 'PLATFORM_WEB_IMAGE_DIGEST');
 
   // Check forbidden 'latest' tag in options/env
   const imageTag = options.imageTag || process.env.IMAGE_TAG;
@@ -165,6 +171,7 @@ export function resolveDigests(options = {}) {
     customerWebDigest,
     operationsWebDigest,
     adminWebDigest,
+    platformWebDigest,
     version,
     manifest,
   };

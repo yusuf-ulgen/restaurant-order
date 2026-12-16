@@ -65,6 +65,9 @@ Rol/yetki atama, fiyat müdahalesi, hesap indirimi/iadesi, hazırlıktaki ürün
 ### 5.5. Dağıtılmış Güvenlik
 
 - SuperAdmin oturumları global `iam.platform_sessions` ve `iam.platform_refresh_tokens` tablolarındadır; işletme tablolarına `Guid.Empty` eklenmez.
+- Süper Admin listesi `SUPER_ADMIN_EMAILS` ile verilir, varsayılanı boştur. Hesap yalnızca [sunucu komutuyla](./runbooks/super-admin.md) açılır. Listeden çıkarılan kişi oturumunu yenileyemez.
+- İşletmeler arası okuma yalnızca `platform` şemasındaki işlevlerle yapılır; her işlev etkin platform oturumunu veritabanında denetler ([ADR-0015](./adr/0015-platform-admin-application-and-cross-tenant-access.md)).
+- Askıya alınan işletmede parola ve PIN girişi, oturum yenileme, açık personel oturumları, QR kodu ve müşteri oturumları durur.
 - Yenileme, örnekler arası yarışları önlemek için `SELECT ... FOR UPDATE` kullanır.
 - Giriş sınırları, atomik Lua ve PIN gecikme/kilitleri Redis ile örnekler arasında paylaşılır. Redis yoksa koruma atlanmaz, `503 Service Unavailable` döner.
 - `OnTokenValidated`, kısa Redis önbelleğiyle `iam.validate_token_session` sorgular. `LogoutAll` önbelleği hemen geçersiz kılar; token süresi beklenmez.

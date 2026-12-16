@@ -1,24 +1,24 @@
 # Güncel Durum ve Devir Notu
 
-Güncelleme: 2026-12-17 (Faz 14 yönetim paneli ve raporlar). Devam ederken Git/GitHub üzerinden yenileyin; eski faz takiplerini silmeyin veya yeniden yazmayın.
+Güncelleme: 2026-12-17 (Faz 15 Süper Admin uygulaması). Devam ederken Git/GitHub üzerinden yenileyin; eski faz takiplerini silmeyin veya yeniden yazmayın.
 
 ## Ürün Tabanı ve Birleşen Çalışmalar
 
-- Faz 0–13 `main` dalındadır; tümü PR ile birleşti (son faz: [PR #34](https://github.com/yusuf-ulgen/restaurant-order/pull/34); ardından güvenlik ve CI düzeltmeleri [PR #35](https://github.com/yusuf-ulgen/restaurant-order/pull/35), `5c2beee`). Takip belgeleri: [Faz 6](./PHASE-6-TRACKER.md), [Faz 7](./PHASE-7-TRACKER.md), [Faz 8](./PHASE-8-TRACKER.md), [Faz 9](./PHASE-9-TRACKER.md), [Faz 10](./PHASE-10-TRACKER.md), [Faz 11](./PHASE-11-TRACKER.md), [Faz 12](./PHASE-12-TRACKER.md), [Faz 13](./PHASE-13-TRACKER.md).
-- Faz 14 (Yönetim paneli ve raporlar): [Issue #36](https://github.com/yusuf-ulgen/restaurant-order/issues/36), dal `feat/phase-14-admin-analytics`, [takip belgesi](./PHASE-14-TRACKER.md).
-- Bu belge Faz 14 PR'ı ile birlikte birleşir. `main` üzerinde okunuyorsa Faz 14 tam yeşil CI ile birleşmiştir; dal üzerinde okunuyorsa birleştirme henüz yapılmamış olabilir.
-- Faz 15–17 için uygulama kodu yoktur. Sıralı plan: [yol haritası Bölüm 3](./ROADMAP.md#3-doğrulanmış-durum-ve-sıralı-plan-2026-12-16).
+- Faz 0–14 `main` dalındadır; tümü PR ile birleşti (son: [PR #37](https://github.com/yusuf-ulgen/restaurant-order/pull/37), `5aac8aa`). Takip belgeleri: [Faz 6](./PHASE-6-TRACKER.md), [Faz 7](./PHASE-7-TRACKER.md), [Faz 8](./PHASE-8-TRACKER.md), [Faz 9](./PHASE-9-TRACKER.md), [Faz 10](./PHASE-10-TRACKER.md), [Faz 11](./PHASE-11-TRACKER.md), [Faz 12](./PHASE-12-TRACKER.md), [Faz 13](./PHASE-13-TRACKER.md), [Faz 14](./PHASE-14-TRACKER.md).
+- Faz 15 (Süper Admin): [Issue #38](https://github.com/yusuf-ulgen/restaurant-order/issues/38), dal `feat/phase-15-super-admin`, [takip belgesi](./PHASE-15-TRACKER.md).
+- Bu belge Faz 15 PR'ı ile birlikte birleşir. `main` üzerinde okunuyorsa Faz 15 tam yeşil CI ile birleşmiştir; dal üzerinde okunuyorsa birleştirme henüz yapılmamış olabilir.
+- Faz 16 ve 17 için uygulama kodu yoktur. Sıralı plan: [yol haritası Bölüm 3](./ROADMAP.md#3-doğrulanmış-durum-ve-sıralı-plan-2026-12-16).
 
-## Ortam ve Doğrulama Kanıtları (yerel, 2026-12-17, Faz 14)
+## Ortam ve Doğrulama Kanıtları (yerel, 2026-12-17, Faz 15)
 
 Windows 11; entegrasyon için Testcontainers, E2E için geçici PostgreSQL 16 ve Redis 7 kapsayıcıları.
 
-- `pnpm test:unit:backend`: 1938 / 1938. `pnpm test:integration`: 460 / 460. `pnpm test:architecture`: 10 / 10.
-- `pnpm test:unit:frontend`: 760 / 760 (UI 206, operations-web 129, customer-web 256, admin-web 169).
-- `pnpm test:e2e`: 39 / 39 (`--workers=1`, sistemdeki Edge kanalı).
-- `pnpm test:coverage`: `RestaurantOrder.Api` satır %90,2 / dal %81,11 / metot %93,33; frontend dört paket eşiklerin üstünde.
+- `pnpm test:unit:backend`: 1939 / 1939. `pnpm test:integration`: 467 / 467. `pnpm test:architecture`: 10 / 10.
+- `pnpm test:unit:frontend`: 784 / 784 (UI 209, operations-web 129, customer-web 256, admin-web 168, platform-web 22).
+- `pnpm test:e2e`: 40 / 40 (`--workers=1`, sistemdeki Edge kanalı).
+- `pnpm test:coverage`: `RestaurantOrder.Api` satır %90,19 / dal %81,43 / metot %93,42; frontend beş paket eşiklerin üstünde.
 - `pnpm lint`: 0 hata, 16 uyarı. `pnpm typecheck` ve `pnpm build:frontend`: başarılı. Migrasyon, dosya boyutu, belge ve gizli bilgi denetimleri geçti.
-- Bir ara koşuda `RealHttpSync_ReverseXidSequenceOrder_WaitsForEarlierSequence(commit: True)` bir kez düştü; nedeni yakalanamadı. Tek başına 4 / 4 ve sonraki tam koşuda geçti.
+- `RealHttpSync_ReverseXidSequenceOrder_WaitsForEarlierSequence(commit: True)` iki ayrı koşuda zaman aşımıyla düşmüştü. Ölçülen süreye API'nin ilk açılışı giriyordu; test artık API'yi önce ısıtır ve sonraki iki tam koşuda geçti.
 - **Yerelde çalıştırılmayanlar:** konteyner smoke ve compose doğrulaması; CI'da doğrulanır. Gerçek termal yazıcı ve gerçek e-posta iletimi denenmedi.
 
 ## Açık Kalan Maddeler
@@ -28,9 +28,10 @@ Windows 11; entegrasyon için Testcontainers, E2E için geçici PostgreSQL 16 ve
 - **Faz 11'den devreden:** ADR-0013 ve `orders.items.serve` rol dağılımının onayı.
 - **Faz 13'ten devreden:** ADR-0014 onayı (para modeli, iade, kapanış kuralları), vardiya kaydı.
 - **Faz 12'den devreden:** gerçek yazıcıyla saha denemesi, yazdırma işlerinin saklama süresi (R21).
-- **Karar gerektirenler:** ADR-0003 kaydının kapatılması, ADR-0006 (ödeme), Süper Admin uygulama yerleşimi.
+- **Faz 15'ten devreden:** ikinci doğrulama adımı (MFA), ADR-0015 erişim modelinin onayı, özel etki alanları.
+- **Karar gerektirenler:** ADR-0003 kaydının kapatılması, ADR-0006 (ödeme).
 - **Diğer:** [PR #27](https://github.com/yusuf-ulgen/restaurant-order/pull/27) / Issue #26 (MIT lisansı) açık; bu çalışmada dokunulmadı.
 
 ## Sonraki Somut Adım
 
-[Yol haritası Bölüm 3.3](./ROADMAP.md#33-sıralı-plan-öneri) izlenir: ADR-0013 ve ADR-0014 onayı, ardından Faz 15 Süper Admin. Faz 15, panelin ayrı uygulama mı `admin-web` içinde bölüm mü olacağı kararını gerektirir.
+[Yol haritası Bölüm 3.3](./ROADMAP.md#33-sıralı-plan-öneri) izlenir: Faz 16 çevrim içi ödeme. Başlamak için ödeme sağlayıcısının seçilmesi (ADR-0006) ve deneme hesabı gerekir.

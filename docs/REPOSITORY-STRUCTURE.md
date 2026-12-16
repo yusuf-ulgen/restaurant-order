@@ -23,7 +23,8 @@ restaurant-order/
 ├── apps/                              # Web uygulamaları ve arka uç süreçleri
 │   ├── customer-web/                  # Arayüz 1: QR müşteri PWA uygulaması (React 19 + Vite)
 │   ├── operations-web/                # Arayüz 2: Garson ve operasyon uygulaması (React 19 + Vite)
-│   ├── admin-web/                     # Arayüz 4–5: Restoran ve süper yönetim (React 19 + Vite)
+│   ├── admin-web/                     # Arayüz 4: Restoran yönetimi (React 19 + Vite)
+│   ├── platform-web/                  # Arayüz 5: Platform Süper Admin (React 19 + Vite)
 │   ├── api/                           # ASP.NET Core 10 modüler monolit REST API
 │   ├── worker/                        # .NET 10 arka plan worker süreci
 │   └── print-bridge/                  # Şubede çalışan ESC/POS yazdırma köprüsü

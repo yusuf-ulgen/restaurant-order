@@ -7,6 +7,7 @@ using RestaurantOrder.Domain.Branches;
 using RestaurantOrder.Domain.Common;
 using RestaurantOrder.Domain.Tenants;
 using RestaurantOrder.Infrastructure.Persistence;
+using RestaurantOrder.Infrastructure.Platform;
 
 namespace RestaurantOrder.Infrastructure.Auth;
 
@@ -93,7 +94,7 @@ public sealed class AuthService : IAuthService
             throw new AuthFailureException("Invalid credentials.");
         }
 
-        var isSuperAdmin = _authSettings.SuperAdminEmails.Any(e => e.Equals(normalizedEmail, StringComparison.OrdinalIgnoreCase));
+        var isSuperAdmin = _authSettings.IsSuperAdmin(normalizedEmail);
 
         if (string.IsNullOrWhiteSpace(command.TenantSlug))
         {
@@ -130,6 +131,10 @@ public sealed class AuthService : IAuthService
         var sessionLifetime = TimeSpan.FromDays(_authSettings.RefreshTokenLifetimeDays);
 
         await _platformSessionStore.CreateSessionAsync(UserId.From(lookupUser.UserId), sessionId, familyId, tokenHash, sessionLifetime, now);
+        if (_dbContext.Database.IsNpgsql())
+        {
+            await PlatformAuditLog.RecordAsync(_dbContext, SecurityAuditEventType.LoginSucceeded, lookupUser.UserId, null, command.IpAddress, null, ct);
+        }
 
         var scope = AuthorizationScope.Platform();
         var tokenResult = _jwtTokenGenerator.GenerateAccessToken(
@@ -262,6 +267,11 @@ public sealed class AuthService : IAuthService
         {
             var pUser = await _bootstrapGateway.LookupUserByIdAsync(platformSession.UserId.Value, ct);
             if (pUser == null || pUser.Status != (int)UserStatus.Active) throw new AuthFailureException("User account is not active.");
+            if (!_authSettings.IsSuperAdmin(User.NormalizeEmail(pUser.Email)))
+            {
+                await _platformSessionStore.RevokeSessionAsync(platformSession.SessionId, "super_admin_removed", now);
+                throw new AuthFailureException("User is no longer a platform administrator.");
+            }
 
             var pTokenResult = _jwtTokenGenerator.GenerateAccessToken(
                 platformSession.UserId,

@@ -262,8 +262,14 @@ builder.Services.AddSingleton<IRedisConnectionProvider, StackExchangeRedisConnec
 builder.Services.AddSingleton<IRedisHealthCheck, StackExchangeRedisHealthCheck>();
 builder.Services.AddSingleton<IPricingService, PricingService>();
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton(new RestaurantOrder.Api.Platform.RequestMetrics());
 
 var app = builder.Build();
+
+if (args is [RestaurantOrder.Infrastructure.Platform.SuperAdminProvisioner.CommandName, ..])
+{
+    return await RestaurantOrder.Api.Platform.SuperAdminCommand.RunAsync(app.Services, args, Console.In, Console.Out);
+}
 
 var deploymentColor = builder.Configuration["DEPLOYMENT_COLOR"] ?? "unknown";
 
@@ -294,6 +300,12 @@ if (forwardedHeadersEnabled)
 {
     app.UseForwardedHeaders();
 }
+
+app.Use(async (context, next) =>
+{
+    await next(context);
+    if (context.Request.Path.StartsWithSegments("/api")) context.RequestServices.GetRequiredService<RestaurantOrder.Api.Platform.RequestMetrics>().Record(context.Response.StatusCode);
+});
 
 app.Use(async (context, next) =>
 {
@@ -431,9 +443,11 @@ RestaurantOrder.Api.Kds.KdsEndpoints.MapKdsEndpoints(app);
 RestaurantOrder.Api.Billing.BillingEndpoints.MapBillingEndpoints(app);
 RestaurantOrder.Api.Printing.PrintingEndpoints.MapPrintingEndpoints(app);
 RestaurantOrder.Api.Reporting.ReportingEndpoints.MapReportingEndpoints(app);
+RestaurantOrder.Api.Platform.PlatformEndpoints.MapPlatformEndpoints(app);
 RestaurantOrder.Api.Realtime.RealtimeServiceExtensions.MapRealtimeEndpoints(app);
 
 app.Run();
+return 0;
 
 namespace RestaurantOrder.Api
 {
