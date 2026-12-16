@@ -6,6 +6,7 @@ import { runtimeMenuApi } from '../api/runtimeMenuApi';
 import { customerOrderApi } from '../api/customerOrderApi';
 import { generateConfigurationSignature } from '../utils/customizationUtils';
 import type { CustomerSessionDto, RuntimeMenuReadModel, CustomerOrderResponseDto } from '@restaurant-order/contracts';
+import { clickWhenEnabled } from './clickWhenEnabled';
 
 const sampleSession: CustomerSessionDto = {
   sessionId: 'sess-123',
@@ -283,13 +284,13 @@ describe('ActiveSessionView and UnauthenticatedQrView Tests', () => {
       });
 
       // Proceed to confirmation
-      fireEvent.click(screen.getByTestId('submit-order-cta-btn'));
+      await clickWhenEnabled('submit-order-cta-btn');
       await waitFor(() => {
         expect(screen.getByTestId('confirm-and-submit-order-btn')).toBeDefined();
       });
 
       // Submit order
-      fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+      await clickWhenEnabled('confirm-and-submit-order-btn');
 
       // Order success sheet opens
       await waitFor(() => {
@@ -388,11 +389,11 @@ describe('ActiveSessionView and UnauthenticatedQrView Tests', () => {
       await waitFor(() => {
         expect(screen.getByTestId('submit-order-cta-btn')).toBeDefined();
       });
-      fireEvent.click(screen.getByTestId('submit-order-cta-btn'));
+      await clickWhenEnabled('submit-order-cta-btn');
       await waitFor(() => {
         expect(screen.getByTestId('confirm-and-submit-order-btn')).toBeDefined();
       });
-      fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+      await clickWhenEnabled('confirm-and-submit-order-btn');
       await waitFor(() => {
         expect(screen.getByTestId('order-success-sheet')).toBeDefined();
       });

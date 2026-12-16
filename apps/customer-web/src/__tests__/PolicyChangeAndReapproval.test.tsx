@@ -5,6 +5,7 @@ import { CartProvider } from '../cart/CartContext';
 import { CartSheet } from '../components/cart/CartSheet';
 import { OrderConfirmationSheet } from '../components/cart/OrderConfirmationSheet';
 import { customerOrderApi, CustomerOrderApiError } from '../api/customerOrderApi';
+import { clickWhenEnabled } from './clickWhenEnabled';
 
 describe('Phase 8 Policy Change, Re-approval & Checkout Gating Regression Tests', () => {
   const policy1Fingerprint = '0268781158e5455cd5066342bc2e2a04ede6e69974fef181a1dbd5d26c4728b9';
@@ -225,7 +226,7 @@ describe('Phase 8 Policy Change, Re-approval & Checkout Gating Regression Tests'
     );
 
     // Submit order -> gets 409 ORDER_PRICING_POLICY_CHANGED
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
 
     await waitFor(() => {
       expect(screen.getByTestId('order-submit-error-alert')).toBeDefined();
@@ -253,7 +254,7 @@ describe('Phase 8 Policy Change, Re-approval & Checkout Gating Regression Tests'
       </CartProvider>
     );
 
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
 
     await waitFor(() => {
       expect(screen.getByTestId('order-submit-error-alert')).toBeDefined();
@@ -311,7 +312,7 @@ describe('Phase 8 Policy Change, Re-approval & Checkout Gating Regression Tests'
       </CartProvider>
     );
 
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
 
     await waitFor(() => {
       expect(capturedRequest).not.toBeNull();

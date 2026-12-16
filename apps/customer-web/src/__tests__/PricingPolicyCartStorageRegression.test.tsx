@@ -5,6 +5,7 @@ import { CartProvider, useCart } from '../cart/CartContext';
 import { OrderConfirmationSheet } from '../components/cart/OrderConfirmationSheet';
 import { customerOrderApi } from '../api/customerOrderApi';
 import { loadCartFromStorage, saveCartToStorage } from '../cart/cartStorage';
+import { clickWhenEnabled } from './clickWhenEnabled';
 
 const policy1 = '0268781158e5455cd5066342bc2e2a04ede6e69974fef181a1dbd5d26c4728b9';
 
@@ -180,13 +181,14 @@ describe('Phase 8 Pricing Policy Cart & Storage Regressions', () => {
     );
 
     // 1. Submit denemesi (Ağ hatası alır)
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
     await waitFor(() => {
       expect(capturedKeys).toHaveLength(1);
     });
 
-    // 2. Ağ hatası sonrası tekrar dene (Aynı payload)
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    // 2. Ağ hatası sonrası tekrar dene (Aynı payload). Düğme ilk istek sonuçlanana kadar kilitlidir;
+    // erken tıklama yok sayılır.
+    await clickWhenEnabled('confirm-and-submit-order-btn');
     await waitFor(() => {
       expect(capturedKeys).toHaveLength(2);
     });
@@ -225,7 +227,7 @@ describe('Phase 8 Pricing Policy Cart & Storage Regressions', () => {
       </CartProvider>
     );
 
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
     await waitFor(() => {
       expect(capturedKeys).toHaveLength(3);
     });

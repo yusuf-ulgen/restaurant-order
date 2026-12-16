@@ -7,6 +7,7 @@ import { CartSheet } from '../components/cart/CartSheet';
 import { runtimeMenuApi } from '../api/runtimeMenuApi';
 import { customerOrderApi, CustomerOrderApiError } from '../api/customerOrderApi';
 import { generateConfigurationSignature } from '../utils/customizationUtils';
+import { clickWhenEnabled } from './clickWhenEnabled';
 
 const policy1 = '0268781158e5455cd5066342bc2e2a04ede6e69974fef181a1dbd5d26c4728b9';
 const policy2 = '40eaf86c5bce0a262451923576b8f26dbcf44d0d0aa4c05919d740d99a49508f';
@@ -172,7 +173,7 @@ describe('Phase 8 Pricing Policy Reapproval & Real Flow Regressions', () => {
     });
 
     // 4. Sepeti onayla düğmesine basarak Confirmation modalına geç
-    fireEvent.click(screen.getByTestId('submit-order-cta-btn'));
+    await clickWhenEnabled('submit-order-cta-btn');
 
     await waitFor(() => {
       expect(screen.getByTestId('order-confirmation-sheet')).toBeDefined();
@@ -180,7 +181,7 @@ describe('Phase 8 Pricing Policy Reapproval & Real Flow Regressions', () => {
     });
 
     // 5. Siparişi Gönder -> İlk deneme 409 ORDER_PRICING_POLICY_CHANGED alır
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
 
     await waitFor(() => {
       expect(screen.getByTestId('order-submit-error-alert')).toBeDefined();
@@ -222,7 +223,7 @@ describe('Phase 8 Pricing Policy Reapproval & Real Flow Regressions', () => {
     });
 
     // 11. Yeni onaylanan sepet ile Confirmation'a ilerle
-    fireEvent.click(screen.getByTestId('submit-order-cta-btn'));
+    await clickWhenEnabled('submit-order-cta-btn');
 
     await waitFor(() => {
       expect(screen.getByTestId('order-confirmation-sheet')).toBeDefined();
@@ -230,7 +231,7 @@ describe('Phase 8 Pricing Policy Reapproval & Real Flow Regressions', () => {
     });
 
     // 12. İkinci kez Siparişi Gönder -> 200/201 başarıyla döner
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
 
     await waitFor(() => {
       expect(screen.getByTestId('order-success-sheet')).toBeDefined();
