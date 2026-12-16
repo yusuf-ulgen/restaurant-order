@@ -135,7 +135,7 @@ test('disposable docker blue-green: end-to-end blue -> green -> blue HTTP routin
 
   try {
     // 1. Create unique isolated Docker network
-    execSync(`docker network create ${networkName}`, { stdio: 'ignore' });
+    execSync(`docker network create ${networkName}`, { stdio: 'pipe' });
 
     // 2. Start Blue backend container
     execSync(
@@ -143,7 +143,7 @@ test('disposable docker blue-green: end-to-end blue -> green -> blue HTTP routin
       `--network-alias restaurant-order-api-blue ` +
       `-v "${toDockerVolumePath(path.join(blueDir, 'default.conf'))}:/etc/nginx/conf.d/default.conf:ro" ` +
       `${NGINX_IMAGE}`,
-      { stdio: 'ignore' }
+      { stdio: 'pipe' }
     );
 
     // 3. Start Green backend container
@@ -152,7 +152,7 @@ test('disposable docker blue-green: end-to-end blue -> green -> blue HTTP routin
       `--network-alias restaurant-order-api-green ` +
       `-v "${toDockerVolumePath(path.join(greenDir, 'default.conf'))}:/etc/nginx/conf.d/default.conf:ro" ` +
       `${NGINX_IMAGE}`,
-      { stdio: 'ignore' }
+      { stdio: 'pipe' }
     );
 
     // 4. Start Ingress container with dynamic host port mapping (-p 0:80)
@@ -161,7 +161,7 @@ test('disposable docker blue-green: end-to-end blue -> green -> blue HTTP routin
       `-p 0:80 ` +
       `-v "${toDockerVolumePath(ingressConfD)}:/etc/nginx/conf.d" ` +
       `${NGINX_IMAGE}`,
-      { stdio: 'ignore' }
+      { stdio: 'pipe' }
     );
 
     // Verify all 3 containers are running
@@ -189,11 +189,11 @@ test('disposable docker blue-green: end-to-end blue -> green -> blue HTTP routin
       'utf8'
     );
     // Validate config inside ingress container
-    execSync(`docker exec ${ingressContainer} nginx -t`, { stdio: 'ignore' });
+    execSync(`docker exec ${ingressContainer} nginx -t`, { stdio: 'pipe' });
     // Atomic rename
     fs.renameSync(candidatePath, upstreamConfPath);
     // Reload ingress Nginx
-    execSync(`docker exec ${ingressContainer} nginx -s reload`, { stdio: 'ignore' });
+    execSync(`docker exec ${ingressContainer} nginx -s reload`, { stdio: 'pipe' });
 
     // Verify health after cutover
     assert.equal(checkStatus(blueContainer), 'running');
@@ -211,9 +211,9 @@ test('disposable docker blue-green: end-to-end blue -> green -> blue HTTP routin
       `upstream api_backend {\n    server restaurant-order-api-blue:5000 max_fails=3 fail_timeout=10s;\n}\n`,
       'utf8'
     );
-    execSync(`docker exec ${ingressContainer} nginx -t`, { stdio: 'ignore' });
+    execSync(`docker exec ${ingressContainer} nginx -t`, { stdio: 'pipe' });
     fs.renameSync(rollbackCandidatePath, upstreamConfPath);
-    execSync(`docker exec ${ingressContainer} nginx -s reload`, { stdio: 'ignore' });
+    execSync(`docker exec ${ingressContainer} nginx -s reload`, { stdio: 'pipe' });
 
     // Verify health after rollback
     assert.equal(checkStatus(blueContainer), 'running');
