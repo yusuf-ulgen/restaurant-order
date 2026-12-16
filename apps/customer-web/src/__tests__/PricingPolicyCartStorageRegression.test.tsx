@@ -150,6 +150,10 @@ describe('Phase 8 Pricing Policy Cart & Storage Regressions', () => {
 
   it('maintains stable idempotency key on retry and creates new key when payload changes', async () => {
     const capturedKeys: string[] = [];
+    const waitUntilSubmittable = () =>
+      waitFor(() => {
+        expect((screen.getByTestId('confirm-and-submit-order-btn') as HTMLButtonElement).disabled).toBe(false);
+      });
     vi.spyOn(customerOrderApi, 'submitOrder').mockImplementation(async (_req, key) => {
       capturedKeys.push(key);
       throw new Error('Network timeout');
@@ -185,7 +189,9 @@ describe('Phase 8 Pricing Policy Cart & Storage Regressions', () => {
       expect(capturedKeys).toHaveLength(1);
     });
 
-    // 2. Ağ hatası sonrası tekrar dene (Aynı payload)
+    // 2. Ağ hatası sonrası tekrar dene (Aynı payload). Düğme ilk istek sonuçlanana kadar kilitlidir;
+    // erken tıklama yok sayılır.
+    await waitUntilSubmittable();
     fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
     await waitFor(() => {
       expect(capturedKeys).toHaveLength(2);
@@ -225,6 +231,7 @@ describe('Phase 8 Pricing Policy Cart & Storage Regressions', () => {
       </CartProvider>
     );
 
+    await waitUntilSubmittable();
     fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
     await waitFor(() => {
       expect(capturedKeys).toHaveLength(3);
