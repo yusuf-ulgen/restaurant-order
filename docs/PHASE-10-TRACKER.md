@@ -242,6 +242,7 @@ Bu belge, `restaurant-order` projesinde **Faz 10: Garson ve Operasyon Uygulamas�
 - **Entegrasyon (2 test, `FloorTableTransferAndMergeOrdersAndCallsIntegrationTests`):** `7dc81e4` ile eklenmiş, hiç çalıştırılmamıştı. `Draft` kalemde hazırlık geçişi, var olmayan `menu_item_id` (yabancı anahtar ihlali) ve tenant sorgu filtresi nedeniyle boş dönen doğrulama sorguları düzeltildi.
 - **E2E (9 testten 8'i, `waiter-operations*.spec.ts`):** Testler terminal ve PIN girişini taklit ediyor ama gerçek API çağrıları için oturum çerezi taşımıyordu; kat planı hiç yüklenmiyordu. Ayrıca var olmayan uç (`/api/v1/customer/session/exchange`), geçersiz talep türü (`WaiterCall`), tohumlanmayan ürün adı ve arayüzde bulunmayan başlık/buton metinleri kullanılıyordu. Testler yeniden yazıldı (bkz. 9.3).
 - **Gitleaks:** `staff-order-idempotency.test.tsx:211` satırındaki sentetik `idempotencyKey` değeri için commit parmak izi gerekçesiyle `.gitleaksignore` dosyasına eklendi.
+- **CI inotify sınırı (Linux):** PR #28'in ilk tam koşusunda 420 entegrasyon testinin 137'si "The configured user limit (128) on the number of inotify instances has been reached" hatasıyla düştü. Her test kendi API hostunu kuruyor, her host `appsettings*.json` için dosya izleyicisi açıyordu. `tests/integration/TestHostEnvironment.cs` test süreci için yapılandırma yeniden yükleme izlemesini kapatır; `TestHostEnvironmentTests` hostun JSON yapılandırmasını izleyicisiz yüklediğini doğrular (düzeltme olmadan başarısızdır). Bu yalnızca Linux'ta görülür; Windows'ta yerelde yeniden üretilemez.
 - **E2E tohumu:** 4 haneli rastgele masa numarası paylaşılan şubede 409 çakışması üretebiliyordu; UUID parçasına geçirildi.
 - **Backend coverage kapısı:** `RestaurantOrder.Api` dal kapsamı %79,76 ile %80 eşiğinin altındaydı (`main`: %80,21). `StaffOrderEndpointsErrorMappingTests` her fiyatlandırma hata kodunun durum/başlık eşlemesini ve bilinen sipariş benzersizlik kısıtı ihlallerinin 409'a çevrilmesini sınar; dal kapsamı %80,65 oldu.
 - **Frontend coverage kapısı:** `operations-web` fonksiyon kapsamı %61,78, dal kapsamı %74,04 ile %80 eşiğinin altındaydı; WAIT-03 oturum detayı, WAIT-05 taşıma/birleştirme ve kat planı etkileşimleri neredeyse hiç test edilmemişti. `session-detail-drawer`, `session-movement-modal`, `floor-container-interactions` ve `session-order-flow` test dosyaları (35 test) eklendi; kapsam satır %93,91, dal %84,84, fonksiyon %85,35 oldu. Test yardımcıları (`src/**/__tests__/**`) kapsam ölçümünden çıkarıldı.
@@ -284,7 +285,7 @@ Geçici PostgreSQL 16 ve Redis 7 kapsayıcılarıyla, Windows 11 üzerinde:
 
 - `dotnet build RestaurantOrder.sln -c Release`: 0 uyarı, 0 hata.
 - `pnpm test:unit:backend`: 1880 / 1880 geçti. `pnpm test:architecture`: 10 / 10 geçti.
-- `pnpm test:integration`: 420 / 420 geçti.
+- `pnpm test:integration`: 421 / 421 geçti.
 - `pnpm test:unit:frontend`: 693 / 693 geçti (UI 205, operations-web 84, customer-web 253, admin-web 151).
 - `pnpm test:e2e` (Playwright, `--workers=1`, sistemdeki Edge kanalıyla): 30 / 30 geçti.
 - `pnpm test:coverage`: backend `RestaurantOrder.Api` satır %89,66 / dal %80,65 / metot %93,01, `RestaurantOrder.Worker` %85,88 / %86,17 / %98,07; frontend dört paketin tamamı eşiklerin üstünde.

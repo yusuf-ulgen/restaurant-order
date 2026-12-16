@@ -178,7 +178,7 @@ Faz 17: Production yayını         [Planlandı — Blue/Green motoru hazır]
 > **2026-12-16 denetim notu:** Yukarıdaki son madde yerel birim/bileşen koşularına dayanıyordu; `7dc81e4` üzerinde uzak CI entegrasyon, E2E, coverage, build ve Docker adımlarına hiç ulaşmamıştı. Kapanış çalışması aşağıdadır; ayrıntı ve güncel kanıt tablosu [Faz 10 takip belgesi Bölüm 9](./PHASE-10-TRACKER.md).
 
 - [x] Gitleaks yanlış pozitifi giderildi (sentetik `idempotencyKey` fixture'ı için commit parmak izi).
-- [x] `StaffServiceRequestEndpointsIntegrationTests` (3) ve `FloorTableTransferAndMergeOrdersAndCallsIntegrationTests` (2) düzeltildi; yerelde 420 / 420 entegrasyon testi geçti.
+- [x] `StaffServiceRequestEndpointsIntegrationTests` (3) ve `FloorTableTransferAndMergeOrdersAndCallsIntegrationTests` (2) düzeltildi; yerelde 421 / 421 entegrasyon testi geçti.
 - [x] Gerçek ortamda çıkan 4 ürün hatası giderildi: `ready-items` 500, kalıcı devre dışı masa kartları, kimliksiz isteklerde 500 yerine 401, boş özel iptal gerekçesi.
 - [x] Garson E2E testleri gerçek çerez tabanlı oturumla yeniden yazıldı; yerelde 30 / 30 E2E geçti.
 - [x] Backend (`RestaurantOrder.Api` dal %80,65) ve frontend (`operations-web` fonksiyon %85,35, dal %84,84) coverage kapıları eşiğin üstüne çıkarıldı.
@@ -279,7 +279,7 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 | `dotnet build RestaurantOrder.sln -c Release` | Başarılı, 0 uyarı, 0 hata |
 | `pnpm test:unit:backend` | 1880 / 1880 geçti |
 | `pnpm test:architecture` | 10 / 10 geçti |
-| `pnpm test:integration` | 420 / 420 geçti |
+| `pnpm test:integration` | 421 / 421 geçti |
 | `pnpm test:unit:frontend` | 693 / 693 geçti (UI 205, operations 84, customer 253, admin 151) |
 | `pnpm test:e2e` | 30 / 30 geçti (`--workers=1`, sistemdeki Edge kanalı) |
 | `pnpm test:coverage` | Backend ve frontend eşikleri geçti (`RestaurantOrder.Api` dal %80,65) |

@@ -26,7 +26,7 @@ Windows 11; entegrasyon için Testcontainers, E2E için geçici PostgreSQL 16 ve
 
 - `dotnet build RestaurantOrder.sln -c Release`: 0 uyarı, 0 hata.
 - `pnpm test:unit:backend`: 1880 / 1880. `pnpm test:architecture`: 10 / 10.
-- `pnpm test:integration`: 420 / 420.
+- `pnpm test:integration`: 421 / 421.
 - `pnpm test:unit:frontend`: 693 / 693 (UI 205, operations-web 84, customer-web 253, admin-web 151).
 - `pnpm test:e2e`: 30 / 30 (`--workers=1`, sistemdeki Edge kanalı).
 - `pnpm test:coverage`: `RestaurantOrder.Api` satır %89,66 / dal %80,65 / metot %93,01; `RestaurantOrder.Worker` %85,88 / %86,17 / %98,07; frontend dört paket eşiklerin üstünde (operations-web %93,91 / %84,84 / %85,35).
