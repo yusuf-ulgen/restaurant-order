@@ -40,7 +40,8 @@ public sealed record KdsTicketDto(
     DateTimeOffset? AcknowledgedAtUtc,
     DateTimeOffset? ReadyAtUtc,
     DateTimeOffset? LastRecalledAtUtc,
-    IReadOnlyList<KdsTicketItemDto> Items);
+    IReadOnlyList<KdsTicketItemDto> Items,
+    string? WaiterName = null);
 
 /// <summary>
 /// Kuyruk görünümü. <c>TotalCount</c> dönen fiş sayısından büyükse liste kısaltılmıştır.

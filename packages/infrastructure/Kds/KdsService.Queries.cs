@@ -116,6 +116,13 @@ public sealed partial class KdsService
             .Where(s => s.TenantId == tenantId && s.BranchId == branchId && stationIds.Contains(s.Id))
             .ToDictionaryAsync(s => s.Id, s => s.DisplayName, ct);
 
+        // Garson, siparişi veren değil masadan sorumlu kişidir; hazır ürünü o teslim alır.
+        var sessionIds = orders.Select(o => o.DiningSessionId).Distinct().ToList();
+        var waiterIds = await _dbContext.DiningSessions.AsNoTracking()
+            .Where(s => s.TenantId == tenantId && sessionIds.Contains(s.Id))
+            .ToDictionaryAsync(s => s.Id, s => s.AssignedWaiterId, ct);
+        var waiterNames = await RestaurantOrder.Infrastructure.Auth.StaffNames.LoadAsync(_dbContext, tenantId, branchId, waiterIds.Values, ct);
+
         return tickets.Select(ticket =>
         {
             var order = ordersById[ticket.OrderId];
@@ -151,7 +158,8 @@ public sealed partial class KdsService
                 ticket.AcknowledgedAtUtc,
                 ticket.ReadyAtUtc,
                 ticket.LastRecalledAtUtc,
-                items);
+                items,
+                waiterIds.GetValueOrDefault(order.DiningSessionId) is { } waiterId ? waiterNames.GetValueOrDefault(waiterId) : null);
         }).ToList();
     }
 }

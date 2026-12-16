@@ -178,6 +178,7 @@ describe('WAIT-06 SessionBillPanel', () => {
   it('indirim kasiyerden yönetici onayı ister ve hatada PIN alanını temizler', async () => {
     let allow = false;
     const { calls } = renderPanel('Cashier', makeBill(), (c) => {
+      if (c.url.endsWith('/supervisors')) return json([{ userId: 'mgr-1', displayName: 'Zeynep' }]);
       if (!c.url.endsWith('/discount')) return undefined;
       return allow ? json(makeBill({ discount: { type: 'Percent', value: 1250, reason: 'İkram' }, discountMinorUnits: 1250 })) : error(403);
     });
@@ -189,7 +190,8 @@ describe('WAIT-06 SessionBillPanel', () => {
     type('Gerekçe', 'İkram');
     apply();
     expect(within(form).getByRole('alert').textContent).toContain('PIN');
-    type('Yönetici kullanıcı kimliği', 'mgr-1');
+    await screen.findByRole('option', { name: 'Zeynep' });
+    type('Onay verecek müdür', 'mgr-1');
     type("Yönetici PIN'i", '12a34');
     apply();
     expect(within(form).getByRole('alert').textContent).toContain('geçersiz');

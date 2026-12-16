@@ -93,7 +93,10 @@ export const DayClosingDrawer: React.FC<DayClosingDrawerProps> = ({ isOpen, onCl
     return () => controller.abort();
   }, [isOpen, load]);
 
-  const staffName = (id: string) => staff.find((s) => s.userId === id)?.email ?? `Personel ${id.slice(0, 8)}`;
+  const staffName = (id: string) => {
+    const member = staff.find((s) => s.userId === id);
+    return member?.displayName || member?.email || `Personel ${id.slice(0, 8)}`;
+  };
   const report = preview?.report;
   const pool = report?.tipPoolMinorUnits ?? 0;
   const hasActivity = !!report && (report.closedBillCount > 0 || report.payments.some((p) => p.paymentCount > 0 || p.refundedMinorUnits + p.refundedTipsMinorUnits > 0));
@@ -164,7 +167,7 @@ export const DayClosingDrawer: React.FC<DayClosingDrawerProps> = ({ isOpen, onCl
                     <legend>Bahşiş havuzu: çalışılan saat</legend>
                     <p style={{ margin: '0 0 8px', fontSize: '0.85rem' }}>Boş bırakılanlar pay almaz. Hiç saat girilmezse havuz dağıtılmadan raporlanır.</p>
                     {staff.map((s) => (
-                      <FormField key={s.userId} id={`hours-${s.userId}`} label={s.email}>
+                      <FormField key={s.userId} id={`hours-${s.userId}`} label={s.displayName || s.email}>
                         <Input inputMode="decimal" placeholder="Saat" value={hours[s.userId] ?? ''} disabled={isConfirming} onChange={(e) => setHours((h) => ({ ...h, [s.userId]: e.target.value }))} />
                       </FormField>
                     ))}

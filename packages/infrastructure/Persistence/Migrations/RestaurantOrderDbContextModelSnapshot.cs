@@ -784,6 +784,11 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
 
+                    b.Property<string>("DisplayName")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("display_name");
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -941,6 +946,9 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_bills_day_closing");
 
                     b.HasIndex("TenantId", "BranchId", "DiningSessionId");
+
+                    b.HasIndex("TenantId", "BranchId", "FinalizedAtUtc")
+                        .HasDatabaseName("ix_bills_finalized");
 
                     b.ToTable("bills", "tenancy", t =>
                         {

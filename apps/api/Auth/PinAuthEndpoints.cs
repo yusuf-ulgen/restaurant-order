@@ -143,6 +143,8 @@ public static class PinAuthEndpoints
             HttpContext httpContext,
             ITenantContext tenantContext,
             IStaffPinAuthService pinAuthService,
+            IStaffIdentityService staffService,
+            IJwtClaimPrincipalParser parser,
             CancellationToken ct) =>
         {
             if (!tenantContext.IsAuthenticated || !tenantContext.TenantId.HasValue)
@@ -156,38 +158,27 @@ public static class PinAuthEndpoints
                 return Results.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Unauthorized", detail: "Invalid token claims.", type: "https://httpstatuses.com/401");
             }
 
-            var isSelf = actorGuid == request.UserId;
-            if (!isSelf)
-            {
-                var isBranchManager = httpContext.User.IsInRole("BranchManager")
-                    || httpContext.User.FindFirst(ClaimTypes.Role)?.Value == "BranchManager";
-
-                var hasStaffManagePermission = httpContext.User.HasClaim("perm", Permissions.BranchStaffManage)
-                    || httpContext.User.IsInRole("RestaurantAdmin")
-                    || isBranchManager;
-
-                if (!hasStaffManagePermission)
-                {
-                    return Results.Problem(statusCode: StatusCodes.Status403Forbidden, title: "Forbidden", detail: "Staff management permission required.", type: "https://httpstatuses.com/403");
-                }
-
-                if (isBranchManager)
-                {
-                    var branchClaim = httpContext.User.FindFirst(JwtClaimNames.BranchId)?.Value
-                        ?? httpContext.User.FindFirst("branch_id")?.Value;
-                    if (!Guid.TryParse(branchClaim, out var actorBranchId) || actorBranchId != request.BranchId)
-                    {
-                        return Results.Problem(statusCode: StatusCodes.Status403Forbidden, title: "Forbidden", detail: "BranchManager cannot configure PIN for another branch.", type: "https://httpstatuses.com/403");
-                    }
-                }
-            }
-
             try
             {
+                var tenantId = new RestaurantOrder.Domain.Tenants.TenantId(tenantContext.TenantId.Value);
+                // Müdür PIN'i onay yetkisi taşır: kimse kendi düzeyindeki birinin PIN'ini belirleyemez.
+                await staffService.EnsureCanSetPinAsync(tenantId, request.UserId, request.BranchId, RestaurantOrder.Api.Floor.FloorEndpointHelpers.GetActor(httpContext, parser), ct);
                 var command = new SetStaffPinCommand(request.UserId, request.BranchId, request.Pin);
-                await pinAuthService.SetPinAsync(new RestaurantOrder.Domain.Tenants.TenantId(tenantContext.TenantId.Value), command, new UserId(actorGuid), ct);
+                await pinAuthService.SetPinAsync(tenantId, command, new UserId(actorGuid), ct);
 
                 return Results.Ok(new { message = "Staff PIN updated successfully." });
+            }
+            catch (InvalidAuthorizationScopeException ex)
+            {
+                return Results.Problem(statusCode: StatusCodes.Status403Forbidden, title: "Forbidden", detail: ex.Message, type: "https://httpstatuses.com/403");
+            }
+            catch (RestaurantOrder.Application.RestaurantConfig.ResourceNotFoundException ex)
+            {
+                return Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: ex.Message, type: "https://httpstatuses.com/404");
+            }
+            catch (RestaurantOrder.Domain.Common.DomainException ex)
+            {
+                return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Bad Request", detail: ex.Message, type: "https://httpstatuses.com/400");
             }
             catch (ArgumentException ex)
             {

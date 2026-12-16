@@ -55,7 +55,7 @@ Faz 10: Garson ve Operasyon [Tamamlandı — PR #28, birleştirme koşulu tam ye
 Faz 11: Mutfak/Bar KDS            [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 12: Yazıcı sistemi            [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 13: Hesap, bölüşme ve bahşiş  [Tamamlandı — birleştirme koşulu tam yeşil CI]
-Faz 14: Admin ve analitik         [Kısmen — ADM-02..05, 09..14 mevcut]
+Faz 14: Admin ve analitik         [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 15: Süper Admin               [Planlandı — kod yok]
 Faz 16: Ödeme entegrasyonları     [Planlandı — kod yok, ADR-0006 gerekli]
 Faz 17: Production yayını         [Planlandı — Blue/Green motoru hazır]
@@ -217,14 +217,13 @@ Ayrıntı, kanıt ve bilinen sınırlar: [Faz 13 takibi](./PHASE-13-TRACKER.md).
 - [ ] Onay bekleyen: para ve ödeme modeli ([ADR-0014](./adr/0014-bill-money-and-payment-model.md)).
 - [ ] Vardiya/puantaj kaydı yok; çalışma saatleri elle girilir.
 
-### Aşama 14: Yönetim ve Analiz (Durum: Kısmen Mevcut — kalan ekranlar planlandı)
-- Mevcut (Faz 4–6'da teslim edildi): ADM-02 menü kataloğu, ADM-03 değiştirici gruplar, ADM-04/05 kat planı ve QR, ADM-09 tema, ADM-10 gezinme, ADM-11 şube ayarları/saatleri, ADM-12 yemek alanları, ADM-13 hazırlama istasyonları, ADM-14 özellik bayrakları.
-- Eksik: ADM-01 kontrol paneli (şu an boş durum kartı), ADM-06 personel dizini arayüzü (davet/liste/durum API'si `StaffEndpoints` içinde hazır, ekran yok), ADM-07 yazıcılar (Faz 12'de teslim edildi), ADM-08 finansal ve Z raporları (Faz 13 gün sonu uçları hazır, ekran yok). `reports.branch.revenue` / `reports.tenant.multi_branch` anahtarları tanımlı, şube gün sonu raporu dışında raporlama okuma modeli yok.
-- [ ] Arayüz 4: Restoran Yönetici Paneli tam uygulaması.
-- [ ] Sürükle ve bırak özellikli menü kataloğu ve değiştirici grup düzenleyicisi.
-- [ ] Personel dizini, rol ataması ve PIN yönetimi (ADM-06). [Öneri] Faz 13/12'ye bağımlı olmadığı için öne alınabilir.
-- [ ] Operasyonlar kontrol paneli: canlı ciro, istasyon gecikmesi ve en çok satan ürünler.
-- [ ] Termal yazıcı IP yapılandırması ve yönlendirme yönetimi.
+### Aşama 14: Yönetim ve Analiz (Durum: Tamamlandı — birleştirme yalnızca tam yeşil CI ile yapılır)
+Ayrıntı, kanıt ve bilinen sınırlar: [Faz 14 takibi](./PHASE-14-TRACKER.md). ADM-02..05 ve ADM-09..14 Faz 4–6'da, ADM-07 Faz 12'de teslim edildi.
+- [x] Personel dizini, rol ataması ve PIN yönetimi (ADM-06); davet kabul ve parola sıfırlama ekranları.
+- [x] Operasyon kontrol paneli (ADM-01): canlı ciro, istasyon gecikmesi ve en çok satan ürünler.
+- [x] Finansal ve Z raporları, CSV, şube karşılaştırması (ADM-08).
+- [x] Termal yazıcı IP yapılandırması ve yönlendirme yönetimi (ADM-07).
+- [ ] Menü kataloğunda sürükle-bırak; sıralama şu an düğmelerle yapılıyor.
 
 ### Aşama 15: Platform Süper Yönetici (Durum: Planlandı — kod yok)
 - Mevcut temel: `SuperAdmin` rolü, `PlatformSession` / `PlatformRefreshToken`, `platform.tenants.manage` / `platform.fees.manage` / `platform.audit.view` yetki anahtarları, `SecurityAuditEvent`, komisyon hesabı yardımcısı. Bu anahtarları kullanan uç ve SPAD-01–SPAD-05 için uygulama yok.
@@ -275,7 +274,7 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 | 13 | Tamamlandı (Issue #31) | Hesap motoru, tahsilat, gün sonu ve testleri; birleştirme tam yeşil CI ile yapılır. |
 | 12 | Tamamlandı (Issue #33) | Yazıcılar, şube köprüsü, kuyruk ve testleri; gerçek yazıcıyla deneme açık. |
 | 15–16 | Başlanmadı | Yalnızca yetki anahtarları, özellik bayrakları, tasarım belgeleri ve yukarıda listelenen temel parçalar var. |
-| 14 | Kısmen | 14 ekrandan 11'i teslim edildi (ADM-07 Faz 12'de); ADM-01, 06, 08 eksik. |
+| 14 | Tamamlandı (Issue #36) | Personel dizini, kontrol paneli, raporlar ve testleri; birleştirme tam yeşil CI ile yapılır. |
 | 17 | Başlanmadı | Dağıtım motoru ve compose dosyaları hazır; gerçek ortam yok. |
 
 ### 3.2. Yerel Doğrulama (2026-12-16, Faz 10 kapanışı sonrası)
@@ -299,7 +298,7 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 2. **Karar turu:** ADR-0003 kaydının kapatılması; ADR-0005 (yazdırma), ADR-0006 (ödeme), para modeli (R09), ödeme/iade kayıt modeli (R11) ve KDS/Süper Admin uygulama yerleşimi.
 3. **Faz 11 KDS:** Tamamlandı ([takip](./PHASE-11-TRACKER.md)).
 4. **Faz 13 hesap motoru** ([takip](./PHASE-13-TRACKER.md)) ve **Faz 12 yazdırma** ([takip](./PHASE-12-TRACKER.md)): Tamamlandı.
-5. **Faz 14 kalan ekranlar** (ADM-06 erken; ADM-01/07/08 bağımlı fazlardan sonra).
+5. **Faz 14 kalan ekranlar:** Tamamlandı ([takip](./PHASE-14-TRACKER.md)).
 6. **Faz 15 Süper Admin**, **Faz 16 ödeme entegrasyonları**, **Faz 17 production yayını**.
 
 Fazlar arası devreden açıklar: R06 (TypeScript sözleşmelerinin OpenAPI'den üretimi ve CI sapma denetimi), R07, R09, R10, R11 ve R13 — ayrıntı [inceleme listesinde](./REVIEW-BACKLOG.md).

@@ -33,6 +33,19 @@ public interface IStaffIdentityService
         AuthenticatedPrincipal actor,
         CancellationToken ct = default);
 
+    /// <summary>Ad ve rolü değiştirir. Rol değişirse kişinin o kapsamdaki oturumları kapatılır.</summary>
+    Task<StaffMemberDto> UpdateStaffAsync(
+        TenantId tenantId, Guid userId, UpdateStaffCommand command, AuthenticatedPrincipal actor, CancellationToken ct = default);
+
+    /// <summary>Yeni davet gönderir; önceki bağlantılar geçersiz olur.</summary>
+    Task<DateTimeOffset> ResendInvitationAsync(
+        TenantId tenantId, Guid userId, Guid? branchId, AuthenticatedPrincipal actor, CancellationToken ct = default);
+
+    /// <summary>Hedefin şubede etkin olduğunu ve çağıranın onun PIN'ini belirleyebileceğini doğrular.</summary>
+    Task EnsureCanSetPinAsync(TenantId tenantId, Guid userId, Guid branchId, AuthenticatedPrincipal actor, CancellationToken ct = default);
+
+    Task<IReadOnlyList<SupervisorDto>> ListSupervisorsAsync(TenantId tenantId, Guid branchId, AuthenticatedPrincipal actor, CancellationToken ct = default);
+
     Task UpdateStaffStatusAsync(
         TenantId? tenantId,
         UpdateStaffStatusCommand command,

@@ -127,6 +127,9 @@ describe('WAIT-04 Order Item Cancellation & Supervisor Void', () => {
         cancelPayload = JSON.parse(init?.body as string);
         return new Response(JSON.stringify({ ...mockOrder, status: 'Cancelled' }), { status: 200 });
       }
+      if (url.endsWith('/staff/branches/branch-1/supervisors')) {
+        return new Response(JSON.stringify([{ userId: 'supervisor-mgr-1', displayName: 'Zeynep' }]), { status: 200 });
+      }
       return new Response(JSON.stringify({}), { status: 200 });
     });
 
@@ -150,9 +153,10 @@ describe('WAIT-04 Order Item Cancellation & Supervisor Void', () => {
     expect(screen.getByText(/Yönetici Onayı gereklidir/)).toBeDefined();
 
     fireEvent.click(screen.getByText('Kalemi İptal Et'));
-    expect(screen.getByText(/Lütfen yönetici \(Supervisor\) kullanıcı kimliğini girin/)).toBeDefined();
+    expect(screen.getByText(/Lütfen onay verecek müdürü seçin/)).toBeDefined();
 
-    const supUserInput = screen.getByPlaceholderText(/Yönetici kullanıcı kimliği/);
+    await screen.findByRole('option', { name: 'Zeynep' });
+    const supUserInput = screen.getByLabelText(/Onay Verecek Müdür/);
     fireEvent.change(supUserInput, { target: { value: 'supervisor-mgr-1' } });
 
     const pinInput = screen.getByPlaceholderText('••••');

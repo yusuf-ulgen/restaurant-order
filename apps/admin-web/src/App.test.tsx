@@ -179,19 +179,9 @@ describe('Admin Web App - Authentication & Access Control', () => {
       expect(screen.getByText('Restoran Admini')).toBeDefined();
     });
 
-    it('renders metric cards for orders and tables', () => {
+    it('opens on the dashboard', () => {
       render(<AdminContent />);
-
-      expect(screen.getByText('Günlük Sipariş')).toBeDefined();
-      expect(screen.getByText('Aktif Masalar')).toBeDefined();
-    });
-
-    it('renders empty state when there are no metrics', () => {
-      render(<AdminContent hasMetrics={false} />);
-
-      expect(screen.getByRole('status')).toBeDefined();
-      expect(screen.getByText('Henüz Raporlanmış Veri Yok')).toBeDefined();
-      expect(screen.queryByText('Raporları Yenile')).toBeNull();
+      expect(screen.getByText('Genel Bakış')).toBeDefined();
     });
 
     it('catches render errors and displays error boundary fallback', () => {
@@ -261,13 +251,16 @@ describe('Admin Web App - Authentication & Access Control', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 
-    it('renders supported initial views and the dashboard empty state', () => {
+    it('renders supported initial views', () => {
       const cases: Array<[NonNullable<AdminAppProps['initialView']>, RegExp]> = [
         ['brand-settings', /Tema Ayarlar/],
         ['dining-areas', /Masa Alan/],
         ['preparation-stations', /Haz.rl.k/],
         ['feature-settings', /Özellik Yönetimi/],
         ['menu', /Men.*katalo/i],
+        ['printers', /Yazdırma köprüsü/],
+        ['staff', /Personel Davet Et/],
+        ['reports', /Z raporları/],
       ];
 
       for (const [initialView, expectedText] of cases) {
@@ -275,9 +268,6 @@ describe('Admin Web App - Authentication & Access Control', () => {
         expect(screen.getAllByText(expectedText)[0]).toBeDefined();
         rendered.unmount();
       }
-
-      renderAdminContent(mockAdminUser, { initialView: 'dashboard', hasMetrics: false });
-      expect(screen.getByText(/Raporlan/)).toBeDefined();
     });
 
     it('returns to the dashboard when each settings view is closed', () => {
@@ -291,7 +281,7 @@ describe('Admin Web App - Authentication & Access Control', () => {
       for (const [initialView, closeButton] of closableViews) {
         const rendered = renderAdminContent(mockAdminUser, { initialView });
         fireEvent.click(screen.getByRole('button', { name: closeButton }));
-        expect(screen.getByText(/Metrik/)).toBeDefined();
+        expect(screen.getByText('Genel Bakış')).toBeDefined();
         rendered.unmount();
       }
     });

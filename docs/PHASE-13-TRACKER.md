@@ -53,5 +53,5 @@
 - Vardiya/puantaj kaydı yoktur; havuz için çalışma saatleri elle girilir.
 - Ödeme yapmadan ayrılan müşteri için ayrı "tahsil edilemedi" kaydı yoktur.
 - Kasiyerin kendi vardiya raporu (`reports.branch.revenue` kendi kapsamı) sunulmaz.
-- Yönetim panelinde rapor ekranı (ADM-08) Faz 14'tedir. Fiş yazdırma Faz 12'ye, çevrim içi ödeme ve komisyon Faz 16'ya aittir.
-- Yönetici onayında kullanıcı kimliği elle yazılır; personel adı seçimi R18 ve ADM-06'ya bağlıdır.
+- Fiş yazdırma Faz 12'ye, çevrim içi ödeme ve komisyon Faz 16'ya aittir.
+- Yönetici onayında müdür Faz 14'ten beri listeden adıyla seçilir.

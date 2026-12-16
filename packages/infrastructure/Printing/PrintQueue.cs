@@ -4,6 +4,7 @@ using RestaurantOrder.Domain.Branches;
 using RestaurantOrder.Domain.Orders;
 using RestaurantOrder.Domain.Printing;
 using RestaurantOrder.Domain.Tenants;
+using RestaurantOrder.Infrastructure.Auth;
 using RestaurantOrder.Infrastructure.Persistence;
 
 namespace RestaurantOrder.Infrastructure.Printing;
@@ -31,7 +32,7 @@ internal static class PrintQueue
 
         var context = await LoadContextAsync(db, order, nowUtc, ct);
         var station = context.StationName(item.PreparationStationId);
-        var document = PrintDocument.ForCancellation(context.BranchName, station, context.TableNumber, order.RoundNumber, context.LocalTime, item);
+        var document = PrintDocument.ForCancellation(context.BranchName, station, context.TableNumber, order.RoundNumber, context.LocalTime, item, context.WaiterName);
         db.PrintJobs.AddRange(printers.Select(p => PrintJob.Create(
             p, PrintJobKind.Cancellation, item.Id.Value, $"İptal · Masa {context.TableNumber} · {station}", document,
             $"cancel-{item.Id.Value:N}-{p.Id:N}", nowUtc)));
@@ -46,7 +47,7 @@ internal static class PrintQueue
         foreach (var group in order.Items.Where(i => i.Status != OrderItemStatus.Cancelled).GroupBy(i => i.PreparationStationId))
         {
             var station = context.StationName(group.Key);
-            var document = PrintDocument.ForStation(context.BranchName, station, context.TableNumber, order.RoundNumber, context.LocalTime, group);
+            var document = PrintDocument.ForStation(context.BranchName, station, context.TableNumber, order.RoundNumber, context.LocalTime, group, context.WaiterName);
             if (requestedBy.HasValue) document = document.AsReprint();
             jobs.AddRange(printers.Where(p => p.HandlesStation(group.Key)).Select(p => PrintJob.Create(
                 p, PrintJobKind.StationTicket, order.Id.Value, $"Masa {context.TableNumber} · {station} · Tur {order.RoundNumber}", document,
@@ -86,10 +87,14 @@ internal static class PrintQueue
         var stations = await db.PreparationStations.AsNoTracking()
             .Where(s => s.TenantId == order.TenantId && s.BranchId == order.BranchId)
             .ToListAsync(ct);
-        return new OrderPrintContext(branch.Name, table, ToLocalTime(branch, printedAtUtc), stations.ToDictionary(s => s.Id.Value, s => s.DisplayName));
+        var waiterId = await db.DiningSessions.AsNoTracking()
+            .Where(s => s.TenantId == order.TenantId && s.Id == order.DiningSessionId).Select(s => s.AssignedWaiterId).FirstOrDefaultAsync(ct);
+        var waiterNames = await StaffNames.LoadAsync(db, order.TenantId, order.BranchId, [waiterId], ct);
+        return new OrderPrintContext(branch.Name, table, ToLocalTime(branch, printedAtUtc), stations.ToDictionary(s => s.Id.Value, s => s.DisplayName),
+            waiterId is { } id ? waiterNames.GetValueOrDefault(id) : null);
     }
 
-    private sealed record OrderPrintContext(string BranchName, string TableNumber, DateTime LocalTime, Dictionary<Guid, string> Stations)
+    private sealed record OrderPrintContext(string BranchName, string TableNumber, DateTime LocalTime, Dictionary<Guid, string> Stations, string? WaiterName)
     {
         public string StationName(Guid? stationId) =>
             stationId.HasValue && Stations.TryGetValue(stationId.Value, out var name) ? name : UnassignedStationName;

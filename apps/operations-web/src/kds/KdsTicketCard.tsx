@@ -90,7 +90,7 @@ export const KdsTicketCard: React.FC<KdsTicketCardProps> = ({ ticket, now, canUp
         <div style={{ minWidth: 0 }}>
           <h2 style={{ margin: 0, fontSize: '1.3rem', overflowWrap: 'anywhere' }}>Masa {ticket.tableNumber}</h2>
           <div style={{ fontSize: '0.85rem', color: '#4b5563' }}>
-            Tur #{ticket.roundNumber} • {ticket.stationName ?? 'İstasyon atanmamış'} • {ticket.orderSource === 'Customer' ? 'QR' : 'Personel'}
+            Tur #{ticket.roundNumber} • {ticket.stationName ?? 'İstasyon atanmamış'} • {ticket.orderSource === 'Customer' ? 'QR' : 'Personel'}{ticket.waiterName ? ` • Garson: ${ticket.waiterName}` : ''}
           </div>
         </div>
         <span

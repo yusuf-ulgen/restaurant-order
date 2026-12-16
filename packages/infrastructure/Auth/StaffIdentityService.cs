@@ -103,6 +103,7 @@ public sealed partial class StaffIdentityService : IStaffIdentityService
             }
 
             var membership = UserMembership.Create(effectiveTenantId, userId, command.Role, branchId, now);
+            membership.Rename(command.DisplayName, now);
             _dbContext.Memberships.Add(membership);
 
             var rawToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
@@ -208,13 +209,8 @@ public sealed partial class StaffIdentityService : IStaffIdentityService
                 now,
                 ct);
 
-            // 4. Update UserMembership to Active in DbContext if found
-            var membership = await _dbContext.Memberships
-                .FirstOrDefaultAsync(m => m.TenantId == TenantId.From(tenantId) && m.UserId == UserId.From(userId), ct);
-            if (membership != null && membership.Status != UserMembershipStatus.Active)
-            {
-                membership.UpdateStatus(UserMembershipStatus.Active, now);
-            }
+            // 4. Üyelik davet sırasında etkin oluşturulur. Burada yeniden etkinleştirilmez: askıya alınmış personel
+            //    eski davet bağlantısıyla erişimini geri alamaz.
 
             // 5. Security audit event
             var audit = SecurityAuditEvent.Create(
@@ -293,21 +289,7 @@ public sealed partial class StaffIdentityService : IStaffIdentityService
         }
 
         var memberships = await query.ToListAsync(ct);
-        var result = new List<StaffMemberDto>();
-
-        foreach (var m in memberships)
-        {
-            var userSummary = await _bootstrapGateway.LookupUserByIdAsync(m.UserId.Value, ct);
-            result.Add(new StaffMemberDto(
-                m.UserId.Value,
-                userSummary?.Email ?? "unknown",
-                m.Role.ToString(),
-                m.BranchId.HasValue ? m.BranchId.Value.Value : (Guid?)null,
-                m.Status.ToString(),
-                m.CreatedAtUtc));
-        }
-
-        return result;
+        return await MapStaffAsync(tenantId.Value, memberships, ct);
     }
 
     private static void ValidateInviteAuthorization(

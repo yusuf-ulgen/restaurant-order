@@ -30,7 +30,7 @@ Ağ termal yazıcıları genellikle `9100` portunda ham TCP soketleri üzerinden
 ### 2.2. Basılı Hazırlık Fişinin Yapısı
 Standart bir mutfak hazırlık fişi şunları içerir:
 1. **Başlık:** Şube Adı, İstasyon Adı (KITCHEN / BAR), Sipariş Numarası, Masa Numarası.
-2. **Meta:** Zaman damgası ve sipariş turu (örneğin Tur 2). Garson adı henüz basılmaz (R18).
+2. **Meta:** Zaman damgası ve sipariş turu (örneğin Tur 2). Masaya atanmış garsonun görünen adı girilmişse o da basılır.
 3. **Ürün Satırları:** Miktar, Öğe Adı (Kalın), Değiştiriciler girintili (örneğin *Soğan Yok*, *Orta Az Pişmiş*).
 4. **Özel Notlar:** Vurgulanan kenarlıklarla basılmış Müşteri/Garson notları.
 5. **Altbilgi:** Kâğıt kesme. Sipariş QR kodu, onu okuyacak bir ekran olmadığı için basılmaz.

@@ -6,6 +6,7 @@ import {
 } from '@restaurant-order/contracts';
 import { cancelStaffOrderItem, ApiError } from './api';
 import { TerminalContextValue } from '../auth/TerminalContext';
+import { SupervisorSelect } from '../auth/SupervisorSelect';
 
 export interface CancelItemModalProps {
   isOpen: boolean;
@@ -64,7 +65,7 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
 
     if (requiresSupervisor) {
       if (!supervisorUserId.trim()) {
-        setErrorMessage('Lütfen yönetici (Supervisor) kullanıcı kimliğini girin.');
+        setErrorMessage('Lütfen onay verecek müdürü seçin.');
         return;
       }
       if (supervisorPin.length !== 4) {
@@ -252,23 +253,9 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
 
               <div>
                 <label htmlFor="supervisor-user-id" style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#78350f', marginBottom: '4px' }}>
-                  Yönetici Kullanıcı ID / E-posta:
+                  Onay Verecek Müdür:
                 </label>
-                <input
-                  id="supervisor-user-id"
-                  type="text"
-                  placeholder="Yönetici kullanıcı kimliği"
-                  value={supervisorUserId}
-                  onChange={(e) => setSupervisorUserId(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '8px 10px',
-                    borderRadius: '6px',
-                    border: '1px solid #d97706',
-                    fontSize: '13px',
-                    boxSizing: 'border-box',
-                  }}
-                />
+                <SupervisorSelect id="supervisor-user-id" branchId={branchId} value={supervisorUserId} onChange={setSupervisorUserId} />
               </div>
 
               <div>
