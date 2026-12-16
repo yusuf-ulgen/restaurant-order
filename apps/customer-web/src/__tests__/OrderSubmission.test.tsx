@@ -4,6 +4,7 @@ import { CartProvider } from '../cart/CartContext';
 import { OrderConfirmationSheet } from '../components/cart/OrderConfirmationSheet';
 import { customerOrderApi, CustomerOrderApiError } from '../api/customerOrderApi';
 import type { CustomerOrderResponseDto, RuntimeMenuReadModel, DraftCartLine } from '@restaurant-order/contracts';
+import { clickWhenEnabled } from './clickWhenEnabled';
 
 describe('Phase 8.4 Customer Order Submission & Idempotency Tests', () => {
   const sampleRuntimeMenu: RuntimeMenuReadModel = {
@@ -162,13 +163,13 @@ describe('Phase 8.4 Customer Order Submission & Idempotency Tests', () => {
       </CartProvider>
     );
     const firstPage = render(checkout());
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
     await waitFor(() => expect(screen.getByTestId('order-submit-error-alert')).toBeDefined());
     const firstKey = submit.mock.calls[0]![1];
     firstPage.unmount();
 
     render(checkout());
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
 
     await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
     expect(submit.mock.calls[1]![1]).toBe(firstKey);
@@ -185,7 +186,7 @@ describe('Phase 8.4 Customer Order Submission & Idempotency Tests', () => {
     );
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
 
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
 
     await waitFor(() => expect(screen.getByTestId('order-submit-error-alert')).toBeDefined());
     expect(submit).not.toHaveBeenCalled();

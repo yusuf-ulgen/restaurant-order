@@ -5,6 +5,7 @@ import { OrderConfirmationSheet } from '../components/cart/OrderConfirmationShee
 import { OrderSuccessSheet } from '../components/cart/OrderSuccessSheet';
 import { OrderHistorySheet } from '../components/cart/OrderHistorySheet';
 import type { CustomerOrderResponseDto, RuntimeMenuReadModel, DraftCartLine } from '@restaurant-order/contracts';
+import { clickWhenEnabled } from './clickWhenEnabled';
 
 describe('Phase 8.4 Customer Order Negative Flows & History Tests', () => {
   const sampleRuntimeMenu: RuntimeMenuReadModel = {
@@ -163,7 +164,7 @@ describe('Phase 8.4 Customer Order Negative Flows & History Tests', () => {
       </CartProvider>
     );
 
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
 
     await waitFor(() => {
       expect(screen.getByText('Fiyat Değişikliği')).toBeDefined();
@@ -199,7 +200,7 @@ describe('Phase 8.4 Customer Order Negative Flows & History Tests', () => {
       </CartProvider>
     );
 
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
 
     await waitFor(() => {
       expect(screen.getByText('Ürün Tükendi')).toBeDefined();
@@ -236,7 +237,7 @@ describe('Phase 8.4 Customer Order Negative Flows & History Tests', () => {
       </CartProvider>
     );
 
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
 
     await waitFor(() => {
       expect(screen.getByRole('alert').textContent).toContain('oturumunuz aktif değil');

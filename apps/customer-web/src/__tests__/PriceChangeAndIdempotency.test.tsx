@@ -5,6 +5,7 @@ import { CartProvider } from '../cart/CartContext';
 import { CartSheet } from '../components/cart/CartSheet';
 import { OrderConfirmationSheet } from '../components/cart/OrderConfirmationSheet';
 import { customerOrderApi, CustomerOrderApiError } from '../api/customerOrderApi';
+import { clickWhenEnabled } from './clickWhenEnabled';
 
 describe('Phase 8 Price Change UX & Idempotency Tests', () => {
   const sampleRuntimeMenu: RuntimeMenuReadModel = {
@@ -260,7 +261,7 @@ describe('Phase 8 Price Change UX & Idempotency Tests', () => {
       </CartProvider>
     );
 
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
     await waitFor(() => {
       expect(capturedKeys).toHaveLength(3);
     });
@@ -305,7 +306,7 @@ describe('Phase 8 Price Change UX & Idempotency Tests', () => {
     );
 
     // Trigger submit
-    fireEvent.click(screen.getByTestId('confirm-and-submit-order-btn'));
+    await clickWhenEnabled('confirm-and-submit-order-btn');
 
     await waitFor(() => {
       expect(screen.getByTestId('order-submit-error-alert')).toBeDefined();
