@@ -55,6 +55,7 @@ Kimlik doğrulama sütunu başlangıç önerisini korur; uygulanmış güvenilir
 | Masa Siparişi Ver (Personel) | `orders.staff.create` | `✗` | `✓` | `✓` | `✓` | `✗` | `✗` | `✓` | `✗` |
 | Sipariş Öğesini İptal Et (Hazırlık Öncesi) | `orders.items.cancel_pre_prep` | `✗` | `✓` | `✓` | `✓` | `✗` | `✗` | `✓` | `✗` |
 | Hazırlanan/Hazır Sipariş Kalemini İptal Et| `orders.items.void_in_prep` | `✗` | `✓` | `✓` | `✗` | `✗` | `✗` | `✗` | `✗` |
+| Hazır Kalemi Servis Edildi İşaretle | `orders.items.serve` | `✗` | `✗` | `✓` | `✗` | `✗` | `✗` | `✓` | `✗` |
 | **KDS Hazırlık** | | | | | | | | | |
 | Mutfak Yemek Sırasını Görüntüle | `kds.kitchen.view` | `✗` | `✓` | `✓` | `✗` | `✓` | `✗` | `✗` | `✗` |
 | Bar İçki Sırasını Görüntüle | `kds.bar.view` | `✗` | `✓` | `✓` | `✗` | `✗` | `✓` | `✗` | `✗` |

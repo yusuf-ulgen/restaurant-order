@@ -38,6 +38,7 @@ Kararlar `PROPOSED` durumunda başlar. `ACCEPTED` olarak işaretlenmeden önce k
 | [ADR-0009](./0009-authentication-and-session-strategy.md) | Kimlik Doğrulama, Oturum ve Çok İşletmeli Yetkilendirme Stratejisi | `ACCEPTED` | Personel ve Müşteri QR ayrımı, güvenilir terminaller, JWT/çerez rotasyonu, RBAC matris |
 | [ADR-0011](./0011-background-push-provider.md) | Personel ve müşteri için arka plan push sağlayıcısı | `ACCEPTED` | Kullanıcı FCM ile devam etmeyi onayladı; SignalR + Redis korunur |
 | [ADR-0012](./0012-qr-security-and-customer-session-exchange.md) | Statik/Dinamik QR Güvenliği ve Müşteri Oturum Takası | `ACCEPTED` | Kurcalamaya karşı korumalı imzalı QR, anahtar rotasyonu, SVG çıktısı, fail-closed doğrulama |
+| [ADR-0013](./0013-kds-application-placement.md) | Mutfak/Bar KDS Arayüzünün Yerleşimi | `PROPOSED` | KDS'in `operations-web` içinde rol tabanlı görünüm olması |
 
 ---
 

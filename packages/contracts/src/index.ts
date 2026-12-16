@@ -14,6 +14,7 @@ export * from './catalog';
 export * from './floor';
 export * from './customer-orders';
 export * from './staff-orders';
+export * from './kds';
 export * from './order-pricing';
 export * from './customization';
 export * from './events';

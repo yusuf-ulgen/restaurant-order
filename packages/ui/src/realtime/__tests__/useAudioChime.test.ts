@@ -41,6 +41,21 @@ describe('useAudioChime', () => {
     }).not.toThrow();
   });
 
+  it('stays silent when another hook instance muted the chime', () => {
+    const vibrateMock = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: vibrateMock, writable: true, configurable: true });
+    const header = renderHook(() => useAudioChime());
+    const coordinator = renderHook(() => useAudioChime());
+
+    act(() => header.result.current.toggleMute());
+    act(() => coordinator.result.current.playChime());
+    expect(vibrateMock).not.toHaveBeenCalled();
+
+    act(() => header.result.current.toggleMute());
+    act(() => coordinator.result.current.playChime());
+    expect(vibrateMock).toHaveBeenCalledTimes(1);
+  });
+
   it('triggers navigator.vibrate if available and unmuted', () => {
     const vibrateMock = vi.fn();
     Object.defineProperty(navigator, 'vibrate', {

@@ -40,17 +40,19 @@ describe('operational realtime delivery', () => {
   it('renders authorized live events, silences catch-up, and clears stale feed on full resync', () => {
     render(<App initialTerminal={terminal} initialStaff={staff} />);
     act(() => {
-      ['order.created', 'table.service_requested', 'order.item_status_changed', 'menu.item_availability_changed'].forEach((type, id) => {
-        realtime.options?.onEvent?.(event(id, type), { isCatchUp: id === 3, isLive: id !== 3 });
+      ['order.created', 'table.service_requested', 'order.item_status_changed', 'menu.item_availability_changed', 'kds.ticket_bumped', 'kds.ticket_bumped'].forEach((type, id) => {
+        realtime.options?.onEvent?.(event(id, type), { isCatchUp: id === 5, isLive: id !== 5 });
       });
     });
+    // Yeni sipariş, servis çağrısı ve hazır fiş sesli; hazırlık ilerlemesi, stok ve catch-up sessizdir.
     expect(realtime.play).toHaveBeenCalledTimes(3);
-    expect(realtime.mark).toHaveBeenCalledTimes(4);
+    expect(realtime.mark).toHaveBeenCalledTimes(6);
     fireEvent.click(screen.getByRole('button', { name: 'Çağrılar' }));
     expect(screen.getByText('Yeni Sipariş Alındı')).toBeDefined();
     expect(screen.getByText('Masa Servis / Garson Çağrısı')).toBeDefined();
     expect(screen.getByText('Ürün Durumu Güncellendi')).toBeDefined();
     expect(screen.getByText('Menü Stok Durumu Değişti')).toBeDefined();
+    expect(screen.getAllByText('Mutfak Siparişi Hazır')).toHaveLength(2);
     act(() => { realtime.options?.onResyncRequired?.(); });
     expect(screen.getByText('Bekleyen Çağrı Yok')).toBeDefined();
   });

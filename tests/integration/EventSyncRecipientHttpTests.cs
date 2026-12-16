@@ -18,7 +18,8 @@ public class EventSyncRecipientHttpTests(TestcontainersFixture fixture) : IClass
         var scope = await h.SeedBranchAsync();
         var staff = await h.SeedStaffAsync(scope, role);
         var types = new[] { "table.service_requested", "order.created", "order.item_status_changed",
-            "menu.item_availability_changed", "catalog.policy_invalidated" };
+            "menu.item_availability_changed", "catalog.policy_invalidated", "kds.ticket_bumped", "table.session_transferred",
+            "table.session_merged" };
         await using (var db = h.Admin())
         {
             foreach (var type in types)
@@ -31,7 +32,7 @@ public class EventSyncRecipientHttpTests(TestcontainersFixture fixture) : IClass
         using var client = Phase9RealtimeHarness.Client(h.B, staff.Token);
         long cursor = 0;
         var events = new List<string>(); var resync = false; var finished = false; var emptyScanned = false;
-        for (var page = 0; page < 10; page++)
+        for (var page = 0; page < 20; page++)
         {
             using var response = await client.GetAsync($"/api/v1/events/sync?since_sequence={cursor}&limit=1");
             Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());

@@ -2792,12 +2792,12 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId", "EventId")
                         .HasDatabaseName("ix_notification_deliveries_tenant_id_event_id");
 
-                    b.HasIndex("TenantId", "Status", "NextAttemptUtc")
-                        .HasDatabaseName("ix_notification_deliveries_tenant_id_status_next_attempt");
-
                     b.HasIndex("TenantId", "EventId", "DeviceRegistrationId")
                         .IsUnique()
                         .HasDatabaseName("ux_notification_deliveries_event_device");
+
+                    b.HasIndex("TenantId", "Status", "NextAttemptUtc")
+                        .HasDatabaseName("ix_notification_deliveries_tenant_id_status_next_attempt");
 
                     b.ToTable("notification_deliveries", "tenancy");
                 });
@@ -3163,6 +3163,94 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                     b.ToTable("order_item_modifiers", "tenancy", t =>
                         {
                             t.HasCheckConstraint("ck_order_item_modifiers_price_delta", "price_delta_minor_units >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Orders.StationTicket", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AcknowledgedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("acknowledged_at_utc");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("branch_id");
+
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at_utc");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("concurrency_token");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<DateTimeOffset?>("LastRecalledAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_recalled_at_utc");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<Guid?>("PreparationStationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("preparation_station_id");
+
+                    b.Property<int>("Queue")
+                        .HasColumnType("integer")
+                        .HasColumnName("queue");
+
+                    b.Property<DateTimeOffset?>("ReadyAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ready_at_utc");
+
+                    b.Property<int>("RecallCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("recall_count");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("TenantId", "BranchId", "PreparationStationId");
+
+                    b.HasIndex("TenantId", "OrderId", "PreparationStationId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_station_tickets_tenant_order_station");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("TenantId", "OrderId", "PreparationStationId"), false);
+
+                    b.HasIndex("TenantId", "BranchId", "Queue", "Status", "CreatedAtUtc")
+                        .HasDatabaseName("ix_station_tickets_board");
+
+                    b.ToTable("station_tickets", "tenancy", t =>
+                        {
+                            t.HasCheckConstraint("ck_station_tickets_queue", "queue IN (1, 2)");
+
+                            t.HasCheckConstraint("ck_station_tickets_recall_count", "recall_count >= 0");
+
+                            t.HasCheckConstraint("ck_station_tickets_status", "status IN (1, 2, 3, 4, 5)");
                         });
                 });
 
@@ -4006,6 +4094,31 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_order_item_modifiers_item");
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Orders.StationTicket", b =>
+                {
+                    b.HasOne("RestaurantOrder.Domain.Orders.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_station_tickets_order");
+
+                    b.HasOne("RestaurantOrder.Domain.Branches.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BranchId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_station_tickets_branch");
+
+                    b.HasOne("RestaurantOrder.Domain.Branches.PreparationStation", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BranchId", "PreparationStationId")
+                        .HasPrincipalKey("TenantId", "BranchId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_station_tickets_preparation_station");
                 });
 
             modelBuilder.Entity("RestaurantOrder.Domain.Catalog.MenuItem", b =>

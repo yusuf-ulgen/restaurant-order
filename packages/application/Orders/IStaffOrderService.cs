@@ -44,6 +44,16 @@ public interface IStaffOrderService
         AuthenticatedPrincipal actor,
         CancellationToken cancellationToken = default);
 
+    Task<StaffOrderResponseDto> ServeOrderItemAsync(
+        TenantId tenantId,
+        BranchId branchId,
+        DiningSessionId sessionId,
+        OrderId orderId,
+        OrderItemId itemId,
+        Guid? ifMatchConcurrencyToken,
+        AuthenticatedPrincipal actor,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<ReadyOrderItemDto>> ListReadyItemsAsync(
         TenantId tenantId,
         BranchId branchId,

@@ -7,6 +7,8 @@ export const OPERATIONS_URL = 'http://127.0.0.1:3002';
 export const VALID_PIN = '1234';
 
 export interface WaiterSessionOptions {
+  /** Tohumlanmış şube kapsamlı personel rolü; varsayılan Garson. */
+  role?: 'Waiter' | 'Kitchen' | 'Bar' | 'BranchManager';
   terminalName?: string;
   /** Çerezdeki personel belirtecinin şube kapsamı; verilmezse senaryonun şubesi kullanılır. */
   tokenBranchId?: string;
@@ -24,7 +26,7 @@ function readSubject(jwt: string): string {
  * `TrustedTerminalAndPin*` entegrasyon testleriyle gerçek veritabanına karşı ayrıca doğrulanır.
  * Diğer bütün istekler (kat planı, oturum, sipariş, servis çağrısı, SignalR) gerçek API'ye,
  * PIN girişinin üreteceği çerezlerle aynı adlı erişim ve CSRF çerezleriyle gider. Belirteç,
- * `/api/v1/dev/seed` ile tohumlanan şube kapsamlı Garson kimliğine aittir.
+ * `/api/v1/dev/seed` ile tohumlanan şube kapsamlı personel kimliğine aittir (varsayılan Garson).
  */
 export async function establishWaiterSession(
   page: Page,
@@ -32,7 +34,8 @@ export async function establishWaiterSession(
   options: WaiterSessionOptions = {}
 ): Promise<{ waiterToken: string; staffUserId: string }> {
   const terminalName = options.terminalName ?? 'Garson POS E2E';
-  const waiterToken = mintDevAdminToken(scenario.tenantId, options.tokenBranchId ?? scenario.branchId, 'Waiter');
+  const role = options.role ?? 'Waiter';
+  const waiterToken = mintDevAdminToken(scenario.tenantId, options.tokenBranchId ?? scenario.branchId, role);
   const staffUserId = readSubject(waiterToken);
   const csrfToken = crypto.randomBytes(24).toString('hex');
 
@@ -67,7 +70,7 @@ export async function establishWaiterSession(
             userId: staffUserId,
             tenantId: scenario.tenantId,
             branchId: scenario.branchId,
-            role: 'Waiter',
+            role,
             permissions: [],
           },
         }),

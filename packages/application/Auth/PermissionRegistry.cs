@@ -132,6 +132,7 @@ public sealed class PermissionRegistry : IPermissionRegistry
         Full(AuthRole.BranchManager, Permissions.OrdersStaffCreate);
         Full(AuthRole.BranchManager, Permissions.OrdersItemsCancelPrePrep);
         Full(AuthRole.BranchManager, Permissions.OrdersItemsVoidInPrep);
+        Full(AuthRole.BranchManager, Permissions.OrdersItemsServe);
         Full(AuthRole.BranchManager, Permissions.KdsKitchenView);
         Full(AuthRole.BranchManager, Permissions.KdsBarView);
         Full(AuthRole.BranchManager, Permissions.KdsTicketUpdate);
@@ -188,6 +189,7 @@ public sealed class PermissionRegistry : IPermissionRegistry
         Full(AuthRole.Waiter, Permissions.FloorStatusView);
         Full(AuthRole.Waiter, Permissions.OrdersStaffCreate);
         Full(AuthRole.Waiter, Permissions.OrdersItemsCancelPrePrep);
+        Full(AuthRole.Waiter, Permissions.OrdersItemsServe);
         Full(AuthRole.Waiter, Permissions.BillingBillRequest);
         Own(AuthRole.Waiter, Permissions.BillingPaymentPosCard);
         Full(AuthRole.Waiter, Permissions.BillingBillSplit);

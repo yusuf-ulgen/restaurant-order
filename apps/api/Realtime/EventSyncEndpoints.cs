@@ -214,6 +214,9 @@ public static class EventSyncEndpoints
                     {
                         var isKitchenRelevant = rec.EventType is RealtimeEventTypes.OrderCreated
                             or RealtimeEventTypes.OrderItemStatusChanged
+                            or RealtimeEventTypes.KdsTicketBumped
+                            or RealtimeEventTypes.TableSessionTransferred
+                            or RealtimeEventTypes.TableSessionMerged
                             or RealtimeEventTypes.MenuItemAvailabilityChanged
                             or RealtimeEventTypes.CatalogPolicyInvalidated;
                         if (!isKitchenRelevant)
@@ -226,6 +229,9 @@ public static class EventSyncEndpoints
                     {
                         var isBarRelevant = rec.EventType is RealtimeEventTypes.OrderCreated
                             or RealtimeEventTypes.OrderItemStatusChanged
+                            or RealtimeEventTypes.KdsTicketBumped
+                            or RealtimeEventTypes.TableSessionTransferred
+                            or RealtimeEventTypes.TableSessionMerged
                             or RealtimeEventTypes.MenuItemAvailabilityChanged
                             or RealtimeEventTypes.CatalogPolicyInvalidated;
                         if (!isBarRelevant)

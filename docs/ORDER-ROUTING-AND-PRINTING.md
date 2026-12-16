@@ -2,7 +2,7 @@
 
 ## 1. İstasyon Yönlendirme Mimarisi
 
-Hem yiyecek hem de içecekleri içeren bir sipariş verildiğinde sistem, menü öğesi kategorisi eşlemelerine dayalı olarak siparişi otomatik olarak özel istasyon hazırlık fişlerine böler:
+Hem yiyecek hem de içecekleri içeren bir sipariş verildiğinde sistem, menü öğesine atanmış hazırlık istasyonuna (`MenuItem.PreparationStationId`) göre siparişi otomatik olarak istasyon hazırlık fişlerine böler. İstasyonu atanmamış kalemler mutfak kuyruğuna düşer:
 
 ```text
 Müşteri / Garson Siparişi: 2 burger, 1 makarna, 2 kokteyl

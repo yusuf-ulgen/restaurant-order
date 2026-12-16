@@ -101,14 +101,6 @@ public sealed record CreateStaffOrderResult(
     bool IsReplay);
 
 /// <summary>
-/// Result for lifecycle transitions (Phase 11 application service boundaries).
-/// </summary>
-public sealed record OrderLifecycleResult(
-    StaffOrderResponseDto Order,
-    string Action,
-    DateTimeOffset TimestampUtc);
-
-/// <summary>
 /// Staff-facing view of a prepared order item that is ready for table delivery.
 /// </summary>
 public sealed record ReadyOrderItemDto(

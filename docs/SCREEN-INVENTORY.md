@@ -40,6 +40,8 @@
 | `KDS-03` | **Hazırlık Fişini Geri Çağırma Penceresi** | Mutfak, Bar, Müdür | Son tamamlanan 20 fişi inceleyin, yanlışlıkla tamamlanan fişi geri açın.| Zaman damgası ve artış geçmişiyle birlikte tamamlanan hazırlık fişlerin listesi. |
 | `KDS-04` | **Hızlı 86 Stok Tükenme Modu** | Mutfak, Bar, Müdür | Öğeyi arayın, stokta yok (86) tek dokunuşla durum. | Aktif geçiş anahtarlarına sahip menü öğesi listesi. |
 
+> **Faz 11 Notu:** KDS-01–KDS-04, `apps/operations-web/src/kds` altında uygulanmıştır. Mutfak ve bar rolü girişten sonra doğrudan kendi kuyruğunu görür; Şube Müdürü iki kuyruğu yönetir, Restoran Admini salt okunur görür. KDS-02 ayrı ekran değil fiş kartının kendisidir; garson adı henüz gösterilmez (R18).
+
 ---
 
 ## 4. Arayüz 4: Restoran Yönetim Paneli (Masaüstü / Tablet Web)

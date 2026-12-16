@@ -10,8 +10,9 @@ export type RealtimeEventType =
   | 'table.service_request_status_changed'
   | 'menu.item_availability_changed'
   | 'table.session_closed'
+  | 'table.session_transferred'
+  | 'table.session_merged'
   | 'catalog.policy_invalidated'
-  // Phase 11 forward contract:
   | 'kds.ticket_bumped';
 
 /**
@@ -108,8 +109,7 @@ export interface CatalogPolicyInvalidatedEventData {
 }
 
 /**
- * Forward contract for Phase 11: 'kds.ticket_bumped'.
- * Strictly scoped for Phase 11 KDS station routing; do NOT emit in Phase 9.
+ * Payload for 'kds.ticket_bumped' event: every remaining item of a station ticket is ready.
  */
 export interface KdsTicketBumpedEventData {
   ticket_id: string;

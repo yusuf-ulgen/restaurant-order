@@ -209,6 +209,7 @@ public sealed class CustomerOrderService : ICustomerOrderService
             fingerprint);
 
         _dbContext.Orders.Add(order);
+        await RestaurantOrder.Infrastructure.Kds.StationTicketStore.RouteNewOrderAsync(_dbContext, order, nowUtc, cancellationToken);
 
         // 7. Audit entry (redacted customer notes for security log safety)
         var auditDetails = new

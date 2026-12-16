@@ -140,7 +140,7 @@ public static class DependencyInjection
         services.AddScoped<RestaurantOrder.Application.Orders.ISupervisorPinService, RestaurantOrder.Infrastructure.Orders.SupervisorPinService>();
         services.AddScoped<RestaurantOrder.Application.Orders.ICustomerOrderService, RestaurantOrder.Infrastructure.Orders.CustomerOrderService>();
         services.AddScoped<RestaurantOrder.Application.Orders.IStaffOrderService, RestaurantOrder.Infrastructure.Orders.StaffOrderService>();
-        services.AddScoped<RestaurantOrder.Application.Orders.IOrderLifecycleService, RestaurantOrder.Infrastructure.Orders.OrderLifecycleService>();
+        services.AddScoped<RestaurantOrder.Application.Kds.IKdsService, RestaurantOrder.Infrastructure.Kds.KdsService>();
 
         // Operational Outbox (Phase 9)
         services.AddScoped<RestaurantOrder.Application.Events.IOperationalOutboxWriter, RestaurantOrder.Infrastructure.Events.OperationalOutboxWriter>();

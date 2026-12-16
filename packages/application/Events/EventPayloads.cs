@@ -80,8 +80,7 @@ public record CatalogPolicyInvalidatedEventData(
 );
 
 /// <summary>
-/// Forward contract for Phase 11: 'kds.ticket_bumped'.
-/// Reserved for Phase 11; do not emit in Phase 9.
+/// Data payload for 'kds.ticket_bumped' event: every remaining item of a station ticket is ready.
 /// </summary>
 public record KdsTicketBumpedEventData(
     [property: JsonPropertyName("ticket_id")] Guid TicketId,

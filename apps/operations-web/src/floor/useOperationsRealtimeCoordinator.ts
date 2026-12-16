@@ -16,6 +16,7 @@ import {
   fetchBranchReadyItems,
   acknowledgeServiceRequest,
   completeServiceRequest,
+  serveOrderItem,
   ApiError,
 } from './api';
 
@@ -36,6 +37,8 @@ export interface OperationsRealtimeCoordinatorOptions {
   onRefreshFloor?: () => Promise<void> | void;
   onSessionRevoked?: () => void;
 }
+
+const CHIME_EVENT_TYPES = new Set<string>(['order.created', 'table.service_requested', 'kds.ticket_bumped']);
 
 export function useOperationsRealtimeCoordinator({
   terminal,
@@ -220,13 +223,13 @@ export function useOperationsRealtimeCoordinator({
 
       markEventReceivedInForeground(event.event_id);
 
-      // Catch-up sırasında geçmiş ses çalınmaz
-      if (!meta?.isCatchUp) {
-        playChime();
-      }
-
       const eventData = (event.data || {}) as Record<string, unknown>;
       const eventType = event.event_type;
+
+      // Catch-up sırasında geçmiş ses çalınmaz; hazırlık ilerlemesi gibi garsondan eylem beklemeyen olaylar sessizdir.
+      if (!meta?.isCatchUp && CHIME_EVENT_TYPES.has(eventType)) {
+        playChime();
+      }
 
       let title = 'Yeni Operasyon Olayı';
       let subtitle: string | undefined;
@@ -249,10 +252,15 @@ export function useOperationsRealtimeCoordinator({
         scheduleFloorRefresh();
       } else if (eventType === 'order.item_status_changed') {
         title = 'Ürün Durumu Güncellendi';
-        const itemStatus = (eventData.status || eventData.item_status) as string | undefined;
+        const itemStatus = (eventData.new_status || eventData.status || eventData.item_status) as string | undefined;
         if (itemStatus === 'Ready') {
           subtitle = (eventData.item_name || eventData.itemName) as string | undefined;
         }
+        scheduleReadyItemsRefresh();
+        scheduleFloorRefresh();
+      } else if (eventType === 'kds.ticket_bumped') {
+        title = eventData.station === 'Bar' ? 'Bar Siparişi Hazır' : 'Mutfak Siparişi Hazır';
+        subtitle = 'Servise hazır ürünleri teslim alın';
         scheduleReadyItemsRefresh();
         scheduleFloorRefresh();
       } else if (eventType === 'menu.item_availability_changed') {
@@ -328,6 +336,30 @@ export function useOperationsRealtimeCoordinator({
     [branchId, loadActiveRequests, scheduleFloorRefresh]
   );
 
+  // Hazır kalemi masaya teslim etme aksiyonu
+  const handleServe = useCallback(
+    async (item: ReadyOrderItemDto) => {
+      if (!branchId) return;
+      setIsOperating(true);
+      setActionError(null);
+      try {
+        await serveOrderItem(branchId, item);
+        setReadyItems((prev) => prev.filter((r) => r.itemId !== item.itemId));
+        scheduleFloorRefresh();
+      } catch (err: unknown) {
+        setActionError(
+          err instanceof ApiError && err.status === 409
+            ? 'Ürün artık servise hazır değil (geri çağrılmış veya servis edilmiş olabilir). Liste yenilendi.'
+            : err instanceof Error ? err.message : 'Ürün servis edildi olarak işaretlenemedi.'
+        );
+        void loadReadyItems();
+      } finally {
+        setIsOperating(false);
+      }
+    },
+    [branchId, loadReadyItems, scheduleFloorRefresh]
+  );
+
   // Bildirim kapatma / tümünü temizleme (çağrıyı değil sadece UI bildirimini etkiler)
   const handleDismissNotification = useCallback((id: string) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
@@ -352,6 +384,7 @@ export function useOperationsRealtimeCoordinator({
     fullResync,
     handleAcknowledge,
     handleComplete,
+    handleServe,
     handleDismissNotification,
     handleClearAllNotifications,
   };

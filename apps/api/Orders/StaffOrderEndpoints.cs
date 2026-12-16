@@ -21,7 +21,7 @@ using RestaurantOrder.Domain.Tenants;
 
 namespace RestaurantOrder.Api.Orders;
 
-public static class StaffOrderEndpoints
+public static partial class StaffOrderEndpoints
 {
     public static IEndpointRouteBuilder MapStaffOrderEndpoints(this IEndpointRouteBuilder app)
     {
@@ -81,6 +81,8 @@ public static class StaffOrderEndpoints
             CancellationToken ct) => CancelStaffOrderItemAsync(branchId, sessionId, orderId, itemId, request, context, parser, tenantContext, staffOrderService, ct))
         .WithName("CancelStaffOrderItem")
         .WithSummary("Cancel a pre-prep item or supervisor void an in-prep/ready/served item");
+
+        MapServeStaffOrderItem(group);
 
         var branchOrdersGroup = app.MapGroup("/api/v1/floor/branches/{branchId:guid}/orders")
             .WithTags("Staff Orders")

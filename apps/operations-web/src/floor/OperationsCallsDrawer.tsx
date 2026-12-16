@@ -20,6 +20,8 @@ export interface OperationsCallsDrawerProps {
   notifications: OperationalNotification[];
   onAcknowledgeRequest: (requestId: string, concurrencyToken: string) => Promise<void>;
   onCompleteRequest: (requestId: string, concurrencyToken: string) => Promise<void>;
+  /** Verilmezse (yetkisiz rol) servis aksiyonu gösterilmez. */
+  onServeItem?: (item: ReadyOrderItemDto) => Promise<void>;
   onDismissNotification: (id: string) => void;
   onClearAllNotifications: () => void;
   onGoToTable?: (tableId: string) => void;
@@ -63,6 +65,7 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
   notifications,
   onAcknowledgeRequest,
   onCompleteRequest,
+  onServeItem,
   onDismissNotification,
   onClearAllNotifications,
   onGoToTable,
@@ -349,13 +352,26 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
                       {item.quantity}x {item.itemName} {item.variantName ? `(${item.variantName})` : ''}
                     </div>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleTableNavigation(item.tableId)}
-                  >
-                    Masaya Git
-                  </Button>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '8px' }}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleTableNavigation(item.tableId)}
+                    >
+                      Masaya Git
+                    </Button>
+                    {onServeItem && (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        disabled={isOperating || operatingId === item.itemId}
+                        onClick={() => void handleAction(item.itemId, () => onServeItem(item))}
+                        style={{ minHeight: '44px' }}
+                      >
+                        Servis Edildi
+                      </Button>
+                    )}
+                  </div>
                 </div>
               ))
             )}

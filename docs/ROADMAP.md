@@ -52,7 +52,7 @@ Faz 10: Garson ve Operasyon [Tamamlandı — PR #28, birleştirme koşulu tam ye
   WAIT-01–WAIT-07 operasyon arayüzü ve uçları; kapanışta gerçek ortam
   hataları giderildi (bkz. Bölüm 3 ve Faz 10 takip belgesi Bölüm 9).
         ↓
-Faz 11: Mutfak/Bar KDS            [Planlandı — kod yok]
+Faz 11: Mutfak/Bar KDS            [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 12: Yazıcı sistemi            [Planlandı — kod yok, ADR-0005 gerekli]
 Faz 13: Hesap, bölüşme ve bahşiş  [Planlandı — kod yok]
 Faz 14: Admin ve analitik         [Kısmen — ADM-02..05, 09..14 mevcut]
@@ -183,18 +183,18 @@ Faz 17: Production yayını         [Planlandı — Blue/Green motoru hazır]
 - [x] Garson E2E testleri gerçek çerez tabanlı oturumla yeniden yazıldı; yerelde 30 / 30 E2E geçti.
 - [x] Backend (`RestaurantOrder.Api` dal %80,65) ve frontend (`operations-web` fonksiyon %85,35, dal %84,84) coverage kapıları eşiğin üstüne çıkarıldı.
 - [x] Kapanış [PR #28](https://github.com/yusuf-ulgen/restaurant-order/pull/28) açıldı; birleştirme tam yeşil CI koşuluna bağlıdır ve [Issue #25](https://github.com/yusuf-ulgen/restaurant-order/issues/25) birleşmeyle kapanır.
-- [ ] [Öneri, R15] Garsonun hazır kalemi "servis edildi" işaretlemesi: `IOrderLifecycleService.MarkServedAsync` uygulamada var ancak HTTP ucu ve arayüz aksiyonu yok. Faz 11 kapsamında ele alınır.
+- [x] [R15] Garsonun hazır kalemi "servis edildi" işaretlemesi Faz 11'de teslim edildi.
 - [ ] [Öneri, R14] Oturum kapanınca açık servis çağrılarının akıbeti tanımlanmalı.
 
-### Aşama 11: KDS ve Yönlendirme (Durum: Planlandı — kod yok)
-- Mevcut temel: `PreparationStation` yapılandırması ve ADM-13 (Faz 4), `MenuItem.PreparationStationId` ve `OrderItem.PreparationStationId` anlık görüntüsü, `kds.kitchen.view` / `kds.bar.view` / `kds.ticket.update` / `kds.ticket.recall` yetki anahtarları, istasyon SignalR grupları (Faz 9), `Order.StartPreparation` / `MarkReady` alan metotları.
-- Eksik: `StationTicket` aggregate'i ve migrasyonu, KDS API uçları, KDS arayüzü (ayrı uygulama mı `operations-web` içinde rota mı — [ADR Gerekli]).
-- [ ] `IOrderLifecycleService` (`StartPreparationAsync`, `MarkReadyAsync`, `MarkServedAsync`) için HTTP uçları, yetki, eşzamanlılık, outbox ve testler. Şu an bu servis hiçbir uçtan çağrılmıyor ve kendi testi yok; siparişler API üzerinden `Submitted` sonrasına ilerletilemiyor.
-- [ ] Arayüz 3: Mutfak & Bar KDS tam uygulama.
-- [ ] İstasyona özel hazırlık fişi yönlendirme (Yiyecek -> Mutfak, İçecek -> Bar).
-- [ ] Görsel hazırlık zamanlayıcı kartları (Yeşil <10 m, Sarı 10–20m, Kırmızı >20m).
-- [ ] Tek dokunuşla hazırlık fişini ilerletme (Hazırlık Aşamasında -> Hazır) ve hazırlık fişi geri çağırma modu.
-- [ ] Doğrudan tek dokunuşla öğe 86 işaretleme işlemi.
+### Aşama 11: KDS ve Yönlendirme (Durum: Tamamlandı — birleştirme yalnızca tam yeşil CI ile yapılır)
+Ayrıntı, kanıt ve bilinen sınırlar: [Faz 11 takibi](./PHASE-11-TRACKER.md).
+- [x] Sipariş oluşturulurken istasyona göre atomik fiş bölme (`StationTicket`), RLS ve açık siparişler için geriye dönük doldurma.
+- [x] KDS-01/02: Mutfak ve bar kuyruğu, kalem ve fiş bazında ilerletme, not ve değiştirici vurgusu.
+- [x] Zamanlayıcı kartları (yeşil <10 dk, sarı 10–20 dk, kırmızı >20 dk; metinle birlikte, sunucu saatine göre).
+- [x] KDS-03: Son 20 tamamlanan fiş ve geri çağırma.
+- [x] KDS-04: Tek dokunuşla 86 ve yeniden satışa açma.
+- [x] Garsonun hazır kalemi servis edildi işaretlemesi ve `kds.ticket_bumped` olayı.
+- [ ] Onay bekleyen: KDS yerleşimi ([ADR-0013](./adr/0013-kds-application-placement.md)).
 
 ### Aşama 12: Yazdırma (Durum: Planlandı — kod yok)
 - Mevcut temel: `branch.printers.manage` yetki anahtarı, yönetim gezinmesinde `printers` girdisi (görünümü yok), worker kira/fencing ve idempotency altyapısı, [yönlendirme ve yazdırma belgesi](./ORDER-ROUTING-AND-PRINTING.md).
@@ -268,7 +268,8 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 | 8 | Tamamlandı, `main` | PR #19 ve düzeltme PR #23 birleşti. |
 | 9 | Tamamlandı, `main` (2 ortam açığıyla) | PR #24 birleşti; `d74092a` üzerinde `main` CI koşusu başarılı. Fiziksel FCM ve `SHARE` kilidi ölçümü açık. |
 | 10 | Tamamlandı (kapanış PR #28) | Denetim anında PR yoktu ve iki CI koşusu da başarısızdı. Kapanışta engeller ve gerçek ortam hataları giderildi; PR #28 yalnızca tam yeşil CI ile birleşir. |
-| 11–13, 15–16 | Başlanmadı | Yalnızca yetki anahtarları, özellik bayrakları, tasarım belgeleri ve yukarıda listelenen temel parçalar var. |
+| 11 | Tamamlandı (Issue #29) | KDS, servis teslimi ve testleri; birleştirme tam yeşil CI ile yapılır. |
+| 12–13, 15–16 | Başlanmadı | Yalnızca yetki anahtarları, özellik bayrakları, tasarım belgeleri ve yukarıda listelenen temel parçalar var. |
 | 14 | Kısmen | 14 ekrandan 10'u önceki fazlarda teslim edildi; ADM-01, 06, 07, 08 eksik. |
 | 17 | Başlanmadı | Dağıtım motoru ve compose dosyaları hazır; gerçek ortam yok. |
 
@@ -291,7 +292,7 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 
 1. **Faz 10 kapanışı:** Tamamlandı (PR #28).
 2. **Karar turu:** ADR-0003 kaydının kapatılması; ADR-0005 (yazdırma), ADR-0006 (ödeme), para modeli (R09), ödeme/iade kayıt modeli (R11) ve KDS/Süper Admin uygulama yerleşimi.
-3. **Faz 11 KDS:** Sipariş yaşam döngüsü uçları → `StationTicket` → KDS arayüzü → garson "servis edildi" akışı.
+3. **Faz 11 KDS:** Tamamlandı ([takip](./PHASE-11-TRACKER.md)).
 4. **Faz 13 hesap motoru** (pilot nakit/harici POS kaydı dahil), ardından **Faz 12 yazdırma**. [Öneri, R04] Uçtan uca tek restoran akışını önce kapatmak için sıra 13 → 12 olabilir; onay gerekir.
 5. **Faz 14 kalan ekranlar** (ADM-06 erken; ADM-01/07/08 bağımlı fazlardan sonra).
 6. **Faz 15 Süper Admin**, **Faz 16 ödeme entegrasyonları**, **Faz 17 production yayını**.
