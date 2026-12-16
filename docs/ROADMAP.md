@@ -47,7 +47,21 @@ Faz 8: Sipariş Çekirdeği [Tamamlandı — PR #19 Birleşti, CI Doğrulandı]
 Faz 9: Canlı Olaylar ve Bildirimler [Tamamlandı — CI Doğrulandı]
   SignalR / Redis backplane, transactional outbox, sürekli yetkilendirme,
   HTTP sync, FCM push cihaz kaydı, sesli uyarı ve p95 < 500ms yayılım.
+        ↓
+Faz 10: Garson ve Operasyon [Tamamlandı — PR #28, birleştirme koşulu tam yeşil CI]
+  WAIT-01–WAIT-07 operasyon arayüzü ve uçları; kapanışta gerçek ortam
+  hataları giderildi (bkz. Bölüm 3 ve Faz 10 takip belgesi Bölüm 9).
+        ↓
+Faz 11: Mutfak/Bar KDS            [Planlandı — kod yok]
+Faz 12: Yazıcı sistemi            [Planlandı — kod yok, ADR-0005 gerekli]
+Faz 13: Hesap, bölüşme ve bahşiş  [Planlandı — kod yok]
+Faz 14: Admin ve analitik         [Kısmen — ADM-02..05, 09..14 mevcut]
+Faz 15: Süper Admin               [Planlandı — kod yok]
+Faz 16: Ödeme entegrasyonları     [Planlandı — kod yok, ADR-0006 gerekli]
+Faz 17: Production yayını         [Planlandı — Blue/Green motoru hazır]
 ```
+
+> Güncel, kanıta dayalı durum ve sıralı plan için [Bölüm 3](#3-doğrulanmış-durum-ve-sıralı-plan-2026-12-16)'e bakın.
 
 ---
 
@@ -138,7 +152,7 @@ Faz 9: Canlı Olaylar ve Bildirimler [Tamamlandı — CI Doğrulandı]
 - [x] Personel sipariş API'si ve yaşam döngüsü altyapısı (Faz 8.5).
 - [x] Negatif akışlar, E2E browser doğrulaması ve güvenlik sertleştirmesi (Faz 8.6).
 
-### Aşama 9: Canlı Olaylar ve Bildirimler (Durum: COMPLETED — PR Açık, CI Doğrulandı)
+### Aşama 9: Canlı Olaylar ve Bildirimler (Durum: COMPLETED — PR #24 Birleşti, CI Doğrulandı)
 - [x] ASP.NET Core SignalR hub'ı (`/hubs/events`) ve Redis backplane (`tenant_id`, `branch_id`, masa ve istasyon grupları).
 - [x] Olay zarfı (`EventEnvelope`), C# ve TypeScript çift yönlü drift testleri.
 - [x] Transactional Outbox (`tenancy.operational_outbox`), atomik mutasyon, distributed claim/lease ve Redis Pub/Sub köprüsü.
@@ -147,8 +161,10 @@ Faz 9: Canlı Olaylar ve Bildirimler [Tamamlandı — CI Doğrulandı]
 - [x] FCM cihaz kaydı (`DeviceRegistration`), aktif oturum ve üyelik bağı, güvenli bildirim gönderimi (ADR-0011).
 - [x] Müşteri ve operasyon ekranlarında canlı güncellemeler, sesli uyarı (chime), offline sepet koruması.
 - [x] Çoklu instance teslimi, Playwright E2E ve <500 ms p95 yayılım gecikmesi doğrulaması.
+- [ ] Fiziksel FCM teslimi (VAPID/public web yapılandırması, sunucu kimlik bilgileri, izinli HTTPS cihaz) — [Issue #11](https://github.com/yusuf-ulgen/restaurant-order/issues/11), R13.
+- [ ] HTTP sync `SHARE` kilidinin üretim yükünde bekleme süresi ölçümü (staging, Faz 17 ile birlikte) — R13.
 
-### Aşama 10: Garson ve Operasyon (Durum: COMPLETED — Dalda Doğrulandı, İncelemeye Hazır)
+### Aşama 10: Garson ve Operasyon (Durum: Tamamlandı — PR #28; birleştirme yalnızca tam yeşil CI ile yapılır)
 - [x] Arayüz 2: Garson ve Operasyon Mobil Uygulamasının (WAIT-01–WAIT-07) tam uygulaması (`apps/operations-web`).
 - [x] Renk ve metin/ikon kodlu türetilmiş masa durumlarına sahip aranabilir kat planı ve ızgara görünümü (WAIT-02).
 - [x] Masa oturum detayı, sipariş turları, oturma süresi ve servis çağrısı yönetimi (WAIT-03).
@@ -159,46 +175,125 @@ Faz 9: Canlı Olaylar ve Bildirimler [Tamamlandı — CI Doğrulandı]
 - [x] Otoriter sayaçlı, 3 sekmeli bildirim çekmecesi (`OperationsCallsDrawer`), KDS hazır yemek uyarıları ve realtime koordinatör (WAIT-07).
 - [x] 13 kabul kriterinin tamamı, 1.862 .NET testi, 441 frontend testi ve Playwright E2E browser testleriyle doğrulandı.
 
-### Aşama 11: KDS ve Yönlendirme (Durum: Planlandı)
+> **2026-12-16 denetim notu:** Yukarıdaki son madde yerel birim/bileşen koşularına dayanıyordu; `7dc81e4` üzerinde uzak CI entegrasyon, E2E, coverage, build ve Docker adımlarına hiç ulaşmamıştı. Kapanış çalışması aşağıdadır; ayrıntı ve güncel kanıt tablosu [Faz 10 takip belgesi Bölüm 9](./PHASE-10-TRACKER.md).
+
+- [x] Gitleaks yanlış pozitifi giderildi (sentetik `idempotencyKey` fixture'ı için commit parmak izi).
+- [x] `StaffServiceRequestEndpointsIntegrationTests` (3) ve `FloorTableTransferAndMergeOrdersAndCallsIntegrationTests` (2) düzeltildi; yerelde 420 / 420 entegrasyon testi geçti.
+- [x] Gerçek ortamda çıkan 4 ürün hatası giderildi: `ready-items` 500, kalıcı devre dışı masa kartları, kimliksiz isteklerde 500 yerine 401, boş özel iptal gerekçesi.
+- [x] Garson E2E testleri gerçek çerez tabanlı oturumla yeniden yazıldı; yerelde 30 / 30 E2E geçti.
+- [x] Backend (`RestaurantOrder.Api` dal %80,65) ve frontend (`operations-web` fonksiyon %85,35, dal %84,84) coverage kapıları eşiğin üstüne çıkarıldı.
+- [x] Kapanış [PR #28](https://github.com/yusuf-ulgen/restaurant-order/pull/28) açıldı; birleştirme tam yeşil CI koşuluna bağlıdır ve [Issue #25](https://github.com/yusuf-ulgen/restaurant-order/issues/25) birleşmeyle kapanır.
+- [ ] [Öneri, R15] Garsonun hazır kalemi "servis edildi" işaretlemesi: `IOrderLifecycleService.MarkServedAsync` uygulamada var ancak HTTP ucu ve arayüz aksiyonu yok. Faz 11 kapsamında ele alınır.
+- [ ] [Öneri, R14] Oturum kapanınca açık servis çağrılarının akıbeti tanımlanmalı.
+
+### Aşama 11: KDS ve Yönlendirme (Durum: Planlandı — kod yok)
+- Mevcut temel: `PreparationStation` yapılandırması ve ADM-13 (Faz 4), `MenuItem.PreparationStationId` ve `OrderItem.PreparationStationId` anlık görüntüsü, `kds.kitchen.view` / `kds.bar.view` / `kds.ticket.update` / `kds.ticket.recall` yetki anahtarları, istasyon SignalR grupları (Faz 9), `Order.StartPreparation` / `MarkReady` alan metotları.
+- Eksik: `StationTicket` aggregate'i ve migrasyonu, KDS API uçları, KDS arayüzü (ayrı uygulama mı `operations-web` içinde rota mı — [ADR Gerekli]).
+- [ ] `IOrderLifecycleService` (`StartPreparationAsync`, `MarkReadyAsync`, `MarkServedAsync`) için HTTP uçları, yetki, eşzamanlılık, outbox ve testler. Şu an bu servis hiçbir uçtan çağrılmıyor ve kendi testi yok; siparişler API üzerinden `Submitted` sonrasına ilerletilemiyor.
 - [ ] Arayüz 3: Mutfak & Bar KDS tam uygulama.
 - [ ] İstasyona özel hazırlık fişi yönlendirme (Yiyecek -> Mutfak, İçecek -> Bar).
 - [ ] Görsel hazırlık zamanlayıcı kartları (Yeşil <10 m, Sarı 10–20m, Kırmızı >20m).
 - [ ] Tek dokunuşla hazırlık fişini ilerletme (Hazırlık Aşamasında -> Hazır) ve hazırlık fişi geri çağırma modu.
 - [ ] Doğrudan tek dokunuşla öğe 86 işaretleme işlemi.
 
-### Aşama 12: Yazdırma (Durum: Planlandı)
+### Aşama 12: Yazdırma (Durum: Planlandı — kod yok)
+- Mevcut temel: `branch.printers.manage` yetki anahtarı, yönetim gezinmesinde `printers` girdisi (görünümü yok), worker kira/fencing ve idempotency altyapısı, [yönlendirme ve yazdırma belgesi](./ORDER-ROUTING-AND-PRINTING.md).
+- Ön koşul: ADR-0005 (yerel şube yazdırma aracısı mı bulut doğrudan soket mi) `PROPOSED` ve dosyası yok — [ADR Gerekli]. R07 (belirsiz yazdırma sonucu, kalıcı iş anahtarı, açık yeniden baskı) bu fazda çözülür.
 - [ ] ESC/POS mutfak fişleri ve misafir faturaları için termal baskı motoru.
 - [ ] Soket zaman aşımı yönetimi ve üstel yeniden deneme özelliklerine sahip ağ yazıcısı biriktiricisi.
 - [ ] Kategoriden yazıcıya yönlendirme kuralları.
 - [ ] Yük devretme yazdırma arabelleğe alma ve manuel yeniden yazdırma çekmecesi.
 
-### Aşama 13: Hesap Motoru (Durum: Planlandı)
+### Aşama 13: Hesap Motoru (Durum: Planlandı — kod yok)
+- Mevcut temel: `billing.*` yetki anahtarları, `Tips` / `SplitBilling` özellik bayrakları (varsayılan kapalı), `DiningSession.BillRequested` durumu ve `request-bill` ucu, eşit bölme matematiği ve değişmez testleri (`apps/api/Domain/Pricing/PricingService`, `BillSplitInvariantTests`), [ödeme/bahşiş belgesi](./PAYMENTS-TIPS-COMMISSIONS.md).
+- Eksik: `Bill` aggregate'i, ödeme/bahşiş kayıtları, migrasyon, API, WAIT-06 tahsilat arayüzü ve müşteri hesap görünümü.
+- Ön koşul: R09 (eski `PricingService` `decimal`, sipariş çekirdeği tamsayı küçük birim kullanıyor — ortak para sınırı kararı) ve R11 (kısmi iade için değiştirilemez ödeme/iade kayıt modeli) — [ADR Gerekli].
+- [ ] [Öneri, R04] Pilot için nakit ve harici POS ödemesinin elle kaydı ve oturum kapatma bu fazda; çevrim içi sağlayıcı Faz 16'da.
 - [ ] Fatura oluşturma, ayrıntılı sipariş özetleri ve vergi dökümü.
 - [ ] Fatura bölme matematiği (eşit olarak bölme, öğeye göre bölme, özel tutarları bölme).
 - [ ] Bahşiş tahsis motoru ve personelin vardiya bazında bahşiş takibi.
 - [ ] Gün Sonu Z raporu oluşturma ve denetim mutabakatı.
 
-### Aşama 14: Yönetim ve Analiz (Durum: Planlandı)
+### Aşama 14: Yönetim ve Analiz (Durum: Kısmen Mevcut — kalan ekranlar planlandı)
+- Mevcut (Faz 4–6'da teslim edildi): ADM-02 menü kataloğu, ADM-03 değiştirici gruplar, ADM-04/05 kat planı ve QR, ADM-09 tema, ADM-10 gezinme, ADM-11 şube ayarları/saatleri, ADM-12 yemek alanları, ADM-13 hazırlama istasyonları, ADM-14 özellik bayrakları.
+- Eksik: ADM-01 kontrol paneli (şu an boş durum kartı), ADM-06 personel dizini arayüzü (davet/liste/durum API'si `StaffEndpoints` içinde hazır, ekran yok), ADM-07 yazıcılar (Faz 12'ye bağlı), ADM-08 finansal ve Z raporları (Faz 13'e bağlı). `reports.branch.revenue` / `reports.tenant.multi_branch` anahtarları tanımlı, raporlama okuma modeli yok.
 - [ ] Arayüz 4: Restoran Yönetici Paneli tam uygulaması.
 - [ ] Sürükle ve bırak özellikli menü kataloğu ve değiştirici grup düzenleyicisi.
-- [ ] Personel dizini, rol ataması ve PIN yönetimi.
+- [ ] Personel dizini, rol ataması ve PIN yönetimi (ADM-06). [Öneri] Faz 13/12'ye bağımlı olmadığı için öne alınabilir.
 - [ ] Operasyonlar kontrol paneli: canlı ciro, istasyon gecikmesi ve en çok satan ürünler.
 - [ ] Termal yazıcı IP yapılandırması ve yönlendirme yönetimi.
 
-### Aşama 15: Platform Süper Yönetici (Durum: Planlandı)
+### Aşama 15: Platform Süper Yönetici (Durum: Planlandı — kod yok)
+- Mevcut temel: `SuperAdmin` rolü, `PlatformSession` / `PlatformRefreshToken`, `platform.tenants.manage` / `platform.fees.manage` / `platform.audit.view` yetki anahtarları, `SecurityAuditEvent`, komisyon hesabı yardımcısı. Bu anahtarları kullanan uç ve SPAD-01–SPAD-05 için uygulama yok.
+- Ön koşul: Panelin ayrı uygulama mı `admin-web` içinde bölüm mü olacağı — [ADR Gerekli]. ADR-0003 (çok işletmeli yalıtım) hâlâ `PROPOSED` ve dosyası yok; RLS Faz 2'den beri uygulamada olduğundan kayıt kabul edilerek kapatılmalı.
 - [ ] Arayüz 5: Platform Süper Yönetici Paneli'nin tam uygulaması.
 - [ ] İşletme organizasyonu yaşam döngüsü (yerleşik, özel etki alanlarını yapılandırma, askıya alma).
 - [ ] Abonelik katmanı yönetimi ve platform komisyon takibi.
 - [ ] Küresel denetim günlüğü, durum izleme ve sistem ölçümleri.
 
-### Aşama 16: Ödemeler (Durum: Planlandı)
+### Aşama 16: Ödemeler (Durum: Planlandı — kod yok)
+- Mevcut temel: `OnlinePayments` özellik bayrağı (varsayılan kapalı), `billing.payment.cash` / `billing.payment.pos_card` / `billing.refund.authorize` anahtarları, Idempotency-Key deseni (sipariş çekirdeği).
+- Ön koşul: ADR-0006 `PROPOSED` ve dosyası yok — sağlayıcı seçimi (Stripe / Iyzico) ve PCI kapsamı [ADR Gerekli]. Faz 13 `Bill` modeli ve R07/R11 çözülmeden başlanamaz.
 - [ ] Çoklu sağlayıcılı ödeme ağ geçidi entegrasyonu (Stripe, Iyzico) ([ADR-0006](./adr/README.md)).
 - [ ] Tüm finansal ödeme uç noktalarında Idempotency anahtar uygulaması.
 - [ ] POS kart okuyucu entegrasyonu ve yazar kasa mutabakatı.
 - [ ] İade iş akışları ve kısmi ödeme mutabakatları.
 
 ### Aşama 17: Üretime Çıkış (Durum: Planlandı)
+- Mevcut temel: Blue/Green orkestratörü ve testleri, `compose.staging.yml` / `compose.prod.blue.yml` / `compose.prod.green.yml`, ingress, migrasyon araçları, sürüm manifesti şeması, [Blue/Green kılavuzu](./BLUE-GREEN-RUNBOOK.md) ve [olay müdahalesi](./INCIDENT-RESPONSE.md).
+- Eksik: Gerçek staging/production ortamı, gizli değer yönetimi, izleme/alarm, yedekleme ve geri yükleme provası.
 - [ ] Uçtan uca çok arayüzli yemek yaşam döngüsü doğrulaması.
 - [ ] Sahnelemede Blue/Green sıfır kesinti süreli yayın provası.
 - [ ] En yüksek simüle edilmiş restoran hacmi altında performans ve yük testi.
 - [ ] Üretim güvenliği denetimi, sızma testi ve canlı yayına geçiş onayı.
+- [ ] Faz 9'dan devreden fiziksel FCM teslimi ve `SHARE` kilidi yük ölçümü kapatılsın.
+
+---
+
+## 3. Doğrulanmış Durum ve Sıralı Plan (2026-12-16)
+
+Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub geçmişi, uzak CI kayıtları ve aynı gün `7dc81e4` üzerinde yerelde çalıştırılan komutlar. Sıralama önerileri kabul edilmiş karar değildir.
+
+### 3.1. Faz Bazında Kanıt
+
+| Faz | Durum | Kanıt |
+| :--- | :--- | :--- |
+| 0–1 | Tamamlandı, `main` | PR #1, #2, #3 birleşti. |
+| 2 | Tamamlandı, `main` | PR #4 birleşti. |
+| 3 | Tamamlandı, `main` | PR #5 birleşti. |
+| 4 | Tamamlandı, `main` | PR #6 birleşti. |
+| 5 | Tamamlandı, `main` | PR #7 birleşti. |
+| 6 | Tamamlandı, `main` | PR #16 birleşti. |
+| 7 | Tamamlandı, `main` | PR #17 birleşti. |
+| 8 | Tamamlandı, `main` | PR #19 ve düzeltme PR #23 birleşti. |
+| 9 | Tamamlandı, `main` (2 ortam açığıyla) | PR #24 birleşti; `d74092a` üzerinde `main` CI koşusu başarılı. Fiziksel FCM ve `SHARE` kilidi ölçümü açık. |
+| 10 | Tamamlandı (kapanış PR #28) | Denetim anında PR yoktu ve iki CI koşusu da başarısızdı. Kapanışta engeller ve gerçek ortam hataları giderildi; PR #28 yalnızca tam yeşil CI ile birleşir. |
+| 11–13, 15–16 | Başlanmadı | Yalnızca yetki anahtarları, özellik bayrakları, tasarım belgeleri ve yukarıda listelenen temel parçalar var. |
+| 14 | Kısmen | 14 ekrandan 10'u önceki fazlarda teslim edildi; ADM-01, 06, 07, 08 eksik. |
+| 17 | Başlanmadı | Dağıtım motoru ve compose dosyaları hazır; gerçek ortam yok. |
+
+### 3.2. Yerel Doğrulama (2026-12-16, Faz 10 kapanışı sonrası)
+
+| Kontrol | Sonuç |
+| :--- | :--- |
+| `dotnet build RestaurantOrder.sln -c Release` | Başarılı, 0 uyarı, 0 hata |
+| `pnpm test:unit:backend` | 1880 / 1880 geçti |
+| `pnpm test:architecture` | 10 / 10 geçti |
+| `pnpm test:integration` | 420 / 420 geçti |
+| `pnpm test:unit:frontend` | 693 / 693 geçti (UI 205, operations 84, customer 253, admin 151) |
+| `pnpm test:e2e` | 30 / 30 geçti (`--workers=1`, sistemdeki Edge kanalı) |
+| `pnpm test:coverage` | Backend ve frontend eşikleri geçti (`RestaurantOrder.Api` dal %80,65) |
+| `pnpm typecheck` / `pnpm lint` | Hatasız / 0 hata, 16 uyarı |
+| Dosya boyutu, belge bağlantıları, gizli bilgi denetimleri | Geçti (1 dosya 450 uyarı eşiğinin üstünde: 547 satırlık üretilmiş migrasyon) |
+| Docker smoke, Blue/Green Docker testi, compose doğrulaması | **Yerelde çalıştırılmadı**; CI'da doğrulanır |
+
+### 3.3. Sıralı Plan [Öneri]
+
+1. **Faz 10 kapanışı:** Tamamlandı (PR #28).
+2. **Karar turu:** ADR-0003 kaydının kapatılması; ADR-0005 (yazdırma), ADR-0006 (ödeme), para modeli (R09), ödeme/iade kayıt modeli (R11) ve KDS/Süper Admin uygulama yerleşimi.
+3. **Faz 11 KDS:** Sipariş yaşam döngüsü uçları → `StationTicket` → KDS arayüzü → garson "servis edildi" akışı.
+4. **Faz 13 hesap motoru** (pilot nakit/harici POS kaydı dahil), ardından **Faz 12 yazdırma**. [Öneri, R04] Uçtan uca tek restoran akışını önce kapatmak için sıra 13 → 12 olabilir; onay gerekir.
+5. **Faz 14 kalan ekranlar** (ADM-06 erken; ADM-01/07/08 bağımlı fazlardan sonra).
+6. **Faz 15 Süper Admin**, **Faz 16 ödeme entegrasyonları**, **Faz 17 production yayını**.
+
+Fazlar arası devreden açıklar: R06 (TypeScript sözleşmelerinin OpenAPI'den üretimi ve CI sapma denetimi), R07, R09, R10, R11 ve R13 — ayrıntı [inceleme listesinde](./REVIEW-BACKLOG.md).

@@ -221,5 +221,73 @@ Bu belge, `restaurant-order` projesinde **Faz 10: Garson ve Operasyon Uygulamas�
      - Kalite Kapıları (`verify:gates`): **116 pass, 0 fail, 1 skipped** (Docker daemon yokluğu)
      - Dosya Limitleri: 1217 dosya, **0 dosya 600 satır tavanını aşmıyor**.
 
+---
 
+## 9. Kapanış Denetimi ve CI Engellerinin Giderilmesi (2026-12-16, Issue #25)
 
+2026-12-16 denetiminde `7dc81e4` üzerinde uzak CI'ın hiç yeşil olmadığı görüldü: `0172cb3` koşusu 3 entegrasyon testinde, `7dc81e4` koşusu Gitleaks adımında durmuş; entegrasyon, E2E, coverage, build ve Docker adımları Faz 10 kodu için hiç çalışmamıştı. Bölüm 2–8'deki "doğrulandı" ifadeleri yerel birim/bileşen koşularına aittir. Bu bölüm, testler gerçek PostgreSQL, Redis ve tarayıcıya karşı ilk kez çalıştırıldığında ortaya çıkan ve giderilen bulguları kaydeder.
+
+### 9.1. Giderilen Ürün Hataları
+
+| # | Hata | Kök neden | Düzeltme ve regresyon testi |
+| :--- | :--- | :--- | :--- |
+| 1 | `GET .../orders/ready-items` gerçek PostgreSQL'de her çağrıda **500** dönüyordu; WAIT-07 hazır ürünler listesi ve sayaç çalışmıyordu. | Filtre ve sıralama, projeksiyondaki `.Value` üyeleri üzerinden yapılıyordu; EF Core bunu SQL'e çeviremiyor. Birim testleri bellek içi sağlayıcıyla geçiyordu. | `StaffOrderService.ReadyItems.cs`: filtre/sıralama değer dönüştürücülü kimlik sütunlarına taşındı. `FloorTableTransferAndMergeOrdersAndCallsIntegrationTests` filtresiz, oturum, masa ve sayfalama varyantlarını gerçek veritabanında doğrular. |
+| 2 | Canlı bağlantı kurulurken kat planındaki tüm masa kartları kalıcı olarak **devre dışı** kalıyordu; garson hiçbir masaya dokunamıyordu. | İlk (ön plan) yükleme sürerken gelen realtime resync arka plan yenilemesi onu geçersiz kılıyor, `isLoading` hiç kapanmıyordu. | `OperationsFloorContainer.tsx`: en güncel istek türünden bağımsız olarak yükleme durumunu kapatır. `floor-container-loop.test.tsx` içindeki yeni test düzeltme olmadan başarısız, düzeltmeyle başarılıdır. |
+| 3 | Kimliksiz veya claim'i geçersiz istekler `/api/v1/floor/branches/{branchId}/...` uçlarında **500** alıyordu. | `GetActor` içindeki `JwtClaimValidationException` ortak işleyicide eşlenmemişti. | `FloorEndpointHelpers.HandleException`: ayrıntı sızdırmadan **401** döner. `FloorEndpointsUnitTests` ve `StaffServiceRequestEndpointsIntegrationTests` doğrular. |
+| 4 | Kalem iptalinde "Diğer (Özel Gerekçe)" seçilip metin boş bırakıldığında denetim kaydına gerekçe olarak `other` gönderiliyordu; hazır gerekçeye dönüldüğünde eski özel metin kullanılıyordu. | `finalReason`, seçimden bağımsız olarak önce özel metne bakıyordu. | `CancelItemModal.tsx`: "Diğer" seçiliyken yalnızca özel metin geçerlidir, boşsa istek gönderilmez. `session-order-flow.test.tsx` doğrular. |
+
+### 9.2. Giderilen Test Hataları
+
+- **Entegrasyon (3 test, `StaffServiceRequestEndpointsIntegrationTests`):** Kurulum yemek alanını geçersiz `AreaType` (`"Main area"`) ile oluşturuyor, 400 yanıtı `DiningSessionDto` olarak çözülmeye çalışılıyordu. Kurulum geçerli türle düzeltildi; `SendSetupAsync` artık başarısız kurulum yanıtını durum kodu ve gövdeyle açıkça bildirir.
+- **Entegrasyon (2 test, `FloorTableTransferAndMergeOrdersAndCallsIntegrationTests`):** `7dc81e4` ile eklenmiş, hiç çalıştırılmamıştı. `Draft` kalemde hazırlık geçişi, var olmayan `menu_item_id` (yabancı anahtar ihlali) ve tenant sorgu filtresi nedeniyle boş dönen doğrulama sorguları düzeltildi.
+- **E2E (9 testten 8'i, `waiter-operations*.spec.ts`):** Testler terminal ve PIN girişini taklit ediyor ama gerçek API çağrıları için oturum çerezi taşımıyordu; kat planı hiç yüklenmiyordu. Ayrıca var olmayan uç (`/api/v1/customer/session/exchange`), geçersiz talep türü (`WaiterCall`), tohumlanmayan ürün adı ve arayüzde bulunmayan başlık/buton metinleri kullanılıyordu. Testler yeniden yazıldı (bkz. 9.3).
+- **Gitleaks:** `staff-order-idempotency.test.tsx:211` satırındaki sentetik `idempotencyKey` değeri için commit parmak izi gerekçesiyle `.gitleaksignore` dosyasına eklendi.
+- **E2E tohumu:** 4 haneli rastgele masa numarası paylaşılan şubede 409 çakışması üretebiliyordu; UUID parçasına geçirildi.
+- **Backend coverage kapısı:** `RestaurantOrder.Api` dal kapsamı %79,76 ile %80 eşiğinin altındaydı (`main`: %80,21). `StaffOrderEndpointsErrorMappingTests` her fiyatlandırma hata kodunun durum/başlık eşlemesini ve bilinen sipariş benzersizlik kısıtı ihlallerinin 409'a çevrilmesini sınar; dal kapsamı %80,65 oldu.
+- **Frontend coverage kapısı:** `operations-web` fonksiyon kapsamı %61,78, dal kapsamı %74,04 ile %80 eşiğinin altındaydı; WAIT-03 oturum detayı, WAIT-05 taşıma/birleştirme ve kat planı etkileşimleri neredeyse hiç test edilmemişti. `session-detail-drawer`, `session-movement-modal`, `floor-container-interactions` ve `session-order-flow` test dosyaları (35 test) eklendi; kapsam satır %93,91, dal %84,84, fonksiyon %85,35 oldu. Test yardımcıları (`src/**/__tests__/**`) kapsam ölçümünden çıkarıldı.
+
+### 9.3. E2E Kimlik Doğrulama Sınırı
+
+`tests/e2e/tests/waiter-e2e-helpers.ts` şu sınırı uygular ve bu bir kısıt olarak kayıtlıdır:
+
+- **Tarayıcı sınırında taklit edilen:** `GET /api/v1/terminals/current`, `POST /api/v1/auth/pin/login`, `POST /api/v1/auth/pin/logout`. Gerçek terminal eşleştirme, PIN doğrulama, kilitlenme ve çıkış iptali `TrustedTerminalAndPin*` ve `StaffPinAndLogoutIntegrationTests` entegrasyon testleriyle gerçek veritabanında doğrulanır. E2E'de gerçek PIN akışı için API üzerinden PIN'li personel oluşturma yolu yoktur (davet belirteci yalnızca kimlik bildirim outbox'ında bulunur).
+- **Gerçek API'ye giden:** Kat planı, oturum, sipariş, servis çağrısı, taşıma ve SignalR bağlantısı; PIN girişinin üreteceği çerezlerle aynı adlı erişim ve CSRF çerezleri kullanılır. Belirteç `/api/v1/dev/seed` ile tohumlanan şube kapsamlı Garson kimliğine aittir.
+- Çıkış ucunun taklit edilmesinin nedeni: gerçek çıkış, bütün E2E testlerinin paylaştığı sentetik garson oturumunu kalıcı olarak iptal eder.
+
+### 9.4. Kabul Kriterlerinin Güncel Kanıt Durumu
+
+| Kriter | Gerçek tarayıcı + gerçek API (E2E) | Gerçek veritabanı (entegrasyon) | Yalnızca birim/bileşen |
+| :--- | :--- | :--- | :--- |
+| 1. Terminal ve PIN | Kilit/açma arayüzü (uçlar taklit) | Evet | — |
+| 2. Alan/masa verisi | Evet | Evet | — |
+| 3. Otoriter personel siparişi | Evet (varyant + modifier, sunucu fiyatı) | Evet | — |
+| 4. Idempotency ve yanıt kaybı | Yalnızca başlık gönderimi | Evet | Tekrar/yenileme senaryoları |
+| 5. Hızlı-86 ve fiyat değişimi | Yalnızca tükenen ürünün seçilememesi | Evet | 409 arayüz davranışı |
+| 6. Kalem iptali ve supervisor void | Hazırlık öncesi iptal | Evet (PIN void) | Void arayüzü |
+| 7. Servis çağrısı döngüsü | Evet (canlı sayaç, kabul, tamamla) | Evet | — |
+| 8. Taşıma ve birleştirme | Taşıma | Evet (ikisi de, yarışlar dahil) | Birleştirme arayüzü |
+| 9. WAIT-06 hesap isteme sınırı | Evet | Evet | — |
+| 10. İşletme/şube yalıtımı | Evet (403/401) | Evet | — |
+| 11. Offline → reconnect → catch-up | Hayır | Faz 9 testleri | Koordinatör testleri |
+| 12. Continuous auth ve revoke | Hayır | Faz 9 testleri | Koordinatör testleri |
+| 13. Mobil 320 px | Evet | — | — |
+
+Bölüm 7'deki "13 kabul kriterinin tamamı doğrulandı" ifadesi bu tabloyla birlikte okunmalıdır: 11 ve 12 numaralı kriterlerin operasyon arayüzündeki tarayıcı doğrulaması yoktur.
+
+### 9.5. Kapsam Dışı Bırakılan Bulgular
+
+Aşağıdakiler davranış veya kapsam kararı gerektirdiğinden değiştirilmedi; [inceleme listesine](./REVIEW-BACKLOG.md) R14–R17 olarak eklendi: kapanan oturumun açık servis çağrılarının listede kalması, sipariş yaşam döngüsü uçlarının eksikliği, kat planı uç grubunda bildirimsel yetkilendirme olmaması ve iptal edilen isteklerin sunucu hatası olarak günlüğe yazılması.
+
+### 9.6. Yerel Doğrulama (2026-12-16)
+
+Geçici PostgreSQL 16 ve Redis 7 kapsayıcılarıyla, Windows 11 üzerinde:
+
+- `dotnet build RestaurantOrder.sln -c Release`: 0 uyarı, 0 hata.
+- `pnpm test:unit:backend`: 1880 / 1880 geçti. `pnpm test:architecture`: 10 / 10 geçti.
+- `pnpm test:integration`: 420 / 420 geçti.
+- `pnpm test:unit:frontend`: 693 / 693 geçti (UI 205, operations-web 84, customer-web 253, admin-web 151).
+- `pnpm test:e2e` (Playwright, `--workers=1`, sistemdeki Edge kanalıyla): 30 / 30 geçti.
+- `pnpm test:coverage`: backend `RestaurantOrder.Api` satır %89,66 / dal %80,65 / metot %93,01, `RestaurantOrder.Worker` %85,88 / %86,17 / %98,07; frontend dört paketin tamamı eşiklerin üstünde.
+- `pnpm lint`: 0 hata, 16 uyarı. `pnpm typecheck`: hatasız. `pnpm build:frontend`: başarılı.
+- Dosya boyutu, belge bağlantıları ve gizli bilgi denetimleri geçti. `scripts/tests/container-smoke.test.mjs` ve `blue-green-docker.test.mjs` yerelde çalıştırılmadı.
+- Uzak CI sonucu kapanış PR'ında izlenir; birleştirme tam yeşil CI koşuluna bağlıdır.

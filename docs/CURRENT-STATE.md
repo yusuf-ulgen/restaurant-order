@@ -1,44 +1,46 @@
 # Güncel Durum ve Devir Notu
 
-Güncelleme: 2026-10-27. Devam ederken Git/GitHub üzerinden yenileyin; eski faz takiplerini silmeyin veya yeniden yazmayın.
+Güncelleme: 2026-12-16 (depo denetimi ve Faz 10 kapanışı). Devam ederken Git/GitHub üzerinden yenileyin; eski faz takiplerini silmeyin veya yeniden yazmayın.
 
 ## Ürün Tabanı ve Birleşen Çalışmalar
 
-- Main tabanı: `d74092a` (PR #24 `feat/phase-09-realtime-notifications` birleşmesi ve Faz 9 gerçek zamanlı bildirim altyapısı).
-- Faz 0-9 tamamlandı olarak kayıtlı; Faz 9 operasyonel transactional outbox, worker lease/fencing, Redis pub/sub, SSE/WebSocket olay dağıtımı ve FCM cihaz kayıt/gönderim altyapısı `main` dalına başarıyla birleştirildi.
-- [Issue #20](https://github.com/yusuf-ulgen/restaurant-order/issues/20), [PR #24](https://github.com/yusuf-ulgen/restaurant-order/pull/24): Faz 9 gerçek zamanlı bildirim altyapısı ve sertleştirmeleri main'e birleştirildi (CI: 11 zorunlu kontrol başarılı).
-- Tamamlanan kapsam: [Faz 6 takibi](./PHASE-6-TRACKER.md), [Faz 7 takibi](./PHASE-7-TRACKER.md), [Faz 8 takibi](./PHASE-8-TRACKER.md), [Faz 9 takibi](./PHASE-9-TRACKER.md). Açık öneriler: [inceleme listesi](./REVIEW-BACKLOG.md).
+- Faz 0–9 `main` dalındadır; tümü PR ile birleşti (son: [PR #24](https://github.com/yusuf-ulgen/restaurant-order/pull/24), `d74092a`). Tamamlanan kapsam: [Faz 6](./PHASE-6-TRACKER.md), [Faz 7](./PHASE-7-TRACKER.md), [Faz 8](./PHASE-8-TRACKER.md), [Faz 9](./PHASE-9-TRACKER.md) takip belgeleri.
+- Faz 10 (Garson ve Operasyon Uygulaması, WAIT-01–WAIT-07): [Issue #25](https://github.com/yusuf-ulgen/restaurant-order/issues/25), dal `feat/phase-10-waiter-operations`, kapanış [PR #28](https://github.com/yusuf-ulgen/restaurant-order/pull/28), [takip belgesi](./PHASE-10-TRACKER.md).
+- Bu belge PR #28 ile birlikte birleşir. `main` üzerinde okunuyorsa PR #28 tam yeşil CI ile birleşmiş, Faz 10 tamamlanmıştır; dal üzerinde okunuyorsa birleştirme henüz yapılmamış olabilir. Birleştirme yalnızca CI'ın tüm adımları yeşil olduğunda yapılır.
+- Faz 11–17 için uygulama kodu yoktur (Faz 14'ün 14 ekranından 10'u önceki fazlarda teslim edildi). Mevcut temel, ön koşullar ve sıralı plan: [yol haritası Bölüm 3](./ROADMAP.md#3-doğrulanmış-durum-ve-sıralı-plan-2026-12-16).
 
-## Aktif Görev — Faz 10: Garson ve Operasyon Uygulaması (Parça 5/5 Tamamlandı — İncelemeye Hazır)
+## 2026-12-16 Denetimi ve Faz 10 Kapanışı
 
-- Dal ve taban commit: `feat/phase-10-waiter-operations` dalı güncel `main` (`d74092a8e169064d991addae7048ce3524c07dc9`) üzerinden oluşturuldu.
-- Aktif Takip: [Issue #25](https://github.com/yusuf-ulgen/restaurant-order/issues/25), [Faz 10 Takip Belgesi](./PHASE-10-TRACKER.md).
-- Tamamlanan Alt Parçalar (5/5) ve İnceleme Bulguları Düzeltmesi (Issue #25):
-  - **Parça 1/5 — Backend Altyapısı, Servis Çağrıları, Okuma Modelleri, Eşzamanlılık ve Outbox.**
-  - **Parça 2/5 — WAIT-01, WAIT-02, WAIT-03 ve WAIT-05 Operasyon Arayüzleri.**
-  - **Parça 3/5 — WAIT-04 Hızlı Personel Siparişi ve Masa Detayındaki Sipariş Müdahaleleri.**
-  - **Parça 4/5 — WAIT-07 Bildirim Çekmecesi ve Operasyon Ekranlarının Güvenilir Realtime Koordinasyonu.**
-  - **Parça 5/5 — Kapsam Doğrulaması, Güvenlik/Negatif Akışlar ve Gerçek Browser Kabul Testleri (WAIT-01–WAIT-07).**
-  - **İnceleme Bulguları Düzeltmesi (Review Fixes - Issue #25):** 6 temel regresyon kalıcı testlerle giderildi: (1) Hizmet ücretli ve retry/reload durumlarında dondurulmuş idempotency anahtarı ve payload ile tutarlı sipariş tekrarı, (2) Kat planı yeniden yükleme döngüsünün kırılması ve seçili masa ID türetimi, (3) Realtime koordinatör epoch/AbortSignal, snapshot failure fırlatması ve anında senkron kilit (`lockTerminal`), (4) Masa taşıma/birleştirmede sipariş/çağrı masa ve oturum aktarımı, tur numarası çakışması (`maxTargetRound + 1`) koruması ve outbox yayınları, (5) Çağrı ve hazır kalemlerin sunucu taraflı `status=active` ve tam sayfalama tüketimi, (6) Müşteri iptali için doğru `DELETE .../service-requests/{id}` sözleşmesi ve gerçek terminal login mock rotaları.
-- Faz 10 Durumu: 5 parçanın tamamı ve inceleme bulguları eksiksiz tamamlandı ve otomatik testlerle doğrulandı. Faz 10 incelemeye ve kapanmaya hazırdır.
+Denetimde Faz 10 dalının uzak CI'da hiç yeşil olmadığı görüldü: `0172cb3` koşusu 3 entegrasyon testinde, `7dc81e4` koşusu Gitleaks adımında durmuş; entegrasyon, E2E, coverage, build ve Docker adımları Faz 10 kodu için hiç çalışmamıştı. Önceki "tüm kalite kapıları geçti" notu yalnızca yerel birim/bileşen koşularına aitti.
 
-## Ortam ve Doğrulama Kanıtları
+Testler ilk kez gerçek PostgreSQL, Redis ve tarayıcıya karşı çalıştırıldığında ortaya çıkan ve giderilenler (ayrıntı: [takip belgesi Bölüm 9](./PHASE-10-TRACKER.md)):
 
-- **.NET Çözümü:** `dotnet build RestaurantOrder.sln -c Release` 0 Hata, 0 Uyarı ile başarıyla derlendi.
-- **Backend Birim Testleri:** `dotnet test tests/unit` ile **1866 testin tamamı BAŞARILI (0 hata, 0 atlanan)**.
-- **Mimari Testleri:** `dotnet test tests/architecture` ile **10 testin tamamı BAŞARILI**.
-- **TypeScript & Web Testleri:** `pnpm test:unit:frontend` ile **657 testin tamamı BAŞARILI** (UI: 205, operations-web: 48, customer-web: 253, admin-web: 151).
-- **TypeScript Derlemesi:** `pnpm typecheck` ile tüm 7 paket/uygulama sıfır hatayla derlendi.
-- **ESLint & Kod Kalitesi:** `pnpm lint` ile sıfır hata sağlandı (16 test mock any uyarısı, 0 error).
-- **Kalite Kapıları:** `pnpm verify:gates` 116 pass, 0 fail, 1 skipped (Docker daemon yokluğu) ile doğrulandı.
-- **Dosya Boyutu Denetimi:** Tüm 1217 kaynak dosya incelendi; **0 dosya 600 satır tavanını aşmıyor**.
-- **Gizli Bilgi Denetimi:** `node scripts/check-secrets.mjs` ile 0 sızıntı tespit edildi.
+- **Ürün hataları (4):** `ready-items` ucu gerçek veritabanında 500 dönüyordu; canlı bağlantı kurulurken kat planındaki masa kartları kalıcı olarak devre dışı kalıyordu; kat planı uçları kimliksiz isteklere 500 dönüyordu (artık 401); kalem iptalinde boş özel gerekçe denetim kaydına `other` olarak gidiyordu.
+- **Test hataları:** 3 + 2 entegrasyon testi, 9 garson E2E testinden 8'i, backend ve frontend coverage kapıları, Gitleaks yanlış pozitifi ve E2E tohumundaki masa numarası çakışması.
+- **Kayıtlı kısıtlar:** E2E'de terminal eşleştirme ve PIN giriş/çıkış uçları tarayıcı sınırında taklit edilir; offline/reconnect ve continuous-auth kriterlerinin operasyon arayüzünde tarayıcı doğrulaması yoktur.
+- **Ertelenen bulgular:** [inceleme listesi](./REVIEW-BACKLOG.md) R14–R17.
 
-## Açık Kalan Maddeler (Eski Fazlar ve Gelecek Parçalar)
+## Ortam ve Doğrulama Kanıtları (yerel, 2026-12-16)
 
-- **Faz 9:** Fiziksel FCM teslimi (sağlayıcı kimlik bilgileri ve izinli HTTPS cihaz) ile üretim SHARE kilidi ölçüm açıkları açık tutulmaktadır; tamamlandı sayılmamıştır.
-- **Gelecek Fazlar:** Faz 11 KDS hazırlık fişleri ve istasyon yönlendirmesi, Faz 12 ağ üzerinden yazdırma, Faz 13 fatura bölme ve hesap motoru, Faz 16 ödeme ve tahsilat entegrasyonları.
+Windows 11; entegrasyon için Testcontainers, E2E için geçici PostgreSQL 16 ve Redis 7 kapsayıcıları.
+
+- `dotnet build RestaurantOrder.sln -c Release`: 0 uyarı, 0 hata.
+- `pnpm test:unit:backend`: 1880 / 1880. `pnpm test:architecture`: 10 / 10.
+- `pnpm test:integration`: 420 / 420.
+- `pnpm test:unit:frontend`: 693 / 693 (UI 205, operations-web 84, customer-web 253, admin-web 151).
+- `pnpm test:e2e`: 30 / 30 (`--workers=1`, sistemdeki Edge kanalı).
+- `pnpm test:coverage`: `RestaurantOrder.Api` satır %89,66 / dal %80,65 / metot %93,01; `RestaurantOrder.Worker` %85,88 / %86,17 / %98,07; frontend dört paket eşiklerin üstünde (operations-web %93,91 / %84,84 / %85,35).
+- `pnpm lint`: 0 hata, 16 uyarı. `pnpm typecheck`: hatasız. `pnpm build:frontend`: başarılı.
+- Dosya boyutu (1224 dosya, 600 satır tavanını aşan yok), belge bağlantıları ve gizli bilgi denetimleri geçti.
+- **Yerelde çalıştırılmayanlar:** `scripts/tests/container-smoke.test.mjs`, `scripts/tests/blue-green-docker.test.mjs`, Docker compose yapılandırma doğrulaması. Bunlar CI'da doğrulanır.
+
+## Açık Kalan Maddeler
+
+- **Faz 9:** Fiziksel FCM teslimi ([Issue #11](https://github.com/yusuf-ulgen/restaurant-order/issues/11): sağlayıcı kimlik bilgileri ve izinli HTTPS cihaz) ile üretim yükünde `SHARE` kilidi ölçümü açıktır; tamamlandı sayılmamıştır (R13).
+- **Faz 10'dan devreden:** Sipariş yaşam döngüsü uçları ve garsonun "servis edildi" aksiyonu (R15), kapanan oturumun açık servis çağrıları (R14), kat planı uç grubunda bildirimsel yetkilendirme (R16), iptal edilen isteklerin günlük gürültüsü (R17).
+- **Karar gerektirenler:** ADR-0003 kaydının kapatılması, ADR-0005 (yazdırma), ADR-0006 (ödeme), para modeli (R09), ödeme/iade kayıt modeli (R11), KDS ve Süper Admin uygulama yerleşimi.
+- **Diğer:** [PR #27](https://github.com/yusuf-ulgen/restaurant-order/pull/27) / Issue #26 (MIT lisansı) açık; bu çalışmada dokunulmadı.
 
 ## Sonraki Somut Adım
 
-Faz 10 inceleme bulguları tamamen düzeltilmiş, regresyon testleri kalıcı olarak eklenmiş ve tüm kalite kapıları başarıyla geçmiştir. Push, merge veya deploy yapılmamıştır; dal incelemeye hazır bırakılmıştır.
+PR #28 birleştikten sonra [yol haritası Bölüm 3.3](./ROADMAP.md#33-sıralı-plan-öneri) izlenir: önce karar turu (ADR'ler ve R09/R11), ardından Faz 11 (KDS) için issue ve dal açılır. Faz 11'in ilk işi sipariş yaşam döngüsü uçlarıdır (R15).
