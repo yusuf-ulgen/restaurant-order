@@ -31,7 +31,7 @@ Kararlar `PROPOSED` durumunda başlar. `ACCEPTED` olarak işaretlenmeden önce k
 | [ADR-0002](./0002-persistence-selection.md) | Veri Kalıcılığı Kitaplığı Seçimi | `ACCEPTED` | EF Core, Dapper ve Marten'in karşılaştırmalı değerlendirmesi |
 | `ADR-0003` | Çok İşletmeli Veri Yalıtım Stratejisi | `PROPOSED` | PostgreSQL Satır Düzeyinde Güvenlik ve İşletme Başına Şema Karşılaştırması |
 | [ADR-0004](./0004-realtime-event-transmission-architecture.md) | Gerçek Zamanlı Olay Aktarım Mimarisi | `ACCEPTED` | SignalR Hub'ları, Redis Arka Panel, Transactional Outbox ve Sürekli Yetkilendirme |
-| `ADR-0005` | ESC/POS Termal Baskı Entegrasyon Modeli | `PROPOSED` | Yerel Şube Yazdırma Aracısı ve Cloud Direct Soketi Karşılaştırması |
+| [ADR-0005](./0005-branch-print-bridge.md) | ESC/POS Yazdırma için Şube Köprüsü | `ACCEPTED` | Yerel ağda çalışan, işleri sunucudan çeken köprü; kalıcı kuyruk ve belirsiz sonuç kuralı |
 | `ADR-0006` | Dijital Ödeme Ağ Geçidi Entegrasyon Stratejisi | `PROPOSED` | Çoklu ağ geçidi soyutlama katmanı |
 | [ADR-0007](./0007-health-checks-and-dependency-verification.md) | Altyapı Durum Denetimleri ve Bağımlılık Doğrulaması | `ACCEPTED` | Arıza kapalı canlılık/hazırlık ayrımı, sıfır sızıntılı durum kontrolleri |
 | [ADR-0008](./0008-blue-green-compose-project-isolation-and-container-dns-ingress.md) | Blue/Green Compose Projesi İzolasyon ve Konteyner DNS Giriş Yönlendirme | `ACCEPTED` | Ayrı `-p` yuva başına proje, paylaşılan harici ağ, konteyner içinden trafik geçişi |

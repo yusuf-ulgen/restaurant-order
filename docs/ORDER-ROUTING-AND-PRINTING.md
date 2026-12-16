@@ -30,10 +30,10 @@ Ağ termal yazıcıları genellikle `9100` portunda ham TCP soketleri üzerinden
 ### 2.2. Basılı Hazırlık Fişinin Yapısı
 Standart bir mutfak hazırlık fişi şunları içerir:
 1. **Başlık:** Şube Adı, İstasyon Adı (KITCHEN / BAR), Sipariş Numarası, Masa Numarası.
-2. **Meta:** Zaman Damgası, Garson Adı, Sipariş Turu (örneğin Tur 2).
+2. **Meta:** Zaman damgası ve sipariş turu (örneğin Tur 2). Garson adı henüz basılmaz (R18).
 3. **Ürün Satırları:** Miktar, Öğe Adı (Kalın), Değiştiriciler girintili (örneğin *Soğan Yok*, *Orta Az Pişmiş*).
 4. **Özel Notlar:** Vurgulanan kenarlıklarla basılmış Müşteri/Garson notları.
-5. **Altbilgi:** Barkod / QR kodu `order_id` hızlı tarayıcı araması için.
+5. **Altbilgi:** Kâğıt kesme. Sipariş QR kodu, onu okuyacak bir ekran olmadığı için basılmaz.
 
 ---
 
@@ -41,8 +41,8 @@ Standart bir mutfak hazırlık fişi şunları içerir:
 
 | Mimari Modeli | Açıklama | Artıları | Eksileri | Durum |
 | :--- | :--- | :--- | :--- | :--- |
-| **Modeli 1: Doğrudan Buluttan Yazıcıya TCP** | Bulut arka ucu, yazıcının dış IP veya VPN adresine doğrudan TCP bağlantısı açar. | Yerel yazılıma gerek yok. | Statik genel IP'ler gerektirir veya VPN şube başına tüneller; güvenlik duvarı engelleri. | `[Alternative / ADR]` |
-| **Modeli 2: Yerel Şube Baskı Köprüsü** | Şube içi yerel bir mini PC/Raspberry Pi üzerinde çalışan hafif arka plan programı LAN. | Güvenli, genel IP'ye gerek yok; yerel websocket komutlarını yoklar veya alır. | Her şubede yerel bir ana makine gerektirir. | `[Proposed / ADR Required]` |
+| **Modeli 1: Doğrudan Buluttan Yazıcıya TCP** | Bulut arka ucu, yazıcının dış IP veya VPN adresine doğrudan TCP bağlantısı açar. | Yerel yazılıma gerek yok. | Statik genel IP'ler gerektirir veya VPN şube başına tüneller; güvenlik duvarı engelleri. | Reddedildi (ADR-0005) |
+| **Modeli 2: Yerel Şube Baskı Köprüsü** | Şube içi yerel bir mini PC/Raspberry Pi üzerinde çalışan hafif arka plan programı LAN. | Güvenli, genel IP'ye gerek yok; yerel websocket komutlarını yoklar veya alır. | Her şubede yerel bir ana makine gerektirir. | `[ACCEPTED / ADR-0005]` |
 | **Modeli 3: Tarayıcı Web Baskısı API** | İstemci uygulaması, tarayıcı yazdırma iletişim kutusu aracılığıyla yazdırılır. | Sıfır kurulum. | Verimsiz; mutfak yazıcılarını müşteri telefonlarından sessizce tetikleyemez. | Atıldı |
 
 ---
@@ -50,9 +50,11 @@ Standart bir mutfak hazırlık fişi şunları içerir:
 ## 4. Yazdırma Kuyruğunun Dayanıklılığı ve Hata İşleme
 
 1. **Engellenmeyen Yürütme:** Termal yazıcı arızaları siparişin veritabanına kaydedilmesini veya KDS fişinin gösterilmesini asla geciktirmemelidir.
-2. **Yazdırma Kuyruğu Durum Makinesi:**
-   - `PENDING` -> `SENDING` -> `SUCCESS`
-   - Soket hatası veya zaman aşımı varsa (>3000 ms): -> `FAILED_RETRYING`
-   - Üstel bekleme ile yeniden deneme (60 saniye içinde üç deneme).
-   - Tüm yeniden denemeler başarısız olursa: -> `OFFLINE_ALERT`.
+2. **Yazdırma Kuyruğu Durum Makinesi** (`PrintJobStatus`):
+   - `Pending` -> `Sending` -> `Succeeded`.
+   - Yazıcıya hiç veri gitmediyse `Retrying`: 5 ve 20 saniye arayla toplam üç deneme, ardından bir kez yedek yazıcı, sonra `Failed`.
+   - Baskı yarıda kesildiyse veya köprü 60 saniyede sonuç bildirmediyse `Uncertain`: kendiliğinden yinelenmez, personel karar verir.
+   - 30 dakika basılamayan iş `Failed` olur; eski fişler toplu basılmaz.
 3. **Manuel Yeniden Yazdırma Eylemi:** Garson ve kasiyerler Masa Detay ekranındaki "Hazırlık Fişini Yeniden Yazdır" eylemiyle ESC/POS verisini yeniden kuyruğa alabilir.
+
+Uygulama ayrıntısı: [Faz 12 takibi](./PHASE-12-TRACKER.md). Kurulum: [köprü kılavuzu](./runbooks/print-bridge.md).

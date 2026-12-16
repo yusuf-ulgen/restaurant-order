@@ -13,6 +13,7 @@ Runbook'lar, işletim prosedürlerini, tanılama denetim listelerini ve kurtarma
 | [BLUE-GREEN-RUNBOOK.md](../BLUE-GREEN-RUNBOOK.md) | Sıfır kesinti süreli üretim dağıtımı, durum kontrolleri ve trafik aktarımı. | DevOps / Sürüm Sorumluları |
 | [INCIDENT-RESPONSE.md](../INCIDENT-RESPONSE.md) | Olay ciddiyet sınıflandırması, üst kademeye iletme yolları ve olay sonrası iş akışları. | Nöbetçi Mühendisler / Yöneticiler |
 | [database-migrations.md](./database-migrations.md) | Sıfır kesinti süreli Genişlet–Taşı–Daralt veritabanı geçişleri ve geri alma iş akışları. | DBA / Sürüm Sorumluları |
+| [`print-bridge.md`](./print-bridge.md) | Şube yazdırma köprüsünün kurulumu, doğrulaması ve sorun giderme. | Şube Teknik Sorumlusu |
 
 ---
 

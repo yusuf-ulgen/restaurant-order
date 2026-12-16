@@ -190,9 +190,13 @@ public sealed class OrderItem
         UpdatedAtUtc = nowUtc ?? DateTimeOffset.UtcNow;
     }
 
-    public void MarkServed(DateTimeOffset? nowUtc = null)
+    /// <param name="skipPreparation">
+    /// Hazırlık ekranı kapalı kuyrukta kalemin gönderildiği veya hazırlandığı durumdan doğrudan servisine izin verir.
+    /// </param>
+    public void MarkServed(DateTimeOffset? nowUtc = null, bool skipPreparation = false)
     {
-        if (Status != OrderItemStatus.Ready)
+        if (Status != OrderItemStatus.Ready &&
+            !(skipPreparation && Status is OrderItemStatus.Submitted or OrderItemStatus.InPreparation))
         {
             throw new DomainException($"Cannot mark OrderItem as Served from status '{Status}'. Only Ready items can transition to Served.");
         }

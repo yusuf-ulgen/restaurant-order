@@ -13,6 +13,29 @@ public static partial class StaffOrderEndpoints
 {
     private static void MapServeStaffOrderItem(RouteGroupBuilder group)
     {
+        group.MapGet("/servable-items", async (
+            Guid branchId,
+            Guid sessionId,
+            HttpContext context,
+            IJwtClaimPrincipalParser parser,
+            ITenantContext tenantContext,
+            IStaffOrderService staffOrderService,
+            CancellationToken ct) =>
+        {
+            try
+            {
+                var actor = FloorEndpointHelpers.GetActor(context, parser);
+                return Results.Ok(await staffOrderService.ListServableItemsAsync(
+                    FloorEndpointHelpers.ResolveTenantId(tenantContext, actor), new BranchId(branchId), new DiningSessionId(sessionId), actor, ct));
+            }
+            catch (Exception ex)
+            {
+                return HandleException(ex, context);
+            }
+        })
+        .WithName("ListServableOrderItems")
+        .WithSummary("List the items the caller can mark as served right now");
+
         // POST /api/v1/floor/branches/{branchId}/sessions/{sessionId}/orders/{orderId}/items/{itemId}/serve
         group.MapPost("/{orderId:guid}/items/{itemId:guid}/serve", (
             Guid branchId,

@@ -14,6 +14,19 @@ namespace RestaurantOrder.Infrastructure.Orders;
 
 public sealed partial class StaffOrderService
 {
+    public async Task<IReadOnlyList<Guid>> ListServableItemsAsync(
+        TenantId tenantId, BranchId branchId, DiningSessionId sessionId, AuthenticatedPrincipal actor, CancellationToken cancellationToken = default)
+    {
+        ValidateStaffActor(actor, branchId);
+        if (!_permissionRegistry.IsPermitted(actor, Permissions.OrdersItemsServe)) return [];
+
+        var directServing = await DirectServing.LoadAsync(_dbContext, tenantId, branchId, cancellationToken);
+        var orders = await _dbContext.Orders.AsNoTracking().Include(o => o.Items)
+            .Where(o => o.TenantId == tenantId && o.BranchId == branchId && o.DiningSessionId == sessionId)
+            .ToListAsync(cancellationToken);
+        return orders.SelectMany(o => o.Items).Where(directServing.IsServable).Select(i => i.Id.Value).ToList();
+    }
+
     public async Task<StaffOrderResponseDto> ServeOrderItemAsync(
         TenantId tenantId,
         BranchId branchId,
@@ -59,14 +72,15 @@ public sealed partial class StaffOrderService
                 throw new ConcurrencyConflictException("The order has been modified by another process. Concurrency conflict detected.");
             }
 
-            if (item.Status != OrderItemStatus.Ready)
+            var directServing = await DirectServing.LoadAsync(_dbContext, tenantId, branchId, cancellationToken);
+            if (!directServing.IsServable(item))
             {
                 throw new ConcurrencyConflictException($"The item is no longer ready to be served. Current status: '{item.Status}'.");
             }
 
             var nowUtc = DateTimeOffset.UtcNow;
             var previousOrderStatus = order.Status;
-            order.MarkItemServed(item.Id, nowUtc);
+            order.MarkItemServed(item.Id, nowUtc, skipPreparation: item.Status != OrderItemStatus.Ready);
             await StationTicketStore.ApplyItemChangeAsync(_dbContext, order, item, nowUtc, cancellationToken);
 
             _dbContext.OrderAuditEntries.Add(OrderAuditEntry.Record(

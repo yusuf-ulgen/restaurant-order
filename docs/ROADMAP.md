@@ -53,7 +53,7 @@ Faz 10: Garson ve Operasyon [Tamamlandı — PR #28, birleştirme koşulu tam ye
   hataları giderildi (bkz. Bölüm 3 ve Faz 10 takip belgesi Bölüm 9).
         ↓
 Faz 11: Mutfak/Bar KDS            [Tamamlandı — birleştirme koşulu tam yeşil CI]
-Faz 12: Yazıcı sistemi            [Planlandı — kod yok, ADR-0005 gerekli]
+Faz 12: Yazıcı sistemi            [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 13: Hesap, bölüşme ve bahşiş  [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 14: Admin ve analitik         [Kısmen — ADM-02..05, 09..14 mevcut]
 Faz 15: Süper Admin               [Planlandı — kod yok]
@@ -196,13 +196,15 @@ Ayrıntı, kanıt ve bilinen sınırlar: [Faz 11 takibi](./PHASE-11-TRACKER.md).
 - [x] Garsonun hazır kalemi servis edildi işaretlemesi ve `kds.ticket_bumped` olayı.
 - [ ] Onay bekleyen: KDS yerleşimi ([ADR-0013](./adr/0013-kds-application-placement.md)).
 
-### Aşama 12: Yazdırma (Durum: Planlandı — kod yok)
-- Mevcut temel: `branch.printers.manage` yetki anahtarı, yönetim gezinmesinde `printers` girdisi (görünümü yok), worker kira/fencing ve idempotency altyapısı, [yönlendirme ve yazdırma belgesi](./ORDER-ROUTING-AND-PRINTING.md).
-- Ön koşul: ADR-0005 (yerel şube yazdırma aracısı mı bulut doğrudan soket mi) `PROPOSED` ve dosyası yok — [ADR Gerekli]. R07 (belirsiz yazdırma sonucu, kalıcı iş anahtarı, açık yeniden baskı) bu fazda çözülür.
-- [ ] ESC/POS mutfak fişleri ve misafir faturaları için termal baskı motoru.
-- [ ] Soket zaman aşımı yönetimi ve üstel yeniden deneme özelliklerine sahip ağ yazıcısı biriktiricisi.
-- [ ] Kategoriden yazıcıya yönlendirme kuralları.
-- [ ] Yük devretme yazdırma arabelleğe alma ve manuel yeniden yazdırma çekmecesi.
+### Aşama 12: Yazdırma (Durum: Tamamlandı — birleştirme yalnızca tam yeşil CI ile yapılır)
+Ayrıntı, kanıt ve bilinen sınırlar: [Faz 12 takibi](./PHASE-12-TRACKER.md).
+- [x] ESC/POS hazırlık, iptal ve hesap fişleri (Türkçe karakter tabloları, 58/80 mm).
+- [x] Şube yazdırma köprüsü ([ADR-0005](./adr/0005-branch-print-bridge.md), `ACCEPTED`) ve cihaz anahtarı.
+- [x] Kalıcı kuyruk, zaman aşımı, yeniden deneme, yedek yazıcı ve belirsiz sonuç (R07).
+- [x] İstasyondan yazıcıya yönlendirme ve yazıcı yönetimi (ADM-07).
+- [x] Yazdırma sorunları çekmecesi ve elle yeniden baskı.
+- [x] KDS kapalı kuyrukta garsonun doğrudan servisi.
+- [ ] Gerçek termal yazıcıyla saha denemesi.
 
 ### Aşama 13: Hesap Motoru (Durum: Tamamlandı — birleştirme yalnızca tam yeşil CI ile yapılır)
 Ayrıntı, kanıt ve bilinen sınırlar: [Faz 13 takibi](./PHASE-13-TRACKER.md).
@@ -217,7 +219,7 @@ Ayrıntı, kanıt ve bilinen sınırlar: [Faz 13 takibi](./PHASE-13-TRACKER.md).
 
 ### Aşama 14: Yönetim ve Analiz (Durum: Kısmen Mevcut — kalan ekranlar planlandı)
 - Mevcut (Faz 4–6'da teslim edildi): ADM-02 menü kataloğu, ADM-03 değiştirici gruplar, ADM-04/05 kat planı ve QR, ADM-09 tema, ADM-10 gezinme, ADM-11 şube ayarları/saatleri, ADM-12 yemek alanları, ADM-13 hazırlama istasyonları, ADM-14 özellik bayrakları.
-- Eksik: ADM-01 kontrol paneli (şu an boş durum kartı), ADM-06 personel dizini arayüzü (davet/liste/durum API'si `StaffEndpoints` içinde hazır, ekran yok), ADM-07 yazıcılar (Faz 12'ye bağlı), ADM-08 finansal ve Z raporları (Faz 13 gün sonu uçları hazır, ekran yok). `reports.branch.revenue` / `reports.tenant.multi_branch` anahtarları tanımlı, şube gün sonu raporu dışında raporlama okuma modeli yok.
+- Eksik: ADM-01 kontrol paneli (şu an boş durum kartı), ADM-06 personel dizini arayüzü (davet/liste/durum API'si `StaffEndpoints` içinde hazır, ekran yok), ADM-07 yazıcılar (Faz 12'de teslim edildi), ADM-08 finansal ve Z raporları (Faz 13 gün sonu uçları hazır, ekran yok). `reports.branch.revenue` / `reports.tenant.multi_branch` anahtarları tanımlı, şube gün sonu raporu dışında raporlama okuma modeli yok.
 - [ ] Arayüz 4: Restoran Yönetici Paneli tam uygulaması.
 - [ ] Sürükle ve bırak özellikli menü kataloğu ve değiştirici grup düzenleyicisi.
 - [ ] Personel dizini, rol ataması ve PIN yönetimi (ADM-06). [Öneri] Faz 13/12'ye bağımlı olmadığı için öne alınabilir.
@@ -271,8 +273,9 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 | 10 | Tamamlandı (kapanış PR #28) | Denetim anında PR yoktu ve iki CI koşusu da başarısızdı. Kapanışta engeller ve gerçek ortam hataları giderildi; PR #28 yalnızca tam yeşil CI ile birleşir. |
 | 11 | Tamamlandı (Issue #29) | KDS, servis teslimi ve testleri; birleştirme tam yeşil CI ile yapılır. |
 | 13 | Tamamlandı (Issue #31) | Hesap motoru, tahsilat, gün sonu ve testleri; birleştirme tam yeşil CI ile yapılır. |
-| 12, 15–16 | Başlanmadı | Yalnızca yetki anahtarları, özellik bayrakları, tasarım belgeleri ve yukarıda listelenen temel parçalar var. |
-| 14 | Kısmen | 14 ekrandan 10'u önceki fazlarda teslim edildi; ADM-01, 06, 07, 08 eksik. |
+| 12 | Tamamlandı (Issue #33) | Yazıcılar, şube köprüsü, kuyruk ve testleri; gerçek yazıcıyla deneme açık. |
+| 15–16 | Başlanmadı | Yalnızca yetki anahtarları, özellik bayrakları, tasarım belgeleri ve yukarıda listelenen temel parçalar var. |
+| 14 | Kısmen | 14 ekrandan 11'i teslim edildi (ADM-07 Faz 12'de); ADM-01, 06, 08 eksik. |
 | 17 | Başlanmadı | Dağıtım motoru ve compose dosyaları hazır; gerçek ortam yok. |
 
 ### 3.2. Yerel Doğrulama (2026-12-16, Faz 10 kapanışı sonrası)
@@ -295,7 +298,7 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 1. **Faz 10 kapanışı:** Tamamlandı (PR #28).
 2. **Karar turu:** ADR-0003 kaydının kapatılması; ADR-0005 (yazdırma), ADR-0006 (ödeme), para modeli (R09), ödeme/iade kayıt modeli (R11) ve KDS/Süper Admin uygulama yerleşimi.
 3. **Faz 11 KDS:** Tamamlandı ([takip](./PHASE-11-TRACKER.md)).
-4. **Faz 13 hesap motoru:** Tamamlandı ([takip](./PHASE-13-TRACKER.md)). Sırada **Faz 12 yazdırma** var; ADR-0005 kararı gerekir.
+4. **Faz 13 hesap motoru** ([takip](./PHASE-13-TRACKER.md)) ve **Faz 12 yazdırma** ([takip](./PHASE-12-TRACKER.md)): Tamamlandı.
 5. **Faz 14 kalan ekranlar** (ADM-06 erken; ADM-01/07/08 bağımlı fazlardan sonra).
 6. **Faz 15 Süper Admin**, **Faz 16 ödeme entegrasyonları**, **Faz 17 production yayını**.
 

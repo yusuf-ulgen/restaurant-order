@@ -41,6 +41,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "infrastructure", "infrastru
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestaurantOrder.Infrastructure", "packages\infrastructure\RestaurantOrder.Infrastructure.csproj", "{94A14CBF-2668-494B-9B9B-3C25983E358F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestaurantOrder.PrintBridge", "apps\print-bridge\RestaurantOrder.PrintBridge.csproj", "{D503901E-B29F-4761-925B-002B3586A6BC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -147,6 +149,18 @@ Global
 		{94A14CBF-2668-494B-9B9B-3C25983E358F}.Release|x64.Build.0 = Release|Any CPU
 		{94A14CBF-2668-494B-9B9B-3C25983E358F}.Release|x86.ActiveCfg = Release|Any CPU
 		{94A14CBF-2668-494B-9B9B-3C25983E358F}.Release|x86.Build.0 = Release|Any CPU
+		{D503901E-B29F-4761-925B-002B3586A6BC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D503901E-B29F-4761-925B-002B3586A6BC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D503901E-B29F-4761-925B-002B3586A6BC}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D503901E-B29F-4761-925B-002B3586A6BC}.Debug|x64.Build.0 = Debug|Any CPU
+		{D503901E-B29F-4761-925B-002B3586A6BC}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D503901E-B29F-4761-925B-002B3586A6BC}.Debug|x86.Build.0 = Debug|Any CPU
+		{D503901E-B29F-4761-925B-002B3586A6BC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D503901E-B29F-4761-925B-002B3586A6BC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D503901E-B29F-4761-925B-002B3586A6BC}.Release|x64.ActiveCfg = Release|Any CPU
+		{D503901E-B29F-4761-925B-002B3586A6BC}.Release|x64.Build.0 = Release|Any CPU
+		{D503901E-B29F-4761-925B-002B3586A6BC}.Release|x86.ActiveCfg = Release|Any CPU
+		{D503901E-B29F-4761-925B-002B3586A6BC}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -168,5 +182,6 @@ Global
 		{F0D419C6-A621-47F3-9BC4-3104BB64FC0A} = {03027801-446E-FBB0-2850-D700B2C58134}
 		{0EC30512-D65C-113D-2E96-A565D7CE5313} = {809F86A1-1C4C-B159-0CD4-DF9D33D876CE}
 		{94A14CBF-2668-494B-9B9B-3C25983E358F} = {0EC30512-D65C-113D-2E96-A565D7CE5313}
+		{D503901E-B29F-4761-925B-002B3586A6BC} = {1787FE1D-075E-9E68-7218-25F1BD1BBEAB}
 	EndGlobalSection
 EndGlobal

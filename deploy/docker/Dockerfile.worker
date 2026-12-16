@@ -18,6 +18,9 @@ RUN dotnet publish "RestaurantOrder.Worker.csproj" -c Release -o /app/publish /p
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS final
 WORKDIR /app
 
+# Alpine imajında saat dilimi verisi yoktur; şube kayıtları IANA saat dilimini doğruladığı için zorunludur.
+RUN apk add --no-cache tzdata
+
 # Create non-root system user and enforce unprivileged execution
 RUN addgroup -g 10001 appgroup && adduser -u 10001 -G appgroup -s /sbin/nologin -D appuser
 USER appuser

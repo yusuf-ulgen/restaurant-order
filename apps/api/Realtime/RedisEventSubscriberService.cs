@@ -225,6 +225,7 @@ public sealed class RedisEventSubscriberService : BackgroundService
                 case RealtimeEventTypes.TableServiceRequested:
                 case RealtimeEventTypes.TableServiceRequestStatusChanged:
                 case RealtimeEventTypes.BillUpdated:
+                case RealtimeEventTypes.PrintJobFailed:
                     if (diningSessionId.HasValue)
                     {
                         var sessionGroup = $"tenant:{tenantId}:branch:{branchId}:session:{diningSessionId.Value}";

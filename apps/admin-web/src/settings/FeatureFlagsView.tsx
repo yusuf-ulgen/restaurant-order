@@ -26,8 +26,8 @@ const FEATURE_CATALOG: { key: string; label: string; description: string; phase:
   { key: 'Tips', label: 'Bahşiş Modülü', description: 'Personelin tahsilat sırasında bahşiş kaydetmesi ve gün sonunda dağıtım.', phase: 'Aktif (Varsayılan Kapalı)' },
   { key: 'SplitBilling', label: 'Hesap Bölme', description: 'Masada veya kasada hesabı eşit, ürüne göre veya özel tutarla bölerek ödeme.', phase: 'Aktif (Varsayılan Kapalı)' },
   { key: 'OnlinePayments', label: 'Online / Sanal POS Ödemeleri', description: 'QR veya web üzerinden doğrudan kredi kartıyla ödeme alma (Faz 16).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },
-  { key: 'KitchenDisplay', label: 'Mutfak KDS Ekranı', description: 'Mutfak istasyonları için gerçek zamanlı sipariş hazırlık ekranı (Faz 11).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },
-  { key: 'BarDisplay', label: 'Bar KDS Ekranı', description: 'Bar istasyonları için gerçek zamanlı içecek hazırlık ekranı (Faz 11).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },
+  { key: 'KitchenDisplay', label: 'Mutfak KDS Ekranı', description: 'Mutfak ekranı kullanılıyorsa açık kalmalıdır. Kapalıyken garson, mutfak ürünlerini hazır işaretlenmesini beklemeden servis edebilir.', phase: 'Aktif' },
+  { key: 'BarDisplay', label: 'Bar KDS Ekranı', description: 'Bar ekranı kullanılıyorsa açık kalmalıdır. Kapalıyken garson, bar ürünlerini hazır işaretlenmesini beklemeden servis edebilir.', phase: 'Aktif' },
   { key: 'Reservations', label: 'Masa Rezervasyonu', description: 'Müşteri veya personel tarafından masa ayırtma özellikleri (Faz 14).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },
   { key: 'KioskMode', label: 'Kiosk Modu', description: 'Restoran içi self-servis sipariş terminalleri (Faz 14).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },
 ];

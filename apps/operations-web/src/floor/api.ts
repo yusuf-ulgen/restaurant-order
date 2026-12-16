@@ -304,7 +304,10 @@ export async function cancelStaffOrderItem(
 }
 
 /** Hazır kalemin masaya teslim edildiğini kaydeder. Önkoşul kalemin sunucuda hâlâ hazır olmasıdır. */
-export async function serveOrderItem(branchId: string, item: ReadyOrderItemDto): Promise<StaffOrderResponseDto> {
+export async function serveOrderItem(
+  branchId: string,
+  item: Pick<ReadyOrderItemDto, 'diningSessionId' | 'orderId' | 'itemId'>
+): Promise<StaffOrderResponseDto> {
   const res = await fetchWithCsrf(
     `/api/v1/floor/branches/${branchId}/sessions/${item.diningSessionId}/orders/${item.orderId}/items/${item.itemId}/serve`,
     { method: 'POST' }

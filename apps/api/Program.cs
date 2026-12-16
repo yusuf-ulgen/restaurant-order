@@ -429,6 +429,7 @@ RestaurantOrder.Api.Orders.CustomerOrderEndpoints.MapCustomerOrderEndpoints(app)
 RestaurantOrder.Api.Orders.StaffOrderEndpoints.MapStaffOrderEndpoints(app);
 RestaurantOrder.Api.Kds.KdsEndpoints.MapKdsEndpoints(app);
 RestaurantOrder.Api.Billing.BillingEndpoints.MapBillingEndpoints(app);
+RestaurantOrder.Api.Printing.PrintingEndpoints.MapPrintingEndpoints(app);
 RestaurantOrder.Api.Realtime.RealtimeServiceExtensions.MapRealtimeEndpoints(app);
 
 app.Run();

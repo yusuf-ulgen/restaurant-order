@@ -25,7 +25,8 @@ restaurant-order/
 │   ├── operations-web/                # Arayüz 2: Garson ve operasyon uygulaması (React 19 + Vite)
 │   ├── admin-web/                     # Arayüz 4–5: Restoran ve süper yönetim (React 19 + Vite)
 │   ├── api/                           # ASP.NET Core 10 modüler monolit REST API
-│   └── worker/                        # .NET 10 arka plan worker süreci
+│   ├── worker/                        # .NET 10 arka plan worker süreci
+│   └── print-bridge/                  # Şubede çalışan ESC/POS yazdırma köprüsü
 ├── packages/                          # Ortak monorepo paketleri
 │   ├── ui/                            # Ortak tasarım değişkenleri ve UI bileşenleri (React 19)
 │   ├── contracts/                     # OpenAPI sözleşme sınırı ve ortak DTO türleri

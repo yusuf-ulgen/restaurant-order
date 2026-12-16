@@ -60,6 +60,9 @@ test('Container Smoke Tests Suite', { skip: !dockerRunning ? 'Docker daemon is n
 
     assert.notEqual(uidCheck, '0', 'API container must not run as root (UID 0)');
     assert.equal(uidCheck, '10001', 'API container must run as UID 10001');
+
+    // Saat dilimi verisi yoksa API hiçbir şube kaydını okuyamaz.
+    execFileSync('docker', ['run', '--rm', '--entrypoint', 'test', disposableApiTag, '-f', '/usr/share/zoneinfo/Europe/Istanbul'], { stdio: 'pipe', timeout: 10000 });
   });
 
   await t.test('2. Run API container, verify health endpoint, and clean up', async () => {
@@ -124,6 +127,17 @@ test('Container Smoke Tests Suite', { skip: !dockerRunning ? 'Docker daemon is n
 
     assert.notEqual(runResult.status, 0, 'Worker without config in Production must fail-closed with non-zero exit code');
     spawnSync('docker', ['rmi', disposableWorkerTag], { stdio: 'pipe' });
+  });
+
+  await t.test('3b. Build Print Bridge container and verify non-root execution and fail-closed exit', async () => {
+    const tag = 'restaurant-order-test-print-bridge:disposable';
+    execFileSync('docker', ['build', '-f', 'deploy/docker/Dockerfile.print-bridge', '-t', tag, '.'], { stdio: 'pipe', timeout: 180000 });
+    const uid = execFileSync('docker', ['run', '--rm', '--entrypoint', 'id', tag, '-u'], { encoding: 'utf8', timeout: 10000 }).trim();
+    assert.equal(uid, '10001', 'Print bridge container must run as UID 10001');
+    const result = spawnSync('docker', ['run', '--rm', tag], { timeout: 15000, encoding: 'utf8' });
+    assert.notEqual(result.status, 0, 'Print bridge without a token must fail closed');
+    assert.match(`${result.stdout}${result.stderr}`, /PRINT_BRIDGE_TOKEN/);
+    spawnSync('docker', ['rmi', tag], { stdio: 'pipe' });
   });
 
   await t.test('4. Build Customer Web container and verify non-root execution', async () => {

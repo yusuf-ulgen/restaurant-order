@@ -33,6 +33,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\apps\api\RestaurantOrder.Api.csproj" />
     <ProjectReference Include="..\..\apps\worker\RestaurantOrder.Worker.csproj" />
+    <ProjectReference Include="..\..\apps\print-bridge\RestaurantOrder.PrintBridge.csproj" />
   </ItemGroup>
 
 </Project>

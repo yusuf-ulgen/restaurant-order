@@ -14,6 +14,7 @@ export type RealtimeEventType =
   | 'table.session_merged'
   | 'catalog.policy_invalidated'
   | 'bill.updated'
+  | 'print.job_failed'
   | 'kds.ticket_bumped';
 
 /**
@@ -97,6 +98,16 @@ export interface TableSessionClosedEventData {
   dining_session_id: string;
   table_id: string;
   closed_at_utc: string;
+}
+
+/**
+ * Payload for 'print.job_failed' event: a print job failed or its outcome is unknown and staff must act.
+ */
+export interface PrintJobFailedEventData {
+  print_job_id: string;
+  title: string;
+  status: 'Failed' | 'Uncertain';
+  occurred_at_utc: string;
 }
 
 /**

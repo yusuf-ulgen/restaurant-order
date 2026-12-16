@@ -20,6 +20,7 @@ import { useOperationsRealtimeCoordinator } from './floor/useOperationsRealtimeC
 import { OperationsCallsDrawer } from './floor/OperationsCallsDrawer';
 import { KdsView } from './kds/KdsView';
 import { DayClosingDrawer } from './billing/DayClosingDrawer';
+import { PrintingIndicator } from './printing/PrintingIndicator';
 
 export interface OperationsAppProps {
   hasActiveTables?: boolean;
@@ -95,6 +96,7 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
     <AppShell
       variant="operations"
       header={{
+        className: 'operations-header',
         title: <h1 className="title">Garson & Operasyon</h1>,
         subtitle: (
           <p className="subtitle">
@@ -102,7 +104,7 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
           </p>
         ),
         actions: (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
             <RealtimeStatusBadge status={realtimeStatus} />
             <Badge variant="primary">{staffUser?.role || 'Garson'}</Badge>
             {terminal && <Badge variant="neutral">{terminal.terminalName}</Badge>}
@@ -120,6 +122,9 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
               <Button variant="outline" size="sm" onClick={onOpenKds}>
                 Mutfak / Bar
               </Button>
+            )}
+            {terminal && (
+              <PrintingIndicator branchId={terminal.branchId} revision={notifications.find((n) => n.eventType === 'print.job_failed')?.id} />
             )}
             {canCloseDay && (
               <Button variant="outline" size="sm" onClick={() => setIsDayClosingOpen(true)}>

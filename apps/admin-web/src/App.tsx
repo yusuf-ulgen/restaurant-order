@@ -22,6 +22,7 @@ import { BrandingSettingsView } from './settings/BrandingSettingsView';
 import { BranchSettingsView } from './settings/BranchSettingsView';
 import { DiningAreasView } from './settings/DiningAreasView';
 import { PreparationStationsView } from './settings/PreparationStationsView';
+import { PrintersView } from './printing/PrintersView';
 import { FeatureFlagsView } from './settings/FeatureFlagsView';
 import { MenuCatalogView } from './catalog/MenuCatalogView';
 import { FloorLayoutAndQrView } from './floor/FloorLayoutAndQrView';
@@ -251,6 +252,8 @@ export const AdminContent: React.FC<AdminAppProps> = ({
         />
       ) : currentView === 'menu' ? (
         <MenuCatalogView />
+      ) : currentView === 'printers' ? (
+        <PrintersView />
       ) : currentView === 'tables' ? (
         <FloorLayoutAndQrView />
       ) : currentView === 'dashboard' ? (
