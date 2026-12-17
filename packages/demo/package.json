@@ -1,0 +1,22 @@
+{
+  "name": "@restaurant-order/demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sunucusuz demo: API isteklerini tarayıcıda örnek verilerle yanıtlar",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@restaurant-order/contracts": "workspace:*",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "@restaurant-order/config": "workspace:*",
+    "typescript": "^5.8.2"
+  }
+}

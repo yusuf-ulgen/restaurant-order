@@ -216,3 +216,17 @@ test('publish-images: writes the pushed digests and refuses an image without one
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('demo: only the Vercel builds switch it on, and unknown API calls never fall back to the page', () => {
+  const read = (file) => fs.readFileSync(file, 'utf8');
+  for (const file of ['deploy/docker/Dockerfile.web', 'compose.yml', 'compose.prod.blue.yml', 'compose.prod.green.yml', 'scripts/ops/publish-images.mjs']) {
+    assert.ok(!read(file).includes('VITE_DEMO_MODE'), `${file} must not build the demo`);
+  }
+  for (const app of ['customer-web', 'operations-web', 'admin-web', 'platform-web']) {
+    const vercel = JSON.parse(read(`apps/${app}/vercel.json`));
+    assert.match(vercel.buildCommand, /^VITE_DEMO_MODE=1 pnpm build/);
+    assert.ok(!new RegExp(`^${vercel.rewrites[0].source}$`).test('/api/v1/auth/me'));
+    assert.ok(new RegExp(`^${vercel.rewrites[0].source}$`).test('/q/demo-kadikoy-1'));
+    assert.match(read(`apps/${app}/src/main.tsx`), /VITE_DEMO_MODE === '1'/);
+  }
+});
