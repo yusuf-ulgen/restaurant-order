@@ -69,9 +69,9 @@ export async function mountBar(app: DemoApp, store: DemoStore): Promise<void> {
       window.location.assign('/');
     });
   });
-  const launcher = element('button', { type: 'button', title: 'Tıklayınca açılır, sürükleyince taşınır' }, ['🎛️ Demo']);
+  const launcher = element('button', { type: 'button', title: 'Tıklayınca açılır, sürükleyince taşınır' }, ['Demo']);
   launcher.setAttribute('aria-controls', 'demo-bar');
-  launcher.style.cssText = `min-height:48px;padding:0 18px;border-radius:999px;border:3px solid #fff;background:#ffd166;color:${INK};font:700 15px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(46,23,16,.35);cursor:grab;white-space:nowrap`;
+  launcher.style.cssText = 'width:60px;height:60px;padding:0;border-radius:50%;border:3px solid #fff;background:#1d63d8;color:#fff;font:700 14px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(16,38,80,.4);cursor:grab';
 
   const closeButton = element('button', { type: 'button', textContent: '✕', title: 'Kapat' });
   closeButton.setAttribute('aria-label', 'Demo araçlarını kapat');
