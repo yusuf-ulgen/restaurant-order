@@ -1,6 +1,6 @@
 import React from 'react';
 import { BottomSheet, Button } from '@restaurant-order/ui';
-import { KNOWN_ALLERGENS, KNOWN_DIETARY_TAGS } from '../../utils/menuUtils';
+import { ALLERGEN_TAGS, DIETARY_TAGS, allergenTagLabel, dietaryTagLabel } from '@restaurant-order/contracts';
 
 export interface MenuFilterBottomSheetProps {
   isOpen: boolean;
@@ -56,15 +56,15 @@ export const MenuFilterBottomSheet: React.FC<MenuFilterBottomSheetProps> = ({
               gap: 'var(--ro-space-2)',
             }}
           >
-            {KNOWN_DIETARY_TAGS.map((tag) => {
-              const isSelected = selectedDietaryTags.includes(tag.id);
+            {DIETARY_TAGS.map((tag) => {
+              const isSelected = selectedDietaryTags.includes(tag);
               return (
                 <button
-                  key={tag.id}
+                  key={tag}
                   type="button"
                   aria-pressed={isSelected}
-                  onClick={() => onToggleDietaryTag(tag.id)}
-                  data-testid={`dietary-filter-${tag.id}`}
+                  onClick={() => onToggleDietaryTag(tag)}
+                  data-testid={`dietary-filter-${tag}`}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -83,7 +83,7 @@ export const MenuFilterBottomSheet: React.FC<MenuFilterBottomSheetProps> = ({
                   }}
                 >
                   {isSelected && <span aria-hidden="true">✓ </span>}
-                  <span>{tag.label}</span>
+                  <span>{dietaryTagLabel(tag)}</span>
                 </button>
               );
             })}
@@ -118,15 +118,15 @@ export const MenuFilterBottomSheet: React.FC<MenuFilterBottomSheetProps> = ({
               gap: 'var(--ro-space-2)',
             }}
           >
-            {KNOWN_ALLERGENS.map((allergen) => {
-              const isAvoided = avoidedAllergens.includes(allergen.id);
+            {ALLERGEN_TAGS.map((allergen) => {
+              const isAvoided = avoidedAllergens.includes(allergen);
               return (
                 <button
-                  key={allergen.id}
+                  key={allergen}
                   type="button"
                   aria-pressed={isAvoided}
-                  onClick={() => onToggleAllergen(allergen.id)}
-                  data-testid={`allergen-filter-${allergen.id}`}
+                  onClick={() => onToggleAllergen(allergen)}
+                  data-testid={`allergen-filter-${allergen}`}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -145,7 +145,7 @@ export const MenuFilterBottomSheet: React.FC<MenuFilterBottomSheetProps> = ({
                   }}
                 >
                   {isAvoided && <span aria-hidden="true">⚠️ </span>}
-                  <span>{allergen.label}</span>
+                  <span>{allergenTagLabel(allergen)}</span>
                 </button>
               );
             })}

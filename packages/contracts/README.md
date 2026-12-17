@@ -9,3 +9,7 @@ Bu paket, `apps/api` ile `apps/*-web` istemcileri arasındaki sözleşme sınır
 ## Sağlık Sözleşmesi ve Kapsam
 
 Kuruluş aşamasının ilk uç noktaları `/health/live` ve `/health/ready` idi. Sonraki fazlarda IAM, restoran yapılandırması ve katalog sözleşmeleri eklendi. Güncel faz ve doğrulama kapsamı [CURRENT-STATE.md](../../docs/CURRENT-STATE.md) dosyasındadır.
+
+## Beslenme ve Alerjen Etiketleri
+
+`src/food-tags.ts`, etiket değerlerinin ve Türkçe karşılıklarının istemcilerdeki tek kaynağıdır; uygulamalar kendi listesini tutmaz. Değerler `packages/domain/Catalog` altındaki `DietaryTag` ve `AllergenTag` enum adlarıyla aynı olmalıdır. Müşteri uygulamasındaki `foodTagsContract.test.ts` bu eşitliği denetler.

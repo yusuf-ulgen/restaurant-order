@@ -19,7 +19,7 @@ describe('customizationUtils Unit Tests', () => {
     sortOrder: 1,
     spicyLevel: 1,
     dietaryTags: [],
-    allergenTags: ['Gluten', 'Süt'],
+    allergenTags: ['Gluten', 'Milk'],
     isAvailable: true,
     expectedAvailableAtUtc: null,
     variants: [

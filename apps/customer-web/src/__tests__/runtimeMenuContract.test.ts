@@ -45,7 +45,7 @@ describe('Runtime Menu Contracts & Drift Validation', () => {
                   sortOrder: 1,
                   spicyLevel: 0,
                   dietaryTags: ['Halal'],
-                  allergenTags: ['Gluten', 'Eggs', 'Lactose'],
+                  allergenTags: ['Gluten', 'Eggs', 'Milk'],
                   isAvailable: true,
                   expectedAvailableAtUtc: null,
                   variants: [

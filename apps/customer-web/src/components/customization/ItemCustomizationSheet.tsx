@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import type { RuntimeMenuItem, DraftCartLine } from '@restaurant-order/contracts';
+import { allergenTagLabel, dietaryTagLabel, type RuntimeMenuItem, type DraftCartLine } from '@restaurant-order/contracts';
 import { BottomSheet, Badge, Button } from '@restaurant-order/ui';
 import { formatCurrency, sanitizeImageUrl } from '../../utils/menuUtils';
 import {
@@ -334,7 +334,7 @@ export const ItemCustomizationSheet: React.FC<ItemCustomizationSheetProps> = ({
 
           {(item.dietaryTags || []).map((tag) => (
             <Badge key={tag} variant="neutral">
-              {tag}
+              {dietaryTagLabel(tag)}
             </Badge>
           ))}
 
@@ -342,7 +342,7 @@ export const ItemCustomizationSheet: React.FC<ItemCustomizationSheetProps> = ({
             const isConflicting = conflictingAllergens.includes(allergen);
             return (
               <Badge key={allergen} variant={isConflicting ? 'warning' : 'neutral'}>
-                {isConflicting ? `⚠️ ${allergen} içerir` : allergen}
+                {isConflicting ? `⚠️ ${allergenTagLabel(allergen)} içerir` : allergenTagLabel(allergen)}
               </Badge>
             );
           })}

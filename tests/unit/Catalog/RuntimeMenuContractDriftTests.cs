@@ -52,7 +52,7 @@ public class RuntimeMenuContractDriftTests
                                     SortOrder: 1,
                                     SpicyLevel: 1,
                                     DietaryTags: new[] { "Halal" },
-                                    AllergenTags: new[] { "Gluten", "Lactose" },
+                                    AllergenTags: new[] { "Gluten", "Milk" },
                                     IsAvailable: true,
                                     ExpectedAvailableAtUtc: null,
                                     Variants: new[]

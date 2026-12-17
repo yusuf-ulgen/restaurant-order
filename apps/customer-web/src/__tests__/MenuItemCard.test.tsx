@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MenuItemCard } from '../components/menu/MenuItemCard';
-import type { RuntimeMenuItem } from '@restaurant-order/contracts';
+import { ALLERGEN_TAGS, allergenTagLabel, type RuntimeMenuItem } from '@restaurant-order/contracts';
 
 describe('MenuItemCard (CUST-02 / Accessibility & Pricing)', () => {
   const itemWithVariants: RuntimeMenuItem = {
@@ -104,6 +104,34 @@ describe('MenuItemCard (CUST-02 / Accessibility & Pricing)', () => {
     const priceDisplay = screen.getByTestId('item-price-item-coke-1');
     expect(priceDisplay.textContent).toContain('45,00');
     expect(screen.queryByText('başlangıç fiyatı')).toBeNull();
+  });
+
+  it.each(ALLERGEN_TAGS)('warns in Turkish when the product contains the avoided allergen %s', (allergen) => {
+    render(
+      <MenuItemCard
+        item={{ ...itemWithoutVariants, allergenTags: [allergen] }}
+        currency="TRY"
+        avoidedAllergens={[allergen]}
+        onSelect={vi.fn()}
+      />
+    );
+
+    expect(screen.getByTestId('allergen-warning-item-coke-1').textContent).toContain(`${allergenTagLabel(allergen)} içerir`);
+  });
+
+  it('shows dietary tags with Turkish labels instead of raw values', () => {
+    render(
+      <MenuItemCard
+        item={{ ...itemWithoutVariants, dietaryTags: ['Vegetarian', 'Kosher'] }}
+        currency="TRY"
+        avoidedAllergens={[]}
+        onSelect={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('Vejetaryen')).toBeDefined();
+    expect(screen.getByText('Koşer')).toBeDefined();
+    expect(screen.queryByText('Vegetarian')).toBeNull();
   });
 
   it('provides a single interactive role="button" control without nested buttons', () => {

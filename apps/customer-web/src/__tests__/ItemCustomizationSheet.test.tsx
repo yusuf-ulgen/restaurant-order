@@ -14,8 +14,8 @@ describe('ItemCustomizationSheet Component Tests', () => {
     basePriceMinorUnits: 18000,
     sortOrder: 1,
     spicyLevel: 2,
-    dietaryTags: ['Popüler'],
-    allergenTags: ['Gluten', 'Süt'],
+    dietaryTags: ['Halal'],
+    allergenTags: ['Gluten', 'Milk'],
     isAvailable: true,
     expectedAvailableAtUtc: null,
     variants: [
@@ -159,13 +159,15 @@ describe('ItemCustomizationSheet Component Tests', () => {
         currency="TRY"
         isOpen={true}
         onClose={vi.fn()}
-        avoidedAllergens={['Gluten']}
+        avoidedAllergens={['Milk']}
       />
     );
 
     expect(screen.getAllByText('Gurme Burger').length).toBeGreaterThan(0);
     expect(screen.getByText(/150g dinlendirilmiş dana eti/i)).toBeDefined();
-    expect(screen.getByText('⚠️ Gluten içerir')).toBeDefined();
+    expect(screen.getByText('⚠️ Süt / Laktoz içerir')).toBeDefined();
+    expect(screen.getByText('Gluten')).toBeDefined();
+    expect(screen.getByText('Helal')).toBeDefined();
   });
 
   it('handles item without variants and calculates price directly from base price', () => {

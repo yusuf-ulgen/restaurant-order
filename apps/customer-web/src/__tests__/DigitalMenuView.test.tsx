@@ -73,7 +73,7 @@ const mockRuntimeMenu: RuntimeMenuReadModel = {
               sortOrder: 3,
               spicyLevel: 2,
               dietaryTags: ['Halal'],
-              allergenTags: ['Gluten', 'Lactose'],
+              allergenTags: ['Gluten', 'Milk'],
               isAvailable: false,
               expectedAvailableAtUtc: '2026-10-16T22:30:00Z',
               variants: [
@@ -120,7 +120,7 @@ const mockRuntimeMenu: RuntimeMenuReadModel = {
               sortOrder: 1,
               spicyLevel: 0,
               dietaryTags: ['Vegetarian', 'GlutenFree'],
-              allergenTags: ['Lactose'],
+              allergenTags: ['Milk'],
               isAvailable: true,
               expectedAvailableAtUtc: null,
               variants: [],
@@ -258,6 +258,20 @@ describe('DigitalMenuView (CUST-02)', () => {
     // Çıtır Tavuk Burger contains Gluten, so it must display allergen warning
     expect(screen.getByTestId('allergen-warning-item-burger-1')).toBeDefined();
     expect(screen.getAllByText(/Gluten içerir/).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('warns on every product containing milk when the customer avoids milk', async () => {
+    render(<DigitalMenuView branchId="test-branch-id" />);
+    await screen.findByText('Akdeniz Yeşillik Salatası');
+    expect(screen.queryByTestId('allergen-warning-item-salad-1')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('open-filters-btn'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Süt / Laktoz' }));
+    fireEvent.click(screen.getByTestId('apply-filter-sheet-btn'));
+
+    expect(screen.getByTestId('allergen-warning-item-salad-1').textContent).toContain('Süt / Laktoz içerir');
+    expect(screen.getByTestId('allergen-warning-item-burger-3').textContent).toContain('Süt / Laktoz içerir');
+    expect(screen.queryByTestId('allergen-warning-item-burger-1')).toBeNull();
   });
 
   it('displays out of stock badge and estimated restock time', async () => {

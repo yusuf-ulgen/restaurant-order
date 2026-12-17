@@ -12,6 +12,7 @@ export * from './api-client';
 export * from './session-refresh';
 export * from './restaurant-config';
 export * from './catalog';
+export * from './food-tags';
 export * from './floor';
 export * from './customer-orders';
 export * from './staff-orders';
