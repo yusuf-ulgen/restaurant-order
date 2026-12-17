@@ -24,7 +24,7 @@ describe('startDemo', () => {
     expect(network).toHaveBeenCalledOnce();
   });
 
-  it('demo olduğunu sayfanın üstünde söyler ve ekrana uygun girişi sunar', async () => {
+  it('demo kutusunda ekrana uygun girişi sunar', async () => {
     await startDemo('order');
     expect(document.querySelectorAll('#demo-bar option')).toHaveLength(11);
     document.body.innerHTML = '';

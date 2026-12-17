@@ -8,11 +8,12 @@ Dört ekran, API, veritabanı ve sunucu olmadan Vercel'de çalışır. `/api` ve
 
 | Adres | Giriş |
 | :--- | :--- |
-| `order.<alan adı>` | Üst çubuktan masa seçin veya yönetim ekranındaki QR kodu okutun |
+| `order.<alan adı>` | “Demo” düğmesinden masa seçin veya yönetim ekranındaki QR kodu okutun |
 | `ops.<alan adı>` | PIN: Müdür 1111, Garson 2222, Kasa 3333, Mutfak 4444, Bar 5555 |
-| `admin.<alan adı>` | Üst çubuktaki giriş düğmeleri |
+| `admin.<alan adı>` | “Demo” düğmesindeki giriş seçenekleri |
 | `platform.<alan adı>` | “Süper Admin olarak gir” |
 
+- Yüzen **“Demo”** düğmesi girişleri ve diğer ekranların bağlantılarını açar. Sürükleyerek (veya ok tuşlarıyla) taşınır; yeri o ekran için hatırlanır.
 - **Aynı tarayıcıda** dört ekran ortak veriyi kullanır: müşteri sekmesindeki sipariş, mutfak sekmesine yenilemeden düşer.
 - **Başka cihaz** kendi örnek verisini görür. Telefondan verilen sipariş bilgisayardaki mutfak ekranına düşmez.
 - “Verileri sıfırla” başlangıç durumuna döner. Gizli pencere kapanınca veriler silinir.
