@@ -10,7 +10,10 @@ public enum PaymentMethod
     Cash = 1,
 
     /// <summary>Ayrı banka terminalinden çekilmiş kart ödemesinin elle kaydı.</summary>
-    ExternalPos = 2
+    ExternalPos = 2,
+
+    /// <summary>Müşterinin telefondan yaptığı, sağlayıcıdan doğrulanmış kart ödemesi. Elle kaydedilemez.</summary>
+    Online = 3
 }
 
 public enum TipDestination
@@ -54,7 +57,14 @@ public sealed partial class BillPayment
     public TenantId TenantId { get; private set; }
     public BranchId BranchId { get; private set; }
     public Guid BillId { get; private set; }
-    public PaymentMethod Method { get; private set; }
+    public PaymentMethod Method => IsOnline ? PaymentMethod.Online : RecordedMethod;
+
+    /// <summary>
+    /// Saklanan yöntem. Çevrim içi ödeme kart ödemesi olarak, <see cref="IsOnline"/> işaretiyle saklanır: Faz 16
+    /// öncesi sürüm de onu kart tahsilatı sayar ve gün sonu toplamı doğru kalır.
+    /// </summary>
+    public PaymentMethod RecordedMethod { get; private set; }
+    public bool IsOnline { get; private set; }
 
     /// <summary>Hesaba sayılan tutar; bahşiş dahil değildir.</summary>
     public long AmountMinorUnits { get; private set; }
@@ -117,7 +127,8 @@ public sealed partial class BillPayment
             TenantId = bill.TenantId,
             BranchId = bill.BranchId,
             BillId = bill.Id,
-            Method = method,
+            RecordedMethod = method == PaymentMethod.Online ? PaymentMethod.ExternalPos : method,
+            IsOnline = method == PaymentMethod.Online,
             AmountMinorUnits = amountMinorUnits,
             TipMinorUnits = tipMinorUnits,
             TipDestination = tipMinorUnits > 0 ? tipDestination : null,

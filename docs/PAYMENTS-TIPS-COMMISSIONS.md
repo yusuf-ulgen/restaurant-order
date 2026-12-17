@@ -10,7 +10,7 @@ Hesap alt sistemi birden fazla ödeme yöntemi, esnek hesap paylaşımı, isteğ
 | :--- | :--- | :--- | :--- |
 | Nakit | Fiziksel | `billing.payment.cash` yetkili roller tahsil eder; kasa sayım farkı gün sonunda raporlanır. Garsonda bu yetki yoktur. | Uygulandı (Faz 13) |
 | Harici POS terminali | Fiziksel kart | Yetkili personel ayrı banka terminalinin ödemesini kaydeder; garson `billing.payment.pos_card` ile yalnızca kendi masasındadır. | Uygulandı (Faz 13) |
-| Entegre dijital ağ geçidi | Çevrimiçi kart | Müşteri telefonundan Stripe/Iyzico gibi sağlayıcıyla öder. | `[Proposed / ADR Required]` |
+| Çevrim içi kart | Çevrimiçi kart | Müşteri telefonundan iyzico sayfasında öder; para restoranın kendi hesabına geçer ([ADR-0006](./adr/0006-online-payment-provider.md)). | Uygulandı (Faz 16) |
 | Oda / cari hesap | Hesaba borç | Müşteri cari hesabına veya otel odası hesabına kaydedilir. | `[Proposed / ADR Required]` |
 
 ## 3. Hesap Paylaşımı
@@ -40,19 +40,18 @@ Dijital ağ geçidinden geçen ödemelerde:
 Platform ücreti = (İşlem tutarı × Komisyon oranı %) + Sipariş başına sabit ücret
 ```
 
-Oran ve sabit ücret işletmenin planından gelir (Faz 15, SPAD-03). Nakit ve POS ödemesinden komisyon alınmaz; hesaplama çevrim içi ödemeyle (Faz 16) başlar.
+Oran ve sabit ücret, ödeme anında işletmenin planından alınır (SPAD-03). Nakit ve POS ödemesinden ve bahşişten komisyon alınmaz. Para restoranın kendi hesabına geçtiği için komisyon otomatik kesilmez; rapor edilir ve ayrıca faturalanır.
 
 ### 5.1. Muhasebe ve Mutabakat
 
-- Kesinleşen dijital ödeme için mevcut taslak iki alacak kaydı tanımlar:
-  - `credit`: İşletmeye ödenecek hesap; net = brüt - komisyon.
-  - `credit`: Platform gelir hesabı; komisyon tutarı.
+- Platform müşterinin parasını tutmadığı için işletmeye ödenecek hesap kaydı yoktur; yalnızca komisyon tutarı izlenir.
 - Komisyonlar abonelik anlaşmasına göre haftalık veya aylık olarak mutabakata bağlanır.
-- Bu metin muhasebe alt sisteminin uygulanmış olduğunu göstermez; defterin karşı borç kaydı ve iade modeli ödeme fazında kesinleştirilmelidir.
+- Komisyon faturalaması ve muhasebe kaydı uygulanmamıştır.
 
 ## 6. İade ve İptal Yönetimi
 
 - İade için yönetici PIN doğrulaması gerekir; garson iade yapamaz.
+- Çevrim içi ödeme iyzico üzerinden karta iade edilir ve hesaba ancak onaylanınca yazılır.
 - İade tek bir ödemeye bağlıdır, tam veya kısmi olabilir ve ödemenin kalan tutarını aşamaz. Ürüne göre alınmış ödeme tamamen iade edilirse ürünler yeniden ödenebilir.
 - Her iptal/iade değiştirilemez denetim kaydı üretir:
 

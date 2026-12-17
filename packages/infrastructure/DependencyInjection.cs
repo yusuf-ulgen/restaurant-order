@@ -94,6 +94,11 @@ public static class DependencyInjection
         });
         services.AddScoped<RestaurantOrder.Application.Platform.IPlatformService, RestaurantOrder.Infrastructure.Platform.PlatformService>();
         services.AddScoped<RestaurantOrder.Infrastructure.Platform.SuperAdminProvisioner>();
+        services.AddSingleton(new RestaurantOrder.Infrastructure.Billing.Online.OnlinePaymentOptions(configuration, environment));
+        services.AddHttpClient(RestaurantOrder.Infrastructure.Billing.Online.IyzicoGateway.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(25));
+        services.AddSingleton<RestaurantOrder.Application.Billing.IPaymentGateway, RestaurantOrder.Infrastructure.Billing.Online.IyzicoGateway>();
+        services.AddScoped<RestaurantOrder.Application.Billing.IOnlinePaymentService, RestaurantOrder.Infrastructure.Billing.Online.OnlinePaymentService>();
+        services.AddScoped<RestaurantOrder.Application.Billing.IPaymentAccountService, RestaurantOrder.Infrastructure.Billing.Online.PaymentAccountService>();
 
         // Distributed Redis Infrastructure
         services.AddSingleton<RestaurantOrder.Infrastructure.Redis.IRedisDatabaseProvider, RestaurantOrder.Infrastructure.Redis.StackExchangeRedisDatabaseProvider>();

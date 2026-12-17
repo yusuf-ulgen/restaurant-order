@@ -53,7 +53,7 @@ Tümü `/api/v1/platform` altındadır ve yalnızca Süper Admin'e açıktır.
 
 - İkinci doğrulama adımı (MFA) yoktur.
 - Özel etki alanı yönlendirmesi yoktur; bütün işletmeler ortak adresleri kullanır.
-- Plan ücreti için fatura veya tahsilat yoktur. Komisyon Faz 16'da başlar.
+- Plan ücreti için fatura veya tahsilat yoktur. Komisyon Faz 16'dan beri hesaplanır ([takip](./PHASE-16-TRACKER.md)).
 - İşletme kalıcı olarak kapatılamaz veya silinemez; yalnızca askıya alınır.
 - Bağlantı ve hata sayıları tek API örneğine aittir ve yeniden başlatmada sıfırlanır.
 - İlk yöneticinin daveti, Faz 14'teki gibi dış bildirim servisine bağlıdır ([Faz 14](./PHASE-14-TRACKER.md), Bölüm 5).

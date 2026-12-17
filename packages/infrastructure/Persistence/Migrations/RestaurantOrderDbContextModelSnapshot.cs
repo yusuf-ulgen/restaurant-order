@@ -1008,7 +1008,13 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("idempotency_key");
 
-                    b.Property<int>("Method")
+                    b.Property<bool>("IsOnline")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_online");
+
+                    b.Property<int>("RecordedMethod")
                         .HasColumnType("integer")
                         .HasColumnName("method");
 
@@ -1057,6 +1063,8 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_bill_payments_amount", "amount_minor_units > 0 AND tip_minor_units >= 0");
 
                             t.HasCheckConstraint("ck_bill_payments_method", "method IN (1, 2)");
+
+                            t.HasCheckConstraint("ck_bill_payments_online", "NOT is_online OR method = 2");
 
                             t.HasCheckConstraint("ck_bill_payments_tendered", "cash_tendered_minor_units IS NULL OR (method = 1 AND cash_tendered_minor_units >= amount_minor_units + tip_minor_units)");
 
@@ -1257,6 +1265,302 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_day_closings_sequence", "sequence_number >= 1");
                         });
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.OnlinePayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("AmountMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_minor_units");
+
+                    b.Property<Guid?>("BillPaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bill_payment_id");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("branch_id");
+
+                    b.Property<int>("CheckCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_count");
+
+                    b.Property<int>("CommissionBasisPoints")
+                        .HasColumnType("integer")
+                        .HasColumnName("commission_basis_points");
+
+                    b.Property<long>("CommissionFixedMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("commission_fixed_minor_units");
+
+                    b.Property<long>("CommissionMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("commission_minor_units");
+
+                    b.Property<DateTimeOffset?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at_utc");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("concurrency_token");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid>("DiningSessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dining_session_id");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at_utc");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("failure_code");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<DateTimeOffset?>("NextCheckAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_check_at_utc");
+
+                    b.Property<string>("PageUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("page_url");
+
+                    b.Property<string>("ProviderPaymentId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("provider_payment_id");
+
+                    b.Property<string>("ProviderToken")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("provider_token");
+
+                    b.Property<string>("ProviderTransactionId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("provider_transaction_id");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("request_fingerprint");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<long>("TipMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tip_minor_units");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BillPaymentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_online_payments_bill_payment");
+
+                    b.HasIndex("CompletedAtUtc")
+                        .HasDatabaseName("ix_online_payments_completed")
+                        .HasFilter("status = 4");
+
+                    b.HasIndex("NextCheckAtUtc")
+                        .HasDatabaseName("ix_online_payments_due")
+                        .HasFilter("next_check_at_utc IS NOT NULL");
+
+                    b.HasIndex("TenantId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_online_payments_idempotency_key");
+
+                    b.HasIndex("TenantId", "BranchId", "CreatedAtUtc")
+                        .HasDatabaseName("ix_online_payments_branch_created");
+
+                    b.HasIndex("TenantId", "BranchId", "DiningSessionId");
+
+                    b.ToTable("online_payments", "tenancy", t =>
+                        {
+                            t.HasCheckConstraint("ck_online_payments_amount", "amount_minor_units > 0 AND tip_minor_units >= 0 AND commission_minor_units BETWEEN 0 AND amount_minor_units");
+
+                            t.HasCheckConstraint("ck_online_payments_recorded", "(status = 4) = (bill_payment_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_online_payments_status", "status IN (1, 2, 3, 4, 5, 6, 7)");
+                        });
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.OnlineRefund", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("AmountMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_minor_units");
+
+                    b.Property<string>("AuthorizedByRole")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("authorized_by_role");
+
+                    b.Property<Guid>("AuthorizedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("authorized_by_user_id");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("branch_id");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("concurrency_token");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("failure_code");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("character varying(140)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<DateTimeOffset?>("NextCheckAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_check_at_utc");
+
+                    b.Property<Guid>("OnlinePaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("online_payment_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("RequestFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("request_fingerprint");
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requested_by_user_id");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<long>("TipMinorUnits")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tip_minor_units");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OnlinePaymentId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_online_refunds_pending")
+                        .HasFilter("status = 1");
+
+                    b.HasIndex("TenantId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_online_refunds_idempotency_key");
+
+                    b.ToTable("online_refunds", "tenancy", t =>
+                        {
+                            t.HasCheckConstraint("ck_online_refunds_amount", "amount_minor_units >= 0 AND tip_minor_units >= 0 AND amount_minor_units + tip_minor_units > 0");
+
+                            t.HasCheckConstraint("ck_online_refunds_status", "status IN (1, 2, 3) AND (status = 1) = (next_check_at_utc IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.PaymentAccount", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("ApiKeyHint")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)")
+                        .HasColumnName("api_key_hint");
+
+                    b.Property<string>("BillingAddress")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("billing_address");
+
+                    b.Property<string>("BillingCity")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("billing_city");
+
+                    b.Property<Guid>("ConcurrencyToken")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("concurrency_token");
+
+                    b.Property<string>("ProtectedApiKey")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
+                        .HasColumnName("protected_api_key");
+
+                    b.Property<string>("ProtectedSecretKey")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
+                        .HasColumnName("protected_secret_key");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("TenantId");
+
+                    b.ToTable("payment_accounts", "tenancy");
                 });
 
             modelBuilder.Entity("RestaurantOrder.Domain.Branches.Branch", b =>
@@ -4246,6 +4550,43 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_day_closings_branch");
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.OnlinePayment", b =>
+                {
+                    b.HasOne("RestaurantOrder.Domain.Billing.BillPayment", null)
+                        .WithMany()
+                        .HasForeignKey("BillPaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_online_payments_bill_payment");
+
+                    b.HasOne("RestaurantOrder.Domain.Floor.DiningSession", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "BranchId", "DiningSessionId")
+                        .HasPrincipalKey("TenantId", "BranchId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_online_payments_dining_session");
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.OnlineRefund", b =>
+                {
+                    b.HasOne("RestaurantOrder.Domain.Billing.OnlinePayment", null)
+                        .WithMany()
+                        .HasForeignKey("OnlinePaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_online_refunds_payment");
+                });
+
+            modelBuilder.Entity("RestaurantOrder.Domain.Billing.PaymentAccount", b =>
+                {
+                    b.HasOne("RestaurantOrder.Domain.Tenants.Tenant", null)
+                        .WithOne()
+                        .HasForeignKey("RestaurantOrder.Domain.Billing.PaymentAccount", "TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_accounts_tenant");
                 });
 
             modelBuilder.Entity("RestaurantOrder.Domain.Branches.Branch", b =>

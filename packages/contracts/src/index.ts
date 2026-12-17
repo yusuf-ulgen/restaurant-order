@@ -16,6 +16,7 @@ export * from './customer-orders';
 export * from './staff-orders';
 export * from './kds';
 export * from './billing';
+export * from './online-payments';
 export * from './printing';
 export * from './staff';
 export * from './reporting';

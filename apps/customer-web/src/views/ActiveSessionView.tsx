@@ -18,6 +18,7 @@ import { OrderHistorySheet } from '../components/cart/OrderHistorySheet';
 import { ActiveOrderStatusCard } from '../components/cart/ActiveOrderStatusCard';
 import { runtimeMenuApi } from '../api/runtimeMenuApi';
 import { customerOrderApi } from '../api/customerOrderApi';
+import { takeReturnedPaymentId } from '../api/onlinePaymentApi';
 import { useCustomerSessionRealtime } from '../realtime/useCustomerSessionRealtime';
 
 export interface ActiveSessionViewProps {
@@ -39,7 +40,8 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
   const [isSuccessOpen, setIsSuccessOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [isBillOpen, setIsBillOpen] = useState(false);
+  const [returnedPaymentId] = useState(takeReturnedPaymentId);
+  const [isBillOpen, setIsBillOpen] = useState(returnedPaymentId !== null);
   const [lastPlacedOrder, setLastPlacedOrder] = useState<CustomerOrderResponseDto | null>(null);
   const [activeOrders, setActiveOrders] = useState<CustomerOrderResponseDto[]>([]);
   const [orderRefreshKey, setOrderRefreshKey] = useState(0);
@@ -266,7 +268,7 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
         onBrowseMenu={() => setActiveTab('menu')}
       />
 
-      <CustomerBillSheet isOpen={isBillOpen} onClose={() => setIsBillOpen(false)} onSessionExpired={onLeaveSession} revision={orderRefreshKey} />
+      <CustomerBillSheet isOpen={isBillOpen} onClose={() => setIsBillOpen(false)} onSessionExpired={onLeaveSession} revision={orderRefreshKey} returnedPaymentId={returnedPaymentId} />
 
       {/* Order History Bottom Sheet (Phase 8.4) */}
       <OrderHistorySheet

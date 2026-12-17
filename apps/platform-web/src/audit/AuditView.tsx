@@ -24,6 +24,7 @@ const EVENT_LABELS: Record<string, string> = {
   pin_changed: 'PIN değişti',
   bill_discount_changed: 'Hesap indirimi değişti',
   branch_settings_updated: 'Şube ayarları değişti',
+  payment_account_updated: 'iyzico hesabı değişti',
 };
 
 /** Ayrıntı JSON'unu okunur tek satıra çevirir. */

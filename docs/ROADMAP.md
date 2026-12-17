@@ -57,7 +57,7 @@ Faz 12: Yazıcı sistemi            [Tamamlandı — birleştirme koşulu tam ye
 Faz 13: Hesap, bölüşme ve bahşiş  [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 14: Admin ve analitik         [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 15: Süper Admin               [Tamamlandı — birleştirme koşulu tam yeşil CI]
-Faz 16: Ödeme entegrasyonları     [Planlandı — kod yok, ADR-0006 gerekli]
+Faz 16: Ödeme entegrasyonları     [Kod tamamlandı — gerçek iyzico denemesi açık]
 Faz 17: Production yayını         [Planlandı — Blue/Green motoru hazır]
 ```
 
@@ -234,13 +234,14 @@ Ayrıntı, kanıt ve bilinen sınırlar: [Faz 15 takibi](./PHASE-15-TRACKER.md).
 - [ ] Özel etki alanları; DNS ve sertifika yönetimi gerektirir.
 - [ ] Plan ücreti faturalaması ve komisyon tahsilatı; çevrim içi ödemeyle birlikte ele alınır (Aşama 16).
 
-### Aşama 16: Ödemeler (Durum: Planlandı — kod yok)
-- Mevcut temel: `OnlinePayments` özellik bayrağı (varsayılan kapalı), `billing.payment.cash` / `billing.payment.pos_card` / `billing.refund.authorize` anahtarları, Idempotency-Key deseni (sipariş çekirdeği).
-- Ön koşul: ADR-0006 `PROPOSED` ve dosyası yok — sağlayıcı seçimi (Stripe / Iyzico) ve PCI kapsamı [ADR Gerekli]. Faz 13 `Bill` modeli hazır; R07 ve ADR-0014 onayı bekleniyor.
-- [ ] Çoklu sağlayıcılı ödeme ağ geçidi entegrasyonu (Stripe, Iyzico) ([ADR-0006](./adr/README.md)).
-- [ ] Tüm finansal ödeme uç noktalarında Idempotency anahtar uygulaması.
-- [ ] POS kart okuyucu entegrasyonu ve yazar kasa mutabakatı.
-- [ ] İade iş akışları ve kısmi ödeme mutabakatları.
+### Aşama 16: Ödemeler (Durum: Kod tamamlandı — gerçek iyzico ile deneme açık)
+Ayrıntı, kanıt ve bilinen sınırlar: [Faz 16 takibi](./PHASE-16-TRACKER.md). Karar: iyzico, restoranın kendi hesabıyla ([ADR-0006](./adr/0006-online-payment-provider.md)).
+- [x] iyzico ile telefondan kart ödemesi, bahşiş ve kısmi ödeme.
+- [x] Ödeme uçlarında Idempotency anahtarı ve belirsiz sonuç için mutabakat.
+- [x] Karta tam ve kısmi iade; geç gelen ödemenin otomatik geri gönderilmesi.
+- [x] Plan komisyonunun hesaplanması ve raporlanması.
+- [ ] Gerçek iyzico deneme ortamında doğrulama (restoran hesabı gerekir).
+- [ ] Stripe, POS kart okuyucu ve yazar kasa entegrasyonu: kapsam dışı bırakıldı, gerekirse ayrı iş olarak ele alınır.
 
 ### Aşama 17: Üretime Çıkış (Durum: Planlandı)
 - Mevcut temel: Blue/Green orkestratörü ve testleri, `compose.staging.yml` / `compose.prod.blue.yml` / `compose.prod.green.yml`, ingress, migrasyon araçları, sürüm manifesti şeması, [Blue/Green kılavuzu](./BLUE-GREEN-RUNBOOK.md) ve [olay müdahalesi](./INCIDENT-RESPONSE.md).
@@ -275,7 +276,7 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 | 13 | Tamamlandı (Issue #31) | Hesap motoru, tahsilat, gün sonu ve testleri; birleştirme tam yeşil CI ile yapılır. |
 | 12 | Tamamlandı (Issue #33) | Yazıcılar, şube köprüsü, kuyruk ve testleri; gerçek yazıcıyla deneme açık. |
 | 15 | Tamamlandı (Issue #38) | Ayrı Süper Admin uygulaması ve testleri; birleştirme tam yeşil CI ile yapılır. |
-| 16 | Başlanmadı | Yalnızca özellik bayrakları, plan komisyon oranı ve tasarım belgeleri var. |
+| 16 | Kod tamamlandı (Issue #40) | iyzico ödeme, iade, mutabakat ve testleri; gerçek iyzico denemesi açık. |
 | 14 | Tamamlandı (Issue #36) | Personel dizini, kontrol paneli, raporlar ve testleri; birleştirme tam yeşil CI ile yapılır. |
 | 17 | Başlanmadı | Dağıtım motoru ve compose dosyaları hazır; gerçek ortam yok. |
 
@@ -302,6 +303,7 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 4. **Faz 13 hesap motoru** ([takip](./PHASE-13-TRACKER.md)) ve **Faz 12 yazdırma** ([takip](./PHASE-12-TRACKER.md)): Tamamlandı.
 5. **Faz 14 kalan ekranlar:** Tamamlandı ([takip](./PHASE-14-TRACKER.md)).
 6. **Faz 15 Süper Admin:** Tamamlandı ([takip](./PHASE-15-TRACKER.md)).
-7. **Faz 16 ödeme entegrasyonları**, **Faz 17 production yayını**.
+7. **Faz 16 iyzico ile ödeme:** Kod tamamlandı ([takip](./PHASE-16-TRACKER.md)); gerçek iyzico denemesi açık.
+8. **Faz 17 production yayını**.
 
 Fazlar arası devreden açıklar: R06 (TypeScript sözleşmelerinin OpenAPI'den üretimi ve CI sapma denetimi), R07, R09, R10, R11 ve R13 — ayrıntı [inceleme listesinde](./REVIEW-BACKLOG.md).

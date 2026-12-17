@@ -59,13 +59,19 @@ public sealed partial class PlatformService
             SELECT tenant_id AS "TenantId", tenant_name AS "TenantName", currency AS "Currency", bill_count AS "BillCount", volume_minor_units AS "VolumeMinorUnits"
             FROM platform.tenant_volumes({Session(actor)}, {from}, {to})
             """).ToListAsync(ct));
+        var commissions = await GuardAsync(() => db.Database.SqlQuery<TenantCommissionDto>($"""
+            SELECT tenant_id AS "TenantId", tenant_name AS "TenantName", currency AS "Currency", payment_count AS "PaymentCount",
+                volume_minor_units AS "VolumeMinorUnits", commission_minor_units AS "CommissionMinorUnits"
+            FROM platform.tenant_commissions({Session(actor)}, {from}, {to})
+            """).ToListAsync(ct));
         var fees = (await ListPlansAsync(actor, ct))
             .GroupBy(p => p.Currency)
             .Select(g => new CurrencyAmountDto(g.Key, g.Sum(p => p.MonthlyFeeMinorUnits * p.ActiveTenants)))
             .OrderBy(a => a.Currency, StringComparer.Ordinal).ToList();
         return new PlatformRevenueDto(
             start.ToString("yyyy-MM", CultureInfo.InvariantCulture), fees,
-            volumes.OrderBy(v => v.Currency, StringComparer.Ordinal).ThenByDescending(v => v.VolumeMinorUnits).ToList());
+            volumes.OrderBy(v => v.Currency, StringComparer.Ordinal).ThenByDescending(v => v.VolumeMinorUnits).ToList(),
+            commissions.OrderBy(v => v.Currency, StringComparer.Ordinal).ThenByDescending(v => v.CommissionMinorUnits).ToList());
     }
 
     public async Task<AuditPageDto> SearchAuditAsync(PlatformActor actor, AuditQuery query, CancellationToken ct = default)

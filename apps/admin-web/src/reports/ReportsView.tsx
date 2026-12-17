@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Card, FormField, Input, Spinner, DataTable, StatTile, tileGrid } from '@restaurant-order/ui';
-import { BranchSalesDto, DayClosingDto, SalesReportDto, StaffMemberDto } from '@restaurant-order/contracts';
+import { BranchSalesDto, DayClosingDto, SalesReportDto, StaffMemberDto, PAYMENT_METHOD_LABELS } from '@restaurant-order/contracts';
 import { apiRequest } from '../apiRequest';
 import { useAuth } from '../auth/AuthContext';
 import { formatCurrency } from '../catalog/currencyUtils';
@@ -8,7 +8,6 @@ import { useAdminConfig } from '../config/AdminConfigContext';
 import { DateRange, PRESETS, rangeError, toCsv } from './reportData';
 import { DailyChart, HourlyChart, TopItemsTable } from './SalesPanels';
 
-const methodName = (method: string) => (method === 'Cash' ? 'Nakit' : 'Kart (POS)');
 
 const SalesSection: React.FC<{ report: SalesReportDto; branchName: string }> = ({ report, branchName }) => {
   const money = (v: number) => formatCurrency(v, report.currency);
@@ -45,7 +44,7 @@ const SalesSection: React.FC<{ report: SalesReportDto; branchName: string }> = (
       <Card padding="md">
         <DataTable
           caption="Tahsilat" head={['Yöntem', 'Adet', 'Tahsilat', 'Bahşiş', 'İade']}
-          rows={report.payments.map((p) => [methodName(p.method), String(p.paymentCount), money(p.collectedMinorUnits), money(p.tipsMinorUnits), money(p.refundedMinorUnits + p.refundedTipsMinorUnits)])}
+          rows={report.payments.map((p) => [PAYMENT_METHOD_LABELS[p.method], String(p.paymentCount), money(p.collectedMinorUnits), money(p.tipsMinorUnits), money(p.refundedMinorUnits + p.refundedTipsMinorUnits)])}
         />
         <p style={{ marginBottom: 0, fontSize: 'var(--ro-font-size-sm)', color: 'var(--ro-color-text-secondary)' }}>Satış masanın kapandığı, tahsilat ödemenin alındığı güne yazılır; gün dönümünde ikisi farklı olabilir.</p>
       </Card>
@@ -76,7 +75,7 @@ const DayClosings: React.FC<{ closings: DayClosingDto[]; staff: StaffMemberDto[]
                   ['Vergi', money(c.report.taxMinorUnits)],
                   ['Servis ücreti', money(c.report.serviceChargeMinorUnits)],
                   ['Toplam satış', money(c.report.totalSalesMinorUnits)],
-                  ...c.report.payments.map((p) => [`${methodName(p.method)} net tahsilat`, money(p.netMinorUnits)]),
+                  ...c.report.payments.map((p) => [`${PAYMENT_METHOD_LABELS[p.method]} net tahsilat`, money(p.netMinorUnits)]),
                   ...c.report.waiterTips.map((t) => [`Bahşiş · ${name(t.staffUserId)}`, money(t.tipsMinorUnits)]),
                   ...c.report.tipPoolShares.map((s) => [`Havuz payı · ${name(s.staffUserId)}`, money(s.amountMinorUnits)]),
                   ...(c.report.cash ? [['Kasa farkı', money(c.report.cash.differenceMinorUnits)]] : []),

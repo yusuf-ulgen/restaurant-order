@@ -23,6 +23,12 @@ export default defineConfig({
   },
   webServer: [
     {
+      command: 'node fake-iyzico.mjs',
+      url: 'http://127.0.0.1:5090/health',
+      reuseExistingServer: !process.env.CI,
+      timeout: 15 * 1000,
+    },
+    {
       command: 'dotnet run --project ../../apps/api --no-launch-profile',
       stdout: 'pipe',
       url: `${API_BASE_URL}/health/live`,
@@ -38,6 +44,8 @@ export default defineConfig({
         QrSecurity__CurrentKeyId: 'k1',
         QrSecurity__Keys__k1: SHARED_QR_KEY,
         SUPER_ADMIN_EMAILS: 'platform-e2e@example.test',
+        IYZICO_TEST_BASE_URL: 'http://127.0.0.1:5090',
+        ONLINE_PAYMENT_CHECK_SECONDS: '2',
       },
     },
     {

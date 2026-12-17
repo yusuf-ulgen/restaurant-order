@@ -12,7 +12,8 @@ Uyumluluk kapsamını sınırlamak için:
 
 1. Platform ham kart numarasını (PAN), son kullanma tarihini veya CVV/CVC'yi **asla almaz, işlemez veya saklamaz**.
 2. Dijital ödemeler, sertifikalı PCI-DSS Level 1 sağlayıcının istemci tokenlaştırması, iframe veya barındırılan/yönlendirilen alanlarını kullanır (Stripe, Iyzico gibi).
-3. Harici fiziksel POS kart yetkilendirmesini kendi yapar; sistem yalnızca işlem onay kodu ve tutarı kaydeder.
+3. Müşteri kartını yalnızca iyzico sayfasında girer. Restoranların iyzico anahtarları AES-256-GCM ile, işletme kimliğine bağlı şifrelenir ve geri gösterilmez. Müşterinin adı, e-postası ve telefonu iyzico'ya iletilir, saklanmaz ve günlüğe yazılmaz.
+4. Harici fiziksel POS kart yetkilendirmesini kendi yapar; sistem yalnızca işlem onay kodu ve tutarı kaydeder.
 
 ## 3. OWASP Top 10 Önlemleri
 

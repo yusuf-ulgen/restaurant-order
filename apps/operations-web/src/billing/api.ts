@@ -33,6 +33,9 @@ const ERROR_MESSAGES: Record<string, string> = {
   BILLING_FEATURE_DISABLED: 'Bu özellik şubede kapalı.',
   DAY_HAS_NO_ACTIVITY: 'Son kapanıştan bu yana raporlanacak işlem yok.',
   BILL_MIXED_CURRENCY: 'Farklı para birimleri birlikte raporlanamaz.',
+  ONLINE_PAYMENT_UNAVAILABLE: 'iyzico hesabı bağlı değil; iade gönderilemedi.',
+  PAYMENT_PROVIDER_REJECTED: 'iyzico iadeyi kabul etmedi. Para hareketi olmadı; tutarı kontrol edip yeniden deneyin.',
+  PAYMENT_PROVIDER_UNCERTAIN: 'İade iyzico’ya gönderildi ama yanıt gelmedi. Otomatik kontrol ediliyor; tekrar iade yapmayın.',
 };
 
 /** Sunucu ayrıntıları İngilizce olduğundan bilinen kodları personelin anlayacağı metne çevirir. */

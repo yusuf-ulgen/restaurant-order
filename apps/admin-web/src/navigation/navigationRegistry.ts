@@ -11,6 +11,7 @@ export type NavigationRegistryId =
   | 'staff'
   | 'menu'
   | 'tables'
+  | 'online-payments'
   | 'printers'
   | 'reports';
 
@@ -132,6 +133,16 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
     requiredPermission: 'branch.configuration.manage',
     allowedRoles: ['RestaurantAdmin', 'BranchManager'],
     href: '#/settings/features',
+  },
+  'online-payments': {
+    id: 'online-payments',
+    defaultLabel: 'Çevrim İçi Ödeme',
+    defaultSection: 'settings',
+    defaultOrder: 5,
+    defaultDisabled: false,
+    requiredPermission: 'reports.branch.revenue',
+    allowedRoles: ['RestaurantAdmin', 'BranchManager'],
+    href: '#/settings/online-payments',
   },
   printers: {
     id: 'printers',

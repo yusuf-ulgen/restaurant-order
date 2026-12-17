@@ -89,7 +89,7 @@ public class ReportingIntegrationTests(TestcontainersFixture fixture) : IClassFi
         Assert.Equal(4000, report.Hours.Sum(h => h.TotalSalesMinorUnits));
         Assert.Equal((2, 24), (report.Days.Count, report.Hours.Count));
         Assert.Equal([("Kola", 4, 2000L), ("Burger", 2, 2000L)], report.TopItems.Select(i => (i.ItemName, i.Quantity, i.ListAmountMinorUnits)));
-        Assert.Equal([("Cash", 1, 4000L, 100L), ("ExternalPos", 1, 100L, 0L)],
+        Assert.Equal([("Cash", 1, 4000L, 100L), ("ExternalPos", 1, 100L, 0L), ("Online", 0, 0L, 0L)],
             report.Payments.Select(p => (p.Method, p.PaymentCount, p.CollectedMinorUnits, p.RefundedMinorUnits)));
 
         // 10 Mart 23:30 ve 11 Mart 00:30 (İstanbul), UTC'de aynı gündür; şube takviminde ayrı günlere düşer.

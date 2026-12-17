@@ -59,13 +59,16 @@ public sealed record SubscriptionPlanDto(
 
 public sealed record TenantVolumeDto(Guid TenantId, string TenantName, string Currency, int BillCount, long VolumeMinorUnits);
 
+public sealed record TenantCommissionDto(Guid TenantId, string TenantName, string Currency, int PaymentCount, long VolumeMinorUnits, long CommissionMinorUnits);
+
 public sealed record CurrencyAmountDto(string Currency, long AmountMinorUnits);
 
 /// <summary>
 /// Bir ayın platform özeti. <c>MonthlyPlanFees</c> etkin işletmelerin bugünkü planlarına göre aylık toplamdır; fatura
-/// değildir. <c>Volumes</c> kapanan hesapların tutarıdır; komisyon yalnızca çevrim içi ödemeden alınacağı için hesaplanmaz.
+/// değildir. <c>Volumes</c> kapanan hesapların tutarıdır. <c>Commissions</c> o ay alınan çevrim içi ödemelerin, iadeler
+/// düşülmüş komisyonudur.
 /// </summary>
-public sealed record PlatformRevenueDto(string Month, IReadOnlyList<CurrencyAmountDto> MonthlyPlanFees, IReadOnlyList<TenantVolumeDto> Volumes);
+public sealed record PlatformRevenueDto(string Month, IReadOnlyList<CurrencyAmountDto> MonthlyPlanFees, IReadOnlyList<TenantVolumeDto> Volumes, IReadOnlyList<TenantCommissionDto> Commissions);
 
 public sealed record AuditQuery(Guid? TenantId, string? Actor, string? EventType, DateTimeOffset? Before, Guid? BeforeId);
 

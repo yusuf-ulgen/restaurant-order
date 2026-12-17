@@ -25,7 +25,7 @@ const FEATURE_CATALOG: { key: string; label: string; description: string; phase:
   { key: 'CustomerServiceRequests', label: 'Garson Çağırma & Hizmet Talebi', description: 'Müşterilerin garson veya hesap çağırma talepleri gönderebilmesi.', phase: 'Aktif' },
   { key: 'Tips', label: 'Bahşiş Modülü', description: 'Personelin tahsilat sırasında bahşiş kaydetmesi ve gün sonunda dağıtım.', phase: 'Aktif (Varsayılan Kapalı)' },
   { key: 'SplitBilling', label: 'Hesap Bölme', description: 'Masada veya kasada hesabı eşit, ürüne göre veya özel tutarla bölerek ödeme.', phase: 'Aktif (Varsayılan Kapalı)' },
-  { key: 'OnlinePayments', label: 'Online / Sanal POS Ödemeleri', description: 'QR veya web üzerinden doğrudan kredi kartıyla ödeme alma (Faz 16).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },
+  { key: 'OnlinePayments', label: 'Online / Sanal POS Ödemeleri', description: 'Müşterinin hesabı telefondan kartla ödemesi. Önce Çevrim İçi Ödeme ekranından iyzico hesabınızı bağlayın.', phase: 'Aktif (Varsayılan Kapalı)' },
   { key: 'KitchenDisplay', label: 'Mutfak KDS Ekranı', description: 'Mutfak ekranı kullanılıyorsa açık kalmalıdır. Kapalıyken garson, mutfak ürünlerini hazır işaretlenmesini beklemeden servis edebilir.', phase: 'Aktif' },
   { key: 'BarDisplay', label: 'Bar KDS Ekranı', description: 'Bar ekranı kullanılıyorsa açık kalmalıdır. Kapalıyken garson, bar ürünlerini hazır işaretlenmesini beklemeden servis edebilir.', phase: 'Aktif' },
   { key: 'Reservations', label: 'Masa Rezervasyonu', description: 'Müşteri veya personel tarafından masa ayırtma özellikleri (Faz 14).', phase: 'Gelecek Faz (Varsayılan Kapalı)' },

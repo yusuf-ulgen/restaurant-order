@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Button, FormField, Input, Select } from '@restaurant-order/ui';
-import { BillDto, PaymentMethod, RecordPaymentRequest, TipDestination } from '@restaurant-order/contracts';
+import { BillDto, ManualPaymentMethod, RecordPaymentRequest, TipDestination } from '@restaurant-order/contracts';
 import { formatMoney, nextEqualShare, parseMoney, percentOf } from './money';
 
 type Mode = 'full' | 'equal' | 'items' | 'custom';
 
 export interface PaymentFormProps {
   bill: BillDto;
-  methods: PaymentMethod[];
+  methods: ManualPaymentMethod[];
   isBusy: boolean;
   /** `true` dönerse ödeme kaydedilmiştir ve form sıfırlanır. */
   onSubmit: (request: RecordPaymentRequest) => Promise<boolean>;
@@ -17,7 +17,7 @@ const TIP_PERCENTAGES = [5, 10, 15, 20];
 const row: React.CSSProperties = { display: 'flex', gap: '8px', flexWrap: 'wrap' };
 
 export const PaymentForm: React.FC<PaymentFormProps> = ({ bill, methods, isBusy, onSubmit }) => {
-  const [selectedMethod, setMethod] = useState<PaymentMethod | null>(null);
+  const [selectedMethod, setMethod] = useState<ManualPaymentMethod | null>(null);
   const [mode, setMode] = useState<Mode>('full');
   const [people, setPeople] = useState(2);
   const [quantities, setQuantities] = useState<Record<string, number>>({});

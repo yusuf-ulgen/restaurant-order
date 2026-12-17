@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge, Button, Spinner } from '@restaurant-order/ui';
-import { BillDto, BillPaymentDto, DiningSessionDto, PaymentMethod, UserPrincipalDto } from '@restaurant-order/contracts';
+import { BillDto, BillPaymentDto, DiningSessionDto, ManualPaymentMethod, PAYMENT_METHOD_LABELS, UserPrincipalDto } from '@restaurant-order/contracts';
 import { applyDiscount, billingErrorMessage, claimSession, closeSession, fetchBill, recordPayment, refundPayment } from './api';
 import { ManagerActionForm } from './ManagerActionForm';
 import { PaymentForm } from './PaymentForm';
@@ -95,7 +95,7 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
   const money = (value: number) => formatMoney(value, bill.currency);
   const isManager = MANAGER_ROLES.includes(role);
   const isOwnTable = !!staffUser && bill.assignedWaiterId === staffUser.userId;
-  const methods: PaymentMethod[] =
+  const methods: ManualPaymentMethod[] =
     isManager || role === 'Cashier' ? ['Cash', 'ExternalPos'] : role === 'Waiter' && isOwnTable ? ['ExternalPos'] : [];
   const canClose = bill.balanceMinorUnits === 0 && bill.unservedItemCount === 0;
   const closeForm = () => setOpenForm(null);
@@ -137,7 +137,7 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
             return (
               <li key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '4px 0' }}>
                 <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                  {p.method === 'Cash' ? 'Nakit' : 'Kart'} {money(p.amountMinorUnits)}
+                  {PAYMENT_METHOD_LABELS[p.method]} {money(p.amountMinorUnits)}
                   {p.tipMinorUnits > 0 && ` + ${money(p.tipMinorUnits)} bahşiş`}
                   {p.changeMinorUnits > 0 && ` · para üstü ${money(p.changeMinorUnits)}`}
                   {p.reference && ` · ${p.reference}`}

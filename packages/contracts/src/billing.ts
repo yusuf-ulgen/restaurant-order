@@ -1,5 +1,10 @@
 export type BillStatus = 'Open' | 'PartiallyPaid' | 'Paid' | 'Voided';
-export type PaymentMethod = 'Cash' | 'ExternalPos';
+export type PaymentMethod = 'Cash' | 'ExternalPos' | 'Online';
+
+/** Personelin elle kaydedebildiği yöntemler. Çevrim içi ödemeyi yalnızca sunucu, sağlayıcı onayından sonra yazar. */
+export type ManualPaymentMethod = Exclude<PaymentMethod, 'Online'>;
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = { Cash: 'Nakit', ExternalPos: 'Kart (POS)', Online: 'Çevrim içi kart' };
 export type TipDestination = 'Waiter' | 'Pool';
 export type BillDiscountType = 'None' | 'Percent' | 'Amount';
 
@@ -86,7 +91,7 @@ export interface CustomerBillDto {
 }
 
 export interface RecordPaymentRequest {
-  method: PaymentMethod;
+  method: ManualPaymentMethod;
   amountMinorUnits: number;
   tipMinorUnits?: number;
   tipDestination?: TipDestination | null;
