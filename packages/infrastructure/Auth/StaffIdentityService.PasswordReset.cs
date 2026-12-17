@@ -11,6 +11,9 @@ namespace RestaurantOrder.Infrastructure.Auth;
 
 public sealed partial class StaffIdentityService
 {
+    private const int MaxResetRequestsPerWindow = 3;
+    private static readonly TimeSpan ResetRequestWindow = TimeSpan.FromMinutes(15);
+
     public async Task<string?> RequestPasswordResetAsync(
         RequestPasswordResetCommand command,
         CancellationToken ct = default)
@@ -71,6 +74,15 @@ public sealed partial class StaffIdentityService
 
         try
         {
+            // Uç herkese açıktır: sınır olmadan birinin posta kutusu bu adresten doldurulabilirdi. Yanıt değişmez, sınır dışarıdan anlaşılmaz.
+            var userId = UserId.From(lookupUser.UserId);
+            var windowStart = now - ResetRequestWindow;
+            if (await _dbContext.PasswordResetTokens.CountAsync(t => t.UserId == userId && t.CreatedAtUtc >= windowStart, ct) >= MaxResetRequestsPerWindow)
+            {
+                _logger.LogWarning("Password reset request ignored: the account reached its limit of {Limit} in {Minutes} minutes.", MaxResetRequestsPerWindow, ResetRequestWindow.TotalMinutes);
+                return null;
+            }
+
             var resetToken = PasswordResetToken.Create(tenantId, UserId.From(lookupUser.UserId), tokenHash, DefaultResetTtl, now);
             _dbContext.PasswordResetTokens.Add(resetToken);
 

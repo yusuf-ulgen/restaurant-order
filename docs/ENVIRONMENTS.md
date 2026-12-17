@@ -33,6 +33,8 @@ geliştirme: ortak entegrasyon; staging: üretim benzeri sentetik ortam;
 
 ### 2.1. Ortam Değişkeni Sözleşme Referansı
 
+Üretim dosyası elle yazılmaz; [`init-env.mjs`](./runbooks/production-setup.md) sırlarıyla birlikte üretir.
+
 | Değişken Adı | Amaç | Gerekli | Gizli | Örnek / Varsayılan |
 | :--- | :--- | :--- | :--- | :--- |
 | `NODE_ENV` | Çalışma zamanı ortamı modu | Hepsi | Hayır | `development` / `production` |
@@ -64,6 +66,14 @@ geliştirme: ortak entegrasyon; staging: üretim benzeri sentetik ortam;
 | `GOOGLE_APPLICATION_CREDENTIALS` | Yerelde gerekiyorsa güvenilir, depo dışı ADC dosyasının yolu | Yönetilen ADC yoksa | Dosya içeriği gizlidir | Git'e veya imaja eklenmez |
 | `NOTIFICATION_ENCRYPTION_KEY` | 256-bit AES-GCM Giden kutusu verisi şifreleme anahtarı | Staging, Production | Evet | `[Secured in Secret Manager]` |
 | `WEBHOOK_NOTIFICATION_URL` | Giden HTTPS bildirim teslimi için uç nokta. E-postayı yazan sistem bağlantıyı `https://<yönetim-adresi>/#/accept-invitation?token=…` ve `/#/reset-password?token=…` biçiminde kurar | Staging, Production | Hayır | `https://notifications.internal/webhook` |
+| `SMTP_HOST`, `SMTP_PORT` | E-posta sunucusu ve STARTTLS portu. `SMTP_HOST` doluysa webhook kullanılmaz | Staging, Production (webhook yoksa) | Hayır | `smtp.ornek.com`, `587` |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | E-posta hesabı; birlikte verilir | Sağlayıcı istiyorsa | Evet | `[Secured in Secret Manager]` |
+| `SMTP_FROM`, `SMTP_FROM_NAME` | Gönderen adres ve ad | SMTP ile | Hayır | `noreply@ornek.com` |
+| `ADMIN_WEB_URL` | Davet ve parola bağlantılarının açıldığı `https` adresi | SMTP ile | Hayır | `https://admin.ornek.com` |
+| `MIGRATION_DATABASE_URL` | Geçiş sahibi hesabı; yalnızca `migrate` komutuna verilir | Yayın hattı | Evet | Depo dışı secret |
+| `DEPLOY_REDIS_URL` | Redis'in sunucudan görünen adresi; yayın betikleri okur | Yayın hattı | Evet | `127.0.0.1:6379,password=…` |
+| `RELEASE_MANIFEST`, `OBSERVE_SECONDS` | Sürüm bildirimi yolu ve geçiş sonrası gözlem süresi | İsteğe bağlı | Hayır | `release-manifest.json`, `60` |
+| `BACKUP_DIR`, `BACKUP_KEEP`, `ALERT_WEBHOOK_URL` | Yedek klasörü, saklanan yedek sayısı ve alarm adresi | Yayın hattı | Alarm adresi evet | `backups`, `14` |
 | `WEBHOOK_NOTIFICATION_SECRET` | HMAC-SHA256 imza sırrı (min 32 karakterler) | Staging, Production | Evet | `[Secured in Secret Manager]` |
 | `FORWARDED_HEADERS_ENABLED` | Ters proxy iletilen başlıkları etkinleştir | İsteğe bağlı | Hayır | `false` / `true` |
 | `FORWARDED_HEADERS_KNOWN_PROXIES` | Güvenilir ters proxy IP'leri (virgülle ayrılmış)| Staging, Production (etkinse) | Hayır | `192.0.2.1` |

@@ -90,7 +90,7 @@ export const CustomerAppShell: React.FC<CustomerAppShellProps> = ({
 
   const headerSubtitle = currentDisplaySession
     ? `Masa ${currentDisplaySession.tableNumber} • ${currentDisplaySession.tableName}`
-    : 'Masa 04 • Giriş Salonu';
+    : 'Masa seçilmedi';
 
   const isSessionActive = status === 'active' || Boolean(welcomeSession);
 
@@ -102,13 +102,13 @@ export const CustomerAppShell: React.FC<CustomerAppShellProps> = ({
         subtitle: <p className="subtitle">{headerSubtitle}</p>,
         actions: (
           <Badge variant={isSessionActive ? 'success' : 'neutral'}>
-            {isSessionActive ? 'Oturum Açık' : 'Açık Oturum'}
+            {isSessionActive ? 'Oturum Açık' : 'Oturum Yok'}
           </Badge>
         ),
       }}
       footer={{
         copyright: '© 2026 Restaurant Order',
-        businessText: currentDisplaySession?.tableName || 'Giriş Salonu',
+        businessText: currentDisplaySession?.tableName,
       }}
     >
       {children}

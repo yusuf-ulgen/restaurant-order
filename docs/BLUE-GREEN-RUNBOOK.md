@@ -57,14 +57,14 @@ Tüm operasyon komutları **varsayılan olarak prova modunda** çalışır. Aç�
 
 ### 3.1. Komple İşlem Hattı (Orkestratör)
 
+İlk kurulum ve sürüm hazırlama [üretim kurulum rehberindedir](./runbooks/production-setup.md). Komutlar sunucuda, `.env.production` ile çalışır:
+
 ```bash
-# Güvenli prova denetimi (her dağıtım öncesinde önerilir)
+# Hiçbir şeyi değiştirmeyen deneme
 pnpm blue-green:check
-# Doğrudan çalıştırma:
-node scripts/blue-green/orchestrator.mjs --dry-run
 
 # Canlı üretimde çalıştırma (operatör onayı gerekir)
-node scripts/blue-green/orchestrator.mjs --execute --confirm-cutover
+node --env-file=.env.production scripts/blue-green/orchestrator.mjs --execute --confirm-cutover
 ```
 
 ### 3.2. Bireysel Komuta Sınırları
@@ -73,14 +73,16 @@ node scripts/blue-green/orchestrator.mjs --execute --confirm-cutover
 | :--- | :--- | :--- |
 | **1. Ön kontrol** | `node scripts/blue-green/preflight.mjs` | Yuvaları, dosyaları oluşturmayı ve görüntü özetini doğrular |
 | **2. Yapılandırma Doğrulama**| `node scripts/blue-green/config-validate.mjs` | Ortam sözleşmelerini ve güvenlik kurallarını doğrular |
-| **3. Geçiş Kontrolü**| `node scripts/blue-green/migration-check.mjs` | Genişlet–Taşı–Daralt uyumluluğunu doğrular |
-| **4. Etkin Değil'i Dağıt**| `node scripts/blue-green/deploy-inactive.mjs` | Boşta kalan yuva kaplarını başlatır (varsayılan deneme çalıştırması) |
-| **5. Sağlık Kontrolü** | `node scripts/blue-green/health-check.mjs` | Problar `/health/live` ve `/health/ready` |
-| **6. Isınma** | `node scripts/blue-green/warmup.mjs` | Isınmak için uç noktaları çalıştırır JIT & bağlantı havuzları |
-| **7. Temel İşlev Testi** | `node scripts/blue-green/smoke.mjs` | Aday yuvada veri değiştirmeyen temel işlev testleri yapar |
-| **8. Geçiş** | `node scripts/blue-green/cutover.mjs --confirm-cutover` | Canlı trafiği yukarı yönde yeni yuvaya kaydırır |
-| **9. Gözlemle** | `node scripts/blue-green/observe.mjs` | Geçiş sonrası metrikleri izler (< 0.05% hata oranı) |
-| **10. Eski Yuvayı Boşalt** | `node scripts/blue-green/drain-old.mjs` | Bağlantıları boşaltır ve kullanımdan kaldırılan yuvayı durdurur |
+| **3. Yedek** | `node scripts/ops/backup.mjs` | Yedek alır ve geri yükleyerek sınar |
+| **4. Geçiş Kontrolü**| `node scripts/blue-green/migration-check.mjs` | Genişlet–Taşı–Daralt uyumluluğunu doğrular |
+| **5. Geçişleri Uygula** | `node scripts/blue-green/apply-migrations.mjs` | Yeni API imajının `migrate` komutunu çalıştırır |
+| **6. Etkin Değil'i Dağıt**| `node scripts/blue-green/deploy-inactive.mjs` | Boşta kalan yuva kaplarını başlatır (varsayılan deneme çalıştırması) |
+| **7. Sağlık Kontrolü** | `node scripts/blue-green/health-check.mjs` | Problar `/health/live` ve `/health/ready` |
+| **8. Isınma** | `node scripts/blue-green/warmup.mjs` | Isınmak için uç noktaları çalıştırır JIT & bağlantı havuzları |
+| **9. Temel İşlev Testi** | `node scripts/blue-green/smoke.mjs` | Aday yuvada veri değiştirmeyen temel işlev testleri yapar |
+| **10. Geçiş** | `node scripts/blue-green/cutover.mjs --confirm-cutover` | Canlı trafiği yukarı yönde yeni yuvaya kaydırır |
+| **11. Gözlemle** | `node scripts/blue-green/observe.mjs` | Geçiş sonrası metrikleri izler (< 0.05% hata oranı) |
+| **12. Eski Yuvayı Boşalt** | `node scripts/blue-green/drain-old.mjs` | Bağlantıları boşaltır ve kullanımdan kaldırılan yuvayı durdurur |
 
 ---
 
@@ -93,10 +95,11 @@ Geçişten sonra hata oranı `0.05%` eşiğini aşarsa veya KDS akışı bozulur
 node scripts/blue-green/rollback.mjs --dry-run
 
 # Canlı acil geri alma
-node scripts/blue-green/rollback.mjs --execute --confirm-rollback
+node --env-file=.env.production scripts/blue-green/rollback.mjs --execute --confirm-rollback
 ```
 
 ### 4.1. Geri Alma Değişmezleri
+0. **Eski Yuvanın Uyandırılması:** Boşaltılmış yuva önce yeniden başlatılır; sağlıklı olmadan trafik ona dönmez.
 1. **Anında Giriş Anahtarı:** Trafiği önceki güvenli yuvaya geri döndürür 60 saniye içinde.
 2. **Adli Koruma:** Başarısız yuva, bellek dökümü ve günlük analizi için **izole durumda tutulur**.
 3. **Olay Beyanı:** Takip et [INCIDENT-RESPONSE.md](./INCIDENT-RESPONSE.md).

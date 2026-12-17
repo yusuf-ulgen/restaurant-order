@@ -1,0 +1,28 @@
+# HTTPS ucu. Adlar BASE_DOMAIN'den türetilir: order, ops, admin, api ve platform alt alan adlarının
+# DNS kayıtları bu sunucuyu göstermelidir. Sertifikalar ilk istekte alınır ve kendiliğinden yenilenir.
+{
+	admin off
+	email {$ACME_EMAIL}
+	{$CADDY_GLOBAL_OPTIONS}
+}
+
+(app) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	# Caddy, güvenmediği istemcinin gönderdiği X-Forwarded-* başlıklarını atıp kendininkini yazar.
+	reverse_proxy restaurant-order-ingress:80
+}
+
+order.{$BASE_DOMAIN}, ops.{$BASE_DOMAIN}, admin.{$BASE_DOMAIN}, api.{$BASE_DOMAIN} {
+	import app
+}
+
+# Süper Admin uygulaması bütün işletmelere erişir: yalnızca izin verilen adreslerden açılır.
+platform.{$BASE_DOMAIN} {
+	@outside not remote_ip {$PLATFORM_ALLOWED_IPS}
+	respond @outside "Bu adresten erişime izin verilmiyor." 403
+	import app
+}

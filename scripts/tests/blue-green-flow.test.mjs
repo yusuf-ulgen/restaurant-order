@@ -51,6 +51,8 @@ test('17. orchestrator: triggers automated rollback when post-cutover step fails
     preflightFn: async () => ({ success: true }),
     configValidateFn: async () => ({ success: true }),
     migrationCheckFn: async () => ({ success: true }),
+    backupFn: async () => ({ success: true }),
+    applyMigrationsFn: async () => ({ success: true }),
     deployInactiveFn: async () => ({ success: true }),
     healthCheckFn: async () => ({ success: true }),
     warmupFn: async () => ({ success: true }),
@@ -76,11 +78,13 @@ test('17. orchestrator: triggers automated rollback when post-cutover step fails
 });
 
 test('18. fail-closed: execute mode rejects false-positive PASS on unverified operations', async () => {
-  // observe.mjs must fail-closed if METRICS_URL is not set and not dryRun
+  // observe.mjs must fail closed when the metrics endpoint of the slot does not answer
   const observeRes = await runObserve({
     execute: true,
     dryRun: false,
     color: 'green',
+    durationSec: 0,
+    metricsUrl: 'http://127.0.0.1:1/health/metrics',
   });
   assert.equal(observeRes.success, false);
   assert.equal(observeRes.status, 'BLOCKED');
@@ -110,6 +114,7 @@ test('19. disposable end-to-end blue -> green -> rollback flow with central Redi
     color: 'green',
     execute: true,
     dryRun: false,
+    runner: fakeRunner,
     redisClient: fakeRedis,
     apiImageDigest: VALID_DIGEST,
     workerImageDigest: VALID_DIGEST,
@@ -308,6 +313,8 @@ test('22. orchestrator: mid-pipeline slot change detection halts cutover', async
     preflightFn: async () => ({ success: true }),
     configValidateFn: async () => ({ success: true }),
     migrationCheckFn: async () => ({ success: true }),
+    backupFn: async () => ({ success: true }),
+    applyMigrationsFn: async () => ({ success: true }),
     deployInactiveFn: async () => ({ success: true }),
     healthCheckFn: async () => ({ success: true }),
     warmupFn: async () => ({ success: true }),
@@ -356,6 +363,8 @@ async function testMidPipelineSecondGetFailure(secondGetResult) {
     preflightFn: async () => ({ success: true }),
     configValidateFn: async () => ({ success: true }),
     migrationCheckFn: async () => ({ success: true }),
+    backupFn: async () => ({ success: true }),
+    applyMigrationsFn: async () => ({ success: true }),
     deployInactiveFn: async () => ({ success: true }),
     healthCheckFn: async () => ({ success: true }),
     warmupFn: async () => ({ success: true }),

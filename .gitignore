@@ -14,6 +14,8 @@ obj/
 # Environment & Secrets
 .env
 .env.local
+.env.production
+.env.staging
 .env.*.local
 !.env.example
 
@@ -46,6 +48,9 @@ coverage.json
 results.sarif
 
 # Deployment State, Journal & Temp
+.production/
+/backups/
+.rehearsal/
 .deployment-state.json
 .deployment-journal.jsonl
 .blue-green-state.json

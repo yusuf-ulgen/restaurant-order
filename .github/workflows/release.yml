@@ -1,0 +1,68 @@
+name: Release Images
+
+# Yalnızca `v1.2.3` biçimindeki etiketle çalışır. Altı imajı derler, GHCR'a gönderir ve özetlerini taşıyan
+# release-manifest.json dosyasını GitHub sürümüne ekler. Sunucuya hiçbir şey kurmaz: yayını operatör başlatır.
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  require-green-main:
+    name: Require A Green Main Commit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Verify The Tag Is On Main With Successful CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "Etiket main üzerindeki bir commit'i göstermiyor."; exit 1; }
+          PASSED=$(gh run list --workflow ci.yml --branch main --commit "$GITHUB_SHA" --status success --json databaseId -q length)
+          [ "$PASSED" -ge 1 ] || { echo "Bu commit'in main CI koşusu yeşil değil."; exit 1; }
+
+  publish:
+    name: Build And Publish Images
+    needs: require-green-main
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Sign In To GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build, Push And Write The Release Manifest
+        env:
+          # Firebase web ayarları gizli değildir; tanımsızsa anlık bildirim kapalı derlenir.
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_VAPID_KEY: ${{ vars.VITE_FIREBASE_VAPID_KEY }}
+        run: node scripts/ops/publish-images.mjs --registry "ghcr.io/${GITHUB_REPOSITORY,,}" --version "${GITHUB_REF_NAME#v}"
+
+      - name: Attach The Manifest To The GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release-manifest.json --verify-tag --generate-notes

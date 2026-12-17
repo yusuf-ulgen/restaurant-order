@@ -174,6 +174,32 @@ public class EnvironmentValidatorTests
         Assert.Null(exception);
     }
 
+    [Theory]
+    [InlineData("https://admin.restaurantorder.app", true)]
+    [InlineData("http://admin.restaurantorder.app", false)]
+    public void ApiValidate_WhenSmtpIsConfigured_DoesNotNeedTheWebhook(string adminUrl, bool valid)
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                { "DATABASE_URL", "Host=localhost;Port=5432;Database=restaurant_order_prod;Username=app;Password=real_prod_entropy_991823" },
+                { "REDIS_URL", "localhost:6379" },
+                { "JWT_SECRET", TestSecret("jwt") },
+                { "DEPLOYMENT_COLOR", "blue" },
+                { "PIN_PEPPER_SECRET", TestSecret("pin_pepper") },
+                { "Cors:AllowedOrigins:0", "https://admin.restaurantorder.app" },
+                { "NOTIFICATION_PROVIDER", "TransactionalOutbox" },
+                { "NOTIFICATION_ENCRYPTION_KEY", TestHexKey() },
+                { "SMTP_HOST", "smtp.restaurantorder.app" },
+                { "SMTP_FROM", "noreply@restaurantorder.app" },
+                { "ADMIN_WEB_URL", adminUrl }
+            })
+            .Build();
+
+        var exception = Record.Exception(() => ConfigurationValidator.Validate(config, new TestHostEnvironment { EnvironmentName = Environments.Production }));
+        Assert.Equal(valid, exception is null);
+    }
+
     [Fact]
     public void ApiValidate_WhenFallbackConnectionStringsUsed_ValidatesSuccessfully()
     {

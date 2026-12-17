@@ -41,6 +41,7 @@ Kararlar `PROPOSED` durumunda başlar. `ACCEPTED` olarak işaretlenmeden önce k
 | [ADR-0013](./0013-kds-application-placement.md) | Mutfak/Bar KDS Arayüzünün Yerleşimi | `PROPOSED` | KDS'in `operations-web` içinde rol tabanlı görünüm olması |
 | [ADR-0014](./0014-bill-money-and-payment-model.md) | Hesap Para Modeli ve Ödeme/İade Kayıtları | `PROPOSED` | Tamsayı küçük birim, değiştirilemez ödeme/iade, kapanış ve gün sonu kuralları |
 | [ADR-0015](./0015-platform-admin-application-and-cross-tenant-access.md) | Süper Admin Uygulaması ve İşletmeler Arası Erişim | Yerleşim `ACCEPTED`, erişim modeli `PROPOSED` | Ayrı `platform-web`, oturum denetleyen dar veritabanı işlevleri |
+| [ADR-0016](./0016-production-topology-and-release-pipeline.md) | Üretim Yerleşimi ve Yayın Hattı | `PROPOSED` | Tek sunucuda Compose, Caddy ile HTTPS, imajla geçiş, SMTP, sürekli prova |
 
 ---
 

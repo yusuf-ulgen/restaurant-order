@@ -1,14 +1,15 @@
 # ==============================================================================
-# PRODUCTION SLOT GREEN DOCKER COMPOSE OVERRIDE (compose.prod.green.yml)
+# ÜRETİM YUVASI: GREEN (compose.prod.green.yml)
 # ==============================================================================
-# Usage: docker compose -p restaurant-order-green -f compose.yml -f compose.prod.green.yml up -d
+# Doğrudan değil, yayın betikleriyle çalıştırılır (docs/runbooks/production-setup.md):
+#   docker compose -p restaurant-order-green -f compose.yml -f compose.prod.green.yml up -d
 #
-# Green slot project: restaurant-order-green
-# Naming contract:
-#   - All container_names are globally unique and slot-scoped (*-green suffix).
-#   - Services connect to the shared external network 'restaurant_order_ingress'
-#     so the Nginx ingress container can route by DNS service name.
-#   - No backend secrets are passed to web frontend images.
+#   - Konteyner adları yuvaya özeldir (*-green); giriş sunucusu onlara Docker DNS ile ulaşır.
+#   - Yalnızca API'nin portu, o da yalnızca sunucunun kendisine (127.0.0.1) açılır: sağlık, duman testi ve gözlem okur.
+#   - İç adresler sabittir: Nginx adı yalnızca yüklenirken çözer; yeniden başlayan konteynerin adresi değişirse
+#     istekler boşa giderdi. Kendiliğinden dağıtılan adresler .128'den başlar (scripts/ops/bootstrap.mjs).
+#   - Web imajlarına hiçbir sır verilmez. Worker'a da yalnızca kendi veritabanı hesabı ve Redis verilir.
+#   - Ortam listesi iki yuvada aynı olmalıdır; scripts/tests/production-config.test.mjs denetler.
 # ==============================================================================
 
 services:
@@ -20,15 +21,42 @@ services:
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL required}
       REDIS_URL: ${REDIS_URL:?REDIS_URL required}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required}
+      PIN_PEPPER_SECRET: ${PIN_PEPPER_SECRET:?PIN_PEPPER_SECRET required}
+      QrSecurity__CurrentKeyId: ${QR_SIGNING_KEY_ID:-k1}
+      QrSecurity__Keys__k1: ${QR_SIGNING_KEY_K1:?QR_SIGNING_KEY_K1 required}
+      QrSecurity__Keys__k2: ${QR_SIGNING_KEY_K2:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?CORS_ALLOWED_ORIGINS required}
+      FORWARDED_HEADERS_ENABLED: "true"
+      FORWARDED_HEADERS_KNOWN_NETWORKS: ${INGRESS_PREFIX:-172.30.80}.0/24
+      FORWARDED_HEADERS_FORWARD_LIMIT: "1"
+      NOTIFICATION_PROVIDER: TransactionalOutbox
+      NOTIFICATION_ENCRYPTION_KEY: ${NOTIFICATION_ENCRYPTION_KEY:?NOTIFICATION_ENCRYPTION_KEY required}
+      ADMIN_WEB_URL: ${ADMIN_WEB_URL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-Restoran Sipariş}
+      WEBHOOK_NOTIFICATION_URL: ${WEBHOOK_NOTIFICATION_URL:-}
+      WEBHOOK_NOTIFICATION_SECRET: ${WEBHOOK_NOTIFICATION_SECRET:-}
       SUPER_ADMIN_EMAILS: ${SUPER_ADMIN_EMAILS:-}
       PAYMENT_ENCRYPTION_KEY: ${PAYMENT_ENCRYPTION_KEY:-}
       CUSTOMER_WEB_URL: ${CUSTOMER_WEB_URL:-}
+      PUSH_PROVIDER: ${PUSH_PROVIDER:-Disabled}
+      FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
       DEPLOYMENT_COLOR: green
       PORT: 5000
     expose:
       - "5000"
-    networks:
-      - restaurant_order_ingress
+    ports:
+      - "127.0.0.1:${API_PORT_GREEN:-5002}:5000"
+    stop_grace_period: 30s
+    mem_limit: 1g
+    networks: !override
+      restaurant_order_ingress:
+        ipv4_address: ${INGRESS_PREFIX:-172.30.80}.21
+      restaurant_order_data: {}
 
   worker:
     image: ${WORKER_IMAGE:-restaurant-order-worker}@${WORKER_IMAGE_DIGEST:?WORKER_IMAGE_DIGEST is required for production deployment}
@@ -37,43 +65,62 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       WORKER_DATABASE_URL: ${WORKER_DATABASE_URL:?WORKER_DATABASE_URL required}
       REDIS_URL: ${REDIS_URL:?REDIS_URL required}
+      PUSH_PROVIDER: ${PUSH_PROVIDER:-Disabled}
+      FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
       DEPLOYMENT_COLOR: green
-    networks:
-      - restaurant_order_ingress
+      # Etkin yuvayı Redis belirler. Bu değer yalnızca açılış denetimi içindir; üretimde karar vermek için okunmaz.
+      ACTIVE_DEPLOYMENT_SLOT: green
+    stop_grace_period: 30s
+    mem_limit: 512m
+    networks: !override
+      restaurant_order_ingress:
+        ipv4_address: ${INGRESS_PREFIX:-172.30.80}.22
+      restaurant_order_data: {}
 
   customer-web:
     image: ${CUSTOMER_WEB_IMAGE:-restaurant-order-customer-web}@${CUSTOMER_WEB_IMAGE_DIGEST:?CUSTOMER_WEB_IMAGE_DIGEST is required for production deployment}
     container_name: restaurant-order-customer-web-green
     expose:
       - "8080"
-    networks:
-      - restaurant_order_ingress
+    mem_limit: 128m
+    networks: !override
+      restaurant_order_ingress:
+        ipv4_address: ${INGRESS_PREFIX:-172.30.80}.23
 
   operations-web:
     image: ${OPERATIONS_WEB_IMAGE:-restaurant-order-operations-web}@${OPERATIONS_WEB_IMAGE_DIGEST:?OPERATIONS_WEB_IMAGE_DIGEST is required for production deployment}
     container_name: restaurant-order-operations-web-green
     expose:
       - "8080"
-    networks:
-      - restaurant_order_ingress
+    mem_limit: 128m
+    networks: !override
+      restaurant_order_ingress:
+        ipv4_address: ${INGRESS_PREFIX:-172.30.80}.24
 
   admin-web:
     image: ${ADMIN_WEB_IMAGE:-restaurant-order-admin-web}@${ADMIN_WEB_IMAGE_DIGEST:?ADMIN_WEB_IMAGE_DIGEST is required for production deployment}
     container_name: restaurant-order-admin-web-green
     expose:
       - "8080"
-    networks:
-      - restaurant_order_ingress
+    mem_limit: 128m
+    networks: !override
+      restaurant_order_ingress:
+        ipv4_address: ${INGRESS_PREFIX:-172.30.80}.25
 
   platform-web:
     image: ${PLATFORM_WEB_IMAGE:-restaurant-order-platform-web}@${PLATFORM_WEB_IMAGE_DIGEST:?PLATFORM_WEB_IMAGE_DIGEST is required for production deployment}
     container_name: restaurant-order-platform-web-green
     expose:
       - "8080"
-    networks:
-      - restaurant_order_ingress
+    mem_limit: 128m
+    networks: !override
+      restaurant_order_ingress:
+        ipv4_address: ${INGRESS_PREFIX:-172.30.80}.26
 
 networks:
   restaurant_order_ingress:
     external: true
     name: restaurant_order_ingress
+  restaurant_order_data:
+    external: true
+    name: restaurant_order_data

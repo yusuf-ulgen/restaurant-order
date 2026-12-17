@@ -128,24 +128,13 @@ public static class ConfigurationValidator
                     ValidateNotificationEncryptionKey(encryptionKey);
                 }
 
-                var webhookUrl = configuration["WEBHOOK_NOTIFICATION_URL"] ?? configuration["Notification:Webhook:Url"];
-                if (string.IsNullOrWhiteSpace(webhookUrl))
+                if (SmtpOptions.IsConfigured(configuration))
                 {
-                    missingKeys.Add("WEBHOOK_NOTIFICATION_URL");
+                    _ = SmtpOptions.Read(configuration, environment);
                 }
                 else
                 {
-                    ValidateWebhookUrl(webhookUrl);
-                }
-
-                var webhookSecret = configuration["WEBHOOK_NOTIFICATION_SECRET"] ?? configuration["Notification:Webhook:Secret"];
-                if (string.IsNullOrWhiteSpace(webhookSecret))
-                {
-                    missingKeys.Add("WEBHOOK_NOTIFICATION_SECRET");
-                }
-                else
-                {
-                    ValidateWebhookSecret(webhookSecret);
+                    ValidateWebhook(configuration, missingKeys);
                 }
 
                 // 9. QR Signing Key Validation (format validation when key is configured)
@@ -164,6 +153,29 @@ public static class ConfigurationValidator
                 throw new InvalidOperationException(
                     $"FATAL CONFIGURATION ERROR: Missing required configuration keys for environment '{environment.EnvironmentName}': [{formattedKeys}]. Process terminating fail-fast.");
             }
+        }
+    }
+
+    private static void ValidateWebhook(IConfiguration configuration, List<string> missingKeys)
+    {
+        var webhookUrl = configuration["WEBHOOK_NOTIFICATION_URL"] ?? configuration["Notification:Webhook:Url"];
+        if (string.IsNullOrWhiteSpace(webhookUrl))
+        {
+            missingKeys.Add("WEBHOOK_NOTIFICATION_URL");
+        }
+        else
+        {
+            ValidateWebhookUrl(webhookUrl);
+        }
+
+        var webhookSecret = configuration["WEBHOOK_NOTIFICATION_SECRET"] ?? configuration["Notification:Webhook:Secret"];
+        if (string.IsNullOrWhiteSpace(webhookSecret))
+        {
+            missingKeys.Add("WEBHOOK_NOTIFICATION_SECRET");
+        }
+        else
+        {
+            ValidateWebhookSecret(webhookSecret);
         }
     }
 

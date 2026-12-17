@@ -378,6 +378,9 @@ public static class FloorSessionEndpoints
         {
             try
             {
+                var actor = FloorEndpointHelpers.GetActor(context, parser);
+                var tenantId = FloorEndpointHelpers.ResolveTenantId(tenantContext, actor);
+
                 if (request == null)
                 {
                     return Results.BadRequest(new ProblemDetails
@@ -415,9 +418,6 @@ public static class FloorSessionEndpoints
                 }
 
                 var effectiveRequest = request with { IdempotencyKey = mergeIdempotencyKey };
-
-                var actor = FloorEndpointHelpers.GetActor(context, parser);
-                var tenantId = FloorEndpointHelpers.ResolveTenantId(tenantContext, actor);
 
                 var targetSession = await floorService.MergeSessionAsync(
                     tenantId,

@@ -26,11 +26,13 @@ public sealed class RedisQrRateLimiter : IQrRateLimiter
     private readonly int _maxExchangeAttempts;
     private readonly TimeSpan _window;
 
+    // Bir restoranın bütün müşterileri aynı Wi-Fi adresinden gelir: sınır, salonun bir dakikada dolmasına yetmelidir.
+    // QR anahtarı HMAC ile imzalıdır; sınır tahmini değil, kaynak tüketimini önler.
     public RedisQrRateLimiter(
         IRedisDatabaseProvider redisProvider,
         IHostEnvironment environment,
-        int maxResolveAttempts = 60,
-        int maxExchangeAttempts = 15,
+        int maxResolveAttempts = 300,
+        int maxExchangeAttempts = 120,
         TimeSpan? window = null)
     {
         _redisProvider = redisProvider ?? throw new ArgumentNullException(nameof(redisProvider));

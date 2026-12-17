@@ -268,6 +268,13 @@ public class PostgreSqlIamEndToEndAuthIntegrationTests : IClassFixture<Testconta
         // 4. Complete Password Reset
         var finalPassword = "StaffResetPassword456!";
         await identityService.ResetPasswordAsync(new ResetPasswordCommand(notificationSender.LastResetToken!, finalPassword));
+
+        // 5. The endpoint is public: a fourth request within the window sends nothing, whoever asks
+        Assert.NotNull(await identityService.RequestPasswordResetAsync(new RequestPasswordResetCommand(email)));
+        Assert.NotNull(await identityService.RequestPasswordResetAsync(new RequestPasswordResetCommand(email)));
+        var lastSent = notificationSender.LastResetToken;
+        Assert.Null(await identityService.RequestPasswordResetAsync(new RequestPasswordResetCommand(email)));
+        Assert.Equal(lastSent, notificationSender.LastResetToken);
     }
 
     [Fact]

@@ -1,57 +1,82 @@
+import http from 'node:http';
 import { parseArgs, logStep } from './lib/common.mjs';
+import { defaultCommandRunner } from './lib/command-runner.mjs';
+
+const NIL_ID = '00000000-0000-0000-0000-000000000000';
+const WEB_APPS = ['customer-web', 'operations-web', 'admin-web', 'platform-web'];
+
+function request({ method = 'GET', url, headers = {}, body }) {
+  return new Promise((resolve) => {
+    const payload = body === undefined ? null : JSON.stringify(body);
+    const req = http.request(url, {
+      method, timeout: 5000,
+      headers: { ...(payload ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) } : {}), ...headers },
+    }, (res) => {
+      res.resume();
+      res.on('end', () => resolve({ status: res.statusCode }));
+    });
+    req.on('error', (err) => resolve({ status: 0, error: err.message }));
+    req.on('timeout', () => { req.destroy(); resolve({ status: 0, error: 'Request timed out' }); });
+    req.end(payload);
+  });
+}
 
 /**
- * Smoke: Automated internal smoke checks against inactive slot.
- * Enforces fail-closed: unimplemented checks are reported as BLOCKED in execute mode.
+ * Canlıya alınmadan önce aday yuvada çalışan denetimler. Hiçbiri veri değiştirmez ve hiçbiri hesap gerektirmez:
+ * her istek, ucun ayakta olduğunu ve yetkisiz çağrıyı doğru yanıtla reddettiğini gösterir. Sunucu hatası (5xx),
+ * yetkisiz isteğe verilen 200 veya eksik uç (404) yayını durdurur.
  */
+const API_CHECKS = [
+  { id: 'staff-auth', name: 'PIN ile giriş, tanınmayan terminali reddeder', method: 'POST', path: '/api/v1/auth/pin/login', body: { pin: '0000' }, expect: [400, 401] },
+  { id: 'password-auth', name: 'Yönetim oturumu olmadan kimlik bilgisi dönmez', path: '/api/v1/auth/me', expect: [401] },
+  { id: 'kds-display', name: 'Mutfak ekranı oturumsuz açılmaz', path: `/api/v1/kds/branches/${NIL_ID}/tickets`, expect: [401] },
+  { id: 'printer-queue', name: 'Yazdırma kuyruğu geçersiz köprüyü reddeder', method: 'POST', path: '/api/v1/print-bridge/claim', headers: { Authorization: 'Bearer smoke-check' }, body: {}, expect: [401] },
+  { id: 'tenant-boundary', name: 'Uydurma işletme başlığı erişim sağlamaz', path: '/api/v1/restaurant-config/brands', headers: { 'X-Tenant-Id': NIL_ID }, expect: [401] },
+  { id: 'platform-boundary', name: 'Süper Admin uçları oturumsuz açılmaz', path: '/api/v1/platform/tenants', expect: [401] },
+  { id: 'realtime-hub', name: 'Canlı bağlantı oturumsuz kurulmaz', method: 'POST', path: '/hubs/events/negotiate?negotiateVersion=1', expect: [401] },
+];
+
 export async function runSmoke(options = {}) {
   const flags = parseArgs(process.argv.slice(2), options);
   const targetColor = (flags.color || 'green').toLowerCase();
+  const checks = [...API_CHECKS.map((c) => c.name), ...WEB_APPS.map((app) => `${app} sayfası sunuluyor`)];
 
-  logStep('SMOKE', 'RUNNING', `Evaluating smoke test readiness for slot '${targetColor}'...`);
-
-  const smokeChecks = [
-    { id: 'staff-auth', name: 'Staff PIN authentication verification', implemented: false },
-    { id: 'kds-display', name: 'KDS station ticket display health', implemented: false },
-    { id: 'printer-queue', name: 'Thermal receipt printer spooler readiness', implemented: false },
-    { id: 'tenant-boundary', name: 'Tenant isolation boundary verification', implemented: false },
-  ];
+  logStep('SMOKE', 'RUNNING', `Running ${checks.length} read-only checks on slot '${targetColor}'...`);
 
   if (flags.dryRun) {
-    for (const check of smokeChecks) {
-      logStep('SMOKE', 'DRY-RUN', `[SIMULATED] Smoke check: ${check.name} (Simulation)`);
-    }
+    for (const name of checks) logStep('SMOKE', 'DRY-RUN', `[SIMULATED] ${name}`);
     logStep('SMOKE', 'PASS', `Dry-run simulated smoke suite passed on slot '${targetColor}'.`);
-    return { success: true, dryRun: true, status: 'SIMULATED', checksPassed: smokeChecks.length };
+    return { success: true, dryRun: true, status: 'SIMULATED', checksPassed: checks.length };
   }
 
-  // Execute mode: if real smoke checks are provided via runner
-  if (options.smokeRunner) {
-    const results = await options.smokeRunner(targetColor);
-    if (!results.success) {
-      logStep('SMOKE', 'FAIL', `Smoke suite failed on slot '${targetColor}': ${results.error}`);
-      return { success: false, error: results.error };
-    }
-    logStep('SMOKE', 'PASS', `All custom smoke checks passed on slot '${targetColor}'.`);
-    return { success: true, dryRun: false, results };
+  const port = targetColor === 'blue' ? (process.env.API_PORT_BLUE || '5001') : (process.env.API_PORT_GREEN || '5002');
+  const baseUrl = flags.targetUrl || `http://127.0.0.1:${port}`;
+  const send = options.requestFn || request;
+  const runner = options.runner || defaultCommandRunner;
+  const failures = [];
+
+  for (const check of API_CHECKS) {
+    const response = await send({ ...check, url: `${baseUrl}${check.path}` });
+    if (check.expect.includes(response.status)) logStep('SMOKE', 'PASS', `${check.name} (${response.status})`);
+    else failures.push(`${check.id}: expected ${check.expect.join('/')}, got ${response.status}${response.error ? ` (${response.error})` : ''}`);
   }
 
-  // Fail-closed in execute mode: Staff, KDS, Printer, and Tenant smoke checks are not yet implemented
-  const unimplemented = smokeChecks.filter((c) => !c.implemented).map((c) => c.name);
-  const errorMsg = `BLOCKED: Smoke checks are not yet implemented on the API (${unimplemented.join(', ')}). Refusing to report false-positive PASS in execute mode.`;
+  for (const app of WEB_APPS) {
+    const page = await runner.run('docker', ['exec', `restaurant-order-${app}-${targetColor}`, 'wget', '-qO-', 'http://localhost:8080/']);
+    if (page.success && page.stdout.includes('<div id="root"') && page.stdout.includes('/assets/')) logStep('SMOKE', 'PASS', `${app} sayfası sunuluyor`);
+    else failures.push(`${app}: the built page is not served`);
+  }
 
-  logStep('SMOKE', 'FAIL', errorMsg);
-  return {
-    success: false,
-    status: 'BLOCKED',
-    error: errorMsg,
-    unimplementedChecks: unimplemented,
-  };
+  if (failures.length > 0) {
+    for (const failure of failures) logStep('SMOKE', 'FAIL', failure);
+    return { success: false, error: `Smoke checks failed on slot '${targetColor}': ${failures.join('; ')}`, failures };
+  }
+
+  logStep('SMOKE', 'PASS', `All ${checks.length} smoke checks passed on slot '${targetColor}'.`);
+  return { success: true, dryRun: false, checksPassed: checks.length };
 }
 
 if (process.argv[1] && process.argv[1].endsWith('smoke.mjs')) {
   const result = await runSmoke();
-  if (!result.success) {
-    process.exit(1);
-  }
+  if (!result.success) process.exit(1);
 }

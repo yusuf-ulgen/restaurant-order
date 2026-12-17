@@ -92,7 +92,7 @@ export async function runCutover(options = {}) {
   const flags = { ...parseArgs(), ...options };
   const runner = options.runner || defaultCommandRunner;
   const renameFile = options.renameFn || fs.renameSync;
-  const stateFile = options.stateFile || DEFAULT_STATE_FILE;
+  const stateFile = options.stateFile || process.env.DEPLOYMENT_STATE_FILE || DEFAULT_STATE_FILE;
 
   // Resolve current active slot via single source of truth
   const slotResolution = await resolveActiveSlot({

@@ -13,24 +13,20 @@ Runbook'lar, işletim prosedürlerini, tanılama denetim listelerini ve kurtarma
 | [BLUE-GREEN-RUNBOOK.md](../BLUE-GREEN-RUNBOOK.md) | Sıfır kesinti süreli üretim dağıtımı, durum kontrolleri ve trafik aktarımı. | DevOps / Sürüm Sorumluları |
 | [INCIDENT-RESPONSE.md](../INCIDENT-RESPONSE.md) | Olay ciddiyet sınıflandırması, üst kademeye iletme yolları ve olay sonrası iş akışları. | Nöbetçi Mühendisler / Yöneticiler |
 | [database-migrations.md](./database-migrations.md) | Sıfır kesinti süreli Genişlet–Taşı–Daralt veritabanı geçişleri ve geri alma iş akışları. | DBA / Sürüm Sorumluları |
+| [`production-setup.md`](./production-setup.md) | İlk kurulum, yeni sürüm yayınlama, geri alma ve prova. | DevOps / Platform Sahibi |
+| [`backup-and-restore.md`](./backup-and-restore.md) | Sınanmış yedek, geri yükleme ve sunucu kaybı. | DevOps / Platform Sahibi |
+| [`monitoring.md`](./monitoring.md) | İzleme betiği, sınırlar ve alarm. | Nöbetçi |
+| [`secret-rotation.md`](./secret-rotation.md) | Her sırrın yenilenmesi ve etkisi. | DevOps / Platform Sahibi |
 | [`print-bridge.md`](./print-bridge.md) | Şube yazdırma köprüsünün kurulumu, doğrulaması ve sorun giderme. | Şube Teknik Sorumlusu |
 | [`super-admin.md`](./super-admin.md) | Süper Admin hesabı açma, yetki kaldırma, işletmeyi askıya alma. | Platform Sahibi |
 | [`online-payments.md`](./online-payments.md) | iyzico kurulumu, incelenmesi gereken ödemeler ve iadeler. | Platform Sahibi / Restoran Yöneticisi |
 
 ---
 
-## 3. Planlanan Operasyonel Runbook'lar (Aşama 1 & 2)
+## 3. Planlanan Runbook'lar
 
-İlgili özellikler uygulandıkça aşağıdaki runbook'lar oluşturulacaktır:
-
-1. **`RUNBOOK-001: Database Backup & Restore`**
-   - Otomatik gecelik yedeklemeler, Belirli Bir Noktadan Kurtarma (PITR) doğrulama ve olağanüstü durum kurtarma tatbikatları.
-2. **`RUNBOOK-002: Branch Thermal Printer Troubleshooting`**
-   - Ağ yazıcısı bağlantısını teşhis etme, ESC/POS yuva zaman aşımları ve kağıt biriktirici kuyruğu kurtarma.
-3. **`RUNBOOK-003: Tenant Onboarding & Domain Binding`**
-   - Yeni restoran organizasyonlarının sağlanması, özel alt alanların oluşturulması ve ilk şubelerin yapılandırılması.
-4. **`RUNBOOK-004: Secret & API Key Rotation`**
-   - Sıfır kesinti süreli rotasyon JWT sırlar, veritabanı kimlik bilgileri ve ödeme ağ geçidi anahtarları.
+1. **Özel alan adı bağlama:** Restorana ait alan adları desteklendiğinde.
+2. **Belirli bir ana dönme (PITR):** Yönetilen veritabanına geçilirse.
 
 ---
 

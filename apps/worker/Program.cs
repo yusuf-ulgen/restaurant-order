@@ -13,7 +13,7 @@ WorkerConfigurationValidator.Validate(builder.Configuration, builder.Environment
 
 // Register infrastructure services (DbContext, Redis, Operational Outbox)
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment, hostsApi: false);
 
 // Register distributed worker safety services
 builder.Services.AddSingleton<IWorkerActivationGuard, RedisWorkerActivationGuard>();

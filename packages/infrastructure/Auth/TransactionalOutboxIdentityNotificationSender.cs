@@ -68,7 +68,7 @@ public sealed class TransactionalOutboxIdentityNotificationSender : IIdentityNot
         _dbContext.IdentityNotificationOutbox.Add(message);
         await _dbContext.SaveChangesAsync(ct);
 
-        _logger.LogInformation("Enqueued staff invitation notification in transactional outbox for '{Email}'.", email);
+        _logger.LogInformation("Enqueued staff invitation notification in transactional outbox.");
     }
 
     public async Task SendPasswordResetAsync(
@@ -104,7 +104,7 @@ public sealed class TransactionalOutboxIdentityNotificationSender : IIdentityNot
         _dbContext.IdentityNotificationOutbox.Add(message);
         await _dbContext.SaveChangesAsync(ct);
 
-        _logger.LogInformation("Enqueued password reset notification in transactional outbox for '{Email}'.", email);
+        _logger.LogInformation("Enqueued password reset notification in transactional outbox.");
     }
 
     private TenantId ResolveTenantId()

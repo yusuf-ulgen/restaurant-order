@@ -17,10 +17,18 @@
 #   - The ingress runs as a third independent project (restaurant-order-ingress).
 # ==============================================================================
 
+# Sınırsız günlük diski doldurur; her konteyner en çok 5 x 10 MB tutar.
+x-logging: &bounded-logs
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
 services:
   api:
     image: ${API_IMAGE:-restaurant-order-api}:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *bounded-logs
     read_only: true
     tmpfs:
       - /tmp
@@ -38,6 +46,7 @@ services:
   worker:
     image: ${WORKER_IMAGE:-restaurant-order-worker}:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *bounded-logs
     read_only: true
     tmpfs:
       - /tmp
@@ -45,10 +54,17 @@ services:
       - no-new-privileges:true
     networks:
       - app_internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health/live || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
 
   customer-web:
     image: ${CUSTOMER_WEB_IMAGE:-restaurant-order-customer-web}:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *bounded-logs
     read_only: true
     tmpfs:
       - /tmp
@@ -66,6 +82,7 @@ services:
   operations-web:
     image: ${OPERATIONS_WEB_IMAGE:-restaurant-order-operations-web}:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *bounded-logs
     read_only: true
     tmpfs:
       - /tmp
@@ -83,6 +100,7 @@ services:
   admin-web:
     image: ${ADMIN_WEB_IMAGE:-restaurant-order-admin-web}:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *bounded-logs
     read_only: true
     tmpfs:
       - /tmp
@@ -100,6 +118,7 @@ services:
   platform-web:
     image: ${PLATFORM_WEB_IMAGE:-restaurant-order-platform-web}:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *bounded-logs
     read_only: true
     tmpfs:
       - /tmp

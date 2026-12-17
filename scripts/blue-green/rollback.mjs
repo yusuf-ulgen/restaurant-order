@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseArgs, logStep } from './lib/common.mjs';
 import { defaultCommandRunner } from './lib/command-runner.mjs';
 import { setRedisKey, REDIS_ACTIVE_SLOT_KEY } from './lib/redis-state.mjs';
+import { ensureSlotRunning } from './lib/slots.mjs';
 import { resolveActiveSlot } from './lib/active-slot-resolver.mjs';
 import { hasPlatformContainer, platformIngress } from './lib/platform-ingress.mjs';
 
@@ -98,7 +99,7 @@ export async function runRollback(options = {}) {
   const flags = { ...parseArgs(), ...options };
   const runner = options.runner || defaultCommandRunner;
   const renameFile = options.renameFn || fs.renameSync;
-  const stateFile = options.stateFile || DEFAULT_STATE_FILE;
+  const stateFile = options.stateFile || process.env.DEPLOYMENT_STATE_FILE || DEFAULT_STATE_FILE;
   const isExecute = flags.execute === true && flags.dryRun !== true;
 
   let state = {};
@@ -180,6 +181,17 @@ export async function runRollback(options = {}) {
       logStep('ROLLBACK', 'FAIL', errorMsg);
       return { success: false, status: 'BLOCKED', error: errorMsg };
     }
+  }
+
+  // Önceki yuva yayından sonra durdurulmuş olabilir; trafik ona dönmeden önce yeniden çalıştırılır.
+  if (isExecute) {
+    const revived = await ensureSlotRunning(runner, safeSlot, options.restart);
+    if (!revived.success) {
+      const errorMsg = `ROLLBACK ABORTED: ${revived.error}. Live upstream untouched.`;
+      logStep('ROLLBACK', 'FAIL', errorMsg);
+      return { success: false, status: 'BLOCKED_SLOT_UNAVAILABLE', error: errorMsg };
+    }
+    if (revived.started.length > 0) logStep('ROLLBACK', 'RUNNING', `Restarted ${revived.started.length} stopped containers of slot '${safeSlot}'.`);
   }
 
   const originalContent = fs.readFileSync(upstreamConfPath, 'utf8');
