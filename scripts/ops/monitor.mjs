@@ -23,9 +23,9 @@ export function findProblems(m, limits = LIMITS) {
     add('latency', m.requests.p95LatencyMs > limits.p95LatencyMs, `Yanıt süresi p95 ${m.requests.p95LatencyMs} ms.`);
   }
   add('queue', m.stuckMessages === null || m.stuckMessages > 0, m.stuckMessages === null ? 'Bildirim kuyrukları okunamadı.' : `${m.stuckMessages} bildirim ${limits.queueMinutes} dakikadır bekliyor veya gönderilemedi.`);
-  add('backup', !(m.backupAgeHours <= limits.backupHours), m.backupAgeHours === null ? 'Hiç sınanmış yedek yok.' : `Son yedek ${Math.round(m.backupAgeHours)} saat önce alındı.`);
-  add('disk', !(m.freeDiskPercent >= limits.freeDiskPercent), `Diskte yalnızca %${Math.round(m.freeDiskPercent)} boş yer var.`);
-  add('certificate', !(m.certificateDays >= limits.certificateDays), m.certificateDays === null ? 'HTTPS sertifikası okunamadı.' : `HTTPS sertifikasının bitmesine ${Math.floor(m.certificateDays)} gün kaldı; kendiliğinden yenilenmemiş.`);
+  add('backup', m.backupAgeHours === null || m.backupAgeHours > limits.backupHours, m.backupAgeHours === null ? 'Hiç sınanmış yedek yok.' : `Son yedek ${Math.round(m.backupAgeHours)} saat önce alındı.`);
+  add('disk', m.freeDiskPercent < limits.freeDiskPercent, `Diskte yalnızca %${Math.round(m.freeDiskPercent)} boş yer var.`);
+  add('certificate', m.certificateDays === null || m.certificateDays < limits.certificateDays, m.certificateDays === null ? 'HTTPS sertifikası okunamadı.' : `HTTPS sertifikasının bitmesine ${Math.floor(m.certificateDays)} gün kaldı; kendiliğinden yenilenmemiş.`);
   return problems;
 }
 
