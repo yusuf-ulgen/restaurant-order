@@ -17,6 +17,11 @@ public sealed partial class Order
     public const int MaxFingerprintLength = 64;
     public const int MaxReasonLength = 500;
 
+    /// <summary>Tek siparişin sınırları. Mutfağı bir istekle boğmayı ve hesap işlemlerinin taşmasını önler.</summary>
+    public const int MaxLines = 50;
+    public const int MaxUnits = 300;
+    public const long MaxTotalMinorUnits = 1_000_000_000;
+
     private readonly List<OrderItem> _items = new();
 
     public OrderId Id { get; private set; }

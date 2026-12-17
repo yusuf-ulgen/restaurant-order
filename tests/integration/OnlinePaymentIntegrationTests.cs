@@ -267,6 +267,34 @@ public class OnlinePaymentIntegrationTests(TestcontainersFixture fixture) : ICla
         Assert.Equal(("Pending", "SIGNATURE_INVALID", true), ((await world.RowAsync(broken.Id)).Status, (await world.RowAsync(broken.Id)).FailureCode, (await world.RowAsync(broken.Id)).NeedsAttention));
         Assert.Equal(("RESULT_MISMATCH", true), ((await world.RowAsync(tampered.Id)).FailureCode, (await world.RowAsync(tampered.Id)).NeedsAttention));
         Assert.Equal(0, (await world.BillAsync()).PaidMinorUnits);
+
+        // İncelenen ödeme 90 dakikadan sonra da izlenir; onaylanınca hesaba yazılır.
+        Assert.Equal(("Pending", "FRAUD_REVIEW", true), ((await world.RowAsync(review.Id)).Status, (await world.RowAsync(review.Id)).FailureCode, (await world.RowAsync(review.Id)).NeedsAttention));
+        world.Iyzico.Payments.Values.Single(p => p.Text("conversationId") == review.Id.ToString("D")).FraudStatus = 1;
+        await world.ReconcileAsync(TimeSpan.FromHours(2));
+        Assert.Equal("Succeeded", (await world.RowAsync(review.Id)).Status);
+        Assert.Equal(500, (await world.BillAsync()).PaidMinorUnits);
+    }
+
+    [Fact]
+    public async Task RevokedKeys_NeverCloseAPaidPayment_AndCanBeReplaced()
+    {
+        if (!TestcontainersGuard.ShouldRun(fixture)) return;
+        await using var world = await OpenBillAsync();
+        var payment = await world.StartOkAsync(500);
+        world.Iyzico.Last.Status = "SUCCESS";
+        var account = await KdsTestWorld.ReadAsync<PaymentAccountDto>(await world.W.SendAsync(HttpMethod.Get, "/api/v1/payments/account", world.W.Token("RestaurantAdmin")));
+        const string NewKey = "sandbox-synthetic-new-key";
+
+        // Çalışan anahtar, sonucu beklenen ödeme varken değiştirilemez.
+        await AssertConflictAsync("ONLINE_PAYMENT_IN_PROGRESS", await world.SaveAccountAsync(NewKey, FakeIyzico.SecretKey, account.ConcurrencyToken));
+
+        world.Iyzico.ActiveKey = NewKey;
+        await world.ReconcileAsync(TimeSpan.FromMinutes(95));
+        Assert.Equal("Pending", (await world.RowAsync(payment.Id)).Status);
+        await KdsTestWorld.ReadAsync<PaymentAccountDto>(await world.SaveAccountAsync(NewKey, FakeIyzico.SecretKey, account.ConcurrencyToken));
+        await world.ReconcileAsync(TimeSpan.FromHours(1));
+        Assert.Equal("Succeeded", (await world.RowAsync(payment.Id)).Status);
     }
 
     [Fact]

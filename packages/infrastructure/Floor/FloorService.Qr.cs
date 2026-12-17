@@ -19,6 +19,8 @@ public partial class FloorService
         CancellationToken ct = default)
     {
         EnsureBranchAccess(tenantId, branchId, actor);
+        // Masa anahtarı kalıcıdır ve masaya erişim verir: müşteri onu alıp sonra evden o masaya girebilirdi.
+        EnsureTablesManagePermission(actor);
 
         var table = await _dbContext.RestaurantTables
             .AsNoTracking()
@@ -147,6 +149,7 @@ public partial class FloorService
         CancellationToken ct = default)
     {
         EnsureBranchAccess(tenantId, branchId, actor);
+        EnsureTablesManagePermission(actor);
 
         var table = await _dbContext.RestaurantTables
             .AsNoTracking()

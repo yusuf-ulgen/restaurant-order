@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchWithCsrf, SingleFlightRefreshQueue } from '@restaurant-order/contracts';
-
-const refreshQueue = new SingleFlightRefreshQueue();
+import { fetchWithCsrf } from '@restaurant-order/contracts';
 
 /** Oturum yenilenemediğinde uygulamayı giriş ekranına döndüren olay. */
 export const SESSION_ENDED = 'platform-session-ended';
@@ -15,17 +13,12 @@ export class ApiError extends Error {
 
 interface RequestOptions { method?: string; body?: unknown; ifMatch?: string; signal?: AbortSignal }
 
-/** JSON isteği gönderir; erişim süresi dolduysa oturumu bir kez yeniler. */
+/** JSON isteği gönderir; süresi dolan oturumu `fetchWithCsrf` yeniler. */
 export async function api<T>(url: string, { method, body, ifMatch, signal }: RequestOptions = {}): Promise<T> {
-  const send = () => fetchWithCsrf(`/api/v1${url}`, {
+  const res = await fetchWithCsrf(`/api/v1${url}`, {
     method, signal, headers: ifMatch ? { 'If-Match': `"${ifMatch}"` } : undefined, body: body === undefined ? undefined : JSON.stringify(body),
   });
-  let res = await send();
-  if (res.status === 401 && url !== '/auth/login') {
-    const refreshed = await refreshQueue.executeRefresh(async () => (await fetchWithCsrf('/api/v1/auth/refresh', { method: 'POST' })).ok);
-    if (refreshed) res = await send();
-    if (res.status === 401) window.dispatchEvent(new Event(SESSION_ENDED));
-  }
+  if (res.status === 401 && url !== '/auth/login') window.dispatchEvent(new Event(SESSION_ENDED));
   if (!res.ok) throw new ApiError(res.status);
   return (res.status === 204 ? undefined : await res.json().catch(() => undefined)) as T;
 }

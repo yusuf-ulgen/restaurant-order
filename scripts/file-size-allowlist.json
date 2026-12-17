@@ -163,6 +163,14 @@
       "reason": "Machine-generated EF Core migration designer metadata for staff directory and reporting (Phase 14)."
     },
     {
+      "path": "packages/infrastructure/Persistence/Migrations/20261217123457_ScopeEventSyncToTenant.Designer.cs",
+      "reason": "Machine-generated EF Core migration designer metadata for tenant-scoped event sync."
+    },
+    {
+      "path": "packages/infrastructure/Persistence/Migrations/20261217121736_HardenAccountsBeforeLaunch.Designer.cs",
+      "reason": "Machine-generated EF Core migration designer metadata for pre-launch account hardening."
+    },
+    {
       "path": "packages/infrastructure/Persistence/Migrations/20261217120000_AddOnlinePayments.Designer.cs",
       "reason": "Machine-generated EF Core migration designer metadata for online payments (Phase 16)."
     },

@@ -87,6 +87,8 @@ public sealed class IyzicoGateway(IHttpClientFactory httpClients, OnlinePaymentO
         var paymentStatus = Text(root, "paymentStatus");
         var code = Text(root, "errorCode");
         if (paymentStatus == "FAILURE") return new GatewayResult(GatewayState.Declined, Code: code ?? "DECLINED");
+        // Anahtar, istek sınırı veya sistem hatası ödeme hakkında bir şey söylemez; "ödenmedi" sayılırsa çekilmiş para izlenmez olurdu.
+        if (paymentStatus != "SUCCESS" && code is (null or "1000" or "1001" or "1002" or "50000" or "100001")) throw new GatewayUnavailableException($"code {code ?? "UNKNOWN"}");
         if (paymentStatus != "SUCCESS") return new GatewayResult(GatewayState.Unsettled, Code: code);
 
         var providerPaymentId = Text(root, "paymentId");
@@ -111,7 +113,8 @@ public sealed class IyzicoGateway(IHttpClientFactory httpClients, OnlinePaymentO
         {
             "1" => new GatewayResult(GatewayState.Paid, providerPaymentId, transactionId),
             "-1" => new GatewayResult(GatewayState.Declined, Code: "FRAUD_REJECTED"),
-            _ => new GatewayResult(GatewayState.Unsettled, Code: "FRAUD_REVIEW")
+            // İnceleme saatler sürebilir ve onayla bitebilir; süre dolunca kapatılmaz.
+            _ => new GatewayResult(GatewayState.Unverifiable, Code: "FRAUD_REVIEW")
         };
     }
 

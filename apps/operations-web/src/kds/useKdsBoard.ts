@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRealtimeEvents } from '@restaurant-order/ui';
-import { KdsQueue, KdsTicketDto } from '@restaurant-order/contracts';
+import { refreshStaffSession, KdsQueue, KdsTicketDto } from '@restaurant-order/contracts';
 import { ApiError } from '../floor/api';
 import { fetchKdsBoard, KdsTicketAction, sendTicketAction } from './api';
 
@@ -91,6 +91,7 @@ export function useKdsBoard({ tenantId, branchId, queue, onNewTickets, onSession
     enabled: true,
     tenantId,
     branchId,
+    refreshSession: refreshStaffSession,
     onEvent: scheduleRefresh,
     onResyncRequired: load,
     onSessionClosed: () => {

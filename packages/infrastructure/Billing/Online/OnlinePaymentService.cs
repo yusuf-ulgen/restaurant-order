@@ -186,7 +186,7 @@ public sealed partial class OnlinePaymentService(
     }
 
     private static bool NeedsAttention(OnlinePayment p) =>
-        (p.Status == OnlinePaymentStatus.Reversing && p.CheckCount > 0) || (p.IsAwaitingResult && p.FailureCode is "SIGNATURE_INVALID" or "RESULT_MISMATCH");
+        (p.Status == OnlinePaymentStatus.Reversing && p.CheckCount > 0) || p.HasChargeEvidence;
 
     private static async Task<long> BalanceAsync(RestaurantOrderDbContext db, CustomerScope scope, CancellationToken ct)
     {

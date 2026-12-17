@@ -61,17 +61,17 @@ export const CustomerAppShell: React.FC<CustomerAppShellProps> = ({
     );
   }, []);
 
-  const isQrRoute = Boolean(
-    isQrLanding ||
-    token ||
-    (hasQrInUrl() && !session && !welcomeSession)
-  );
+  // Okutulan kod her zaman önceliklidir: telefonda önceki masanın oturumu açık olsa da yeni masa sorulur. Aksi hâlde
+  // masa değiştiren müşterinin siparişi eski masaya giderdi.
+  const [isArrivingByQr, setIsArrivingByQr] = useState(hasQrInUrl);
+  const isQrRoute = isArrivingByQr || (Boolean(isQrLanding || token) && !session);
 
   const handleSessionReady = async (_qrSession: QrExchangeResponse) => {
     setIsResolvingSession(true);
     setExchangeError(null);
     try {
       const realSession = await refreshSession();
+      setIsArrivingByQr(false);
       if (!realSession) {
         setExchangeError({ message: 'Oturum bilgileri doğrulanamadı. Lütfen QR kodunu yeniden tarayın.' });
       }
@@ -83,7 +83,8 @@ export const CustomerAppShell: React.FC<CustomerAppShellProps> = ({
     }
   };
 
-  const currentDisplaySession = session || (welcomeSession ? {
+  const visibleSession = isArrivingByQr ? null : session;
+  const currentDisplaySession = visibleSession || (welcomeSession ? {
     tableNumber: welcomeSession.tableNumber,
     tableName: welcomeSession.tableName,
   } : null);
@@ -92,7 +93,7 @@ export const CustomerAppShell: React.FC<CustomerAppShellProps> = ({
     ? `Masa ${currentDisplaySession.tableNumber} • ${currentDisplaySession.tableName}`
     : 'Masa seçilmedi';
 
-  const isSessionActive = status === 'active' || Boolean(welcomeSession);
+  const isSessionActive = !isArrivingByQr && (status === 'active' || Boolean(welcomeSession));
 
   return (
     <AppShell
@@ -123,7 +124,7 @@ export const CustomerAppShell: React.FC<CustomerAppShellProps> = ({
             refreshSession();
           }}
         />
-      ) : isQrRoute && !session ? (
+      ) : isQrRoute ? (
         <TableWelcomeView
           initialToken={token}
           onSessionReady={handleSessionReady}
@@ -149,11 +150,7 @@ export const CustomerAppShell: React.FC<CustomerAppShellProps> = ({
             />
           </Card>
         ) : (
-          <UnauthenticatedQrView
-            onTokenSubmit={() => {
-              // Trigger QR scan / token resolution
-            }}
-          />
+          <UnauthenticatedQrView />
         )
       ) : status === 'active' && session ? (
         <ActiveSessionView

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { App } from './App';
 import { customerQrApi, clearCustomerSession } from './customerQrApi';
@@ -237,6 +237,24 @@ describe('Customer Web App', () => {
       // Should display session error or retry, NOT synthetic active session
       expect(await screen.findByText(/Oturum bilgileri doğrulanamadı/)).toBeDefined();
       expect(screen.queryByTestId('customer-active-session')).toBeNull();
+    });
+  });
+
+  describe('Scanning another table', () => {
+    afterEach(() => window.history.replaceState(null, '', '/'));
+
+    it('asks for the scanned table even while the previous table is still open on the phone', async () => {
+      window.history.replaceState(null, '', '/q/yeni-masa');
+      const resolve = vi.spyOn(customerQrApi, 'resolveQr').mockResolvedValue({
+        tenantId: 't', branchId: 'b', branchName: 'Merkez', tableId: 'masa-5', tableNumber: '05', tableName: 'Bahçe', mode: 'static', isValid: true,
+      } as unknown as Awaited<ReturnType<typeof customerQrApi.resolveQr>>);
+      render(<App />);
+
+      expect(await screen.findByTestId('table-resolve-view')).toBeDefined();
+      expect(resolve).toHaveBeenCalledWith('yeni-masa');
+      expect(screen.getAllByText(/05/).length).toBeGreaterThan(0);
+      expect(screen.queryByTestId('customer-active-session')).toBeNull();
+      expect(screen.queryByText(/Masa 04/)).toBeNull();
     });
   });
 

@@ -12,9 +12,12 @@ public interface IIamBootstrapGateway
     Task<TenantLookupDto?> LookupTenantBySlugAsync(string slug, CancellationToken ct = default);
 
     /// <summary>
-    /// Resolves an active membership for a user in a tenant before tenant context is bound.
+    /// Resolves the membership for a password login before tenant context is bound. With several, the most privileged and oldest wins.
     /// </summary>
     Task<MembershipLookupDto?> LookupMembershipForLoginAsync(Guid tenantId, Guid userId, CancellationToken ct = default);
+
+    /// <summary>Oturumun açıldığı üyelik. Üyelik veya işletme etkin değilse <c>null</c>.</summary>
+    Task<MembershipLookupDto?> LookupMembershipForSessionAsync(Guid sessionId, CancellationToken ct = default);
 
     /// <summary>
     /// Looks up minimal invitation token metadata by token SHA-256 hash.

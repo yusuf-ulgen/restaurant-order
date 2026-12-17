@@ -46,7 +46,8 @@ public sealed partial class StaffIdentityService
                 query = query.Where(m => m.BranchId == cmdBranch);
             }
 
-            var membership = await query.FirstOrDefaultAsync(ct);
+            // Kapatılıp yeniden davet edilen kişinin eski kaydı durur; işlem her zaman etkin olana uygulanır.
+            var membership = await query.OrderByDescending(m => m.IsActive).ThenByDescending(m => m.CreatedAtUtc).FirstOrDefaultAsync(ct);
             if (membership == null)
             {
                 throw new InvalidOperationException("Staff membership not found.");

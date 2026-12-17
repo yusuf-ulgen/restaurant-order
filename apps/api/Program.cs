@@ -129,6 +129,12 @@ builder.Services.AddOptions<Microsoft.AspNetCore.Authentication.JwtBearer.JwtBea
         {
             OnMessageReceived = context =>
             {
+                if (RestaurantOrder.Api.Auth.AnonymousEntryPaths.Contains(context.Request.Path))
+                {
+                    context.NoResult();
+                    return Task.CompletedTask;
+                }
+
                 var authHeader = context.Request.Headers.Authorization.ToString();
                 if (!string.IsNullOrWhiteSpace(authHeader) && authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
                 {
@@ -372,6 +378,7 @@ app.Use(async (context, next) =>
 });
 
 app.UseCors("DefaultCorsPolicy");
+app.UseMiddleware<RestaurantOrder.Api.Platform.PlatformHostMiddleware>();
 app.UseMiddleware<RestaurantOrder.Api.Auth.CsrfValidationMiddleware>();
 app.UseAuthentication();
 app.UseMiddleware<TenantContextMiddleware>();

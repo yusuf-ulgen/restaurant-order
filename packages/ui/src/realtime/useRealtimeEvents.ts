@@ -31,6 +31,7 @@ export function useRealtimeEvents({
   sessionId,
   onEvent,
   onSessionClosed,
+  refreshSession,
   onResyncRequired,
 }: RealtimeEventsOptions): RealtimeEventsState {
   const [status, setStatus] = useState<RealtimeConnectionStatus>('disconnected');
@@ -52,6 +53,8 @@ export function useRealtimeEvents({
   onEventRef.current = onEvent;
   const onSessionClosedRef = useRef(onSessionClosed);
   onSessionClosedRef.current = onSessionClosed;
+  const refreshSessionRef = useRef(refreshSession);
+  refreshSessionRef.current = refreshSession;
   const onResyncRequiredRef = useRef(onResyncRequired);
   onResyncRequiredRef.current = onResyncRequired;
 
@@ -165,7 +168,9 @@ export function useRealtimeEvents({
         if (isDisposedRef.current || epochRef.current !== epoch) return;
 
         if (!response.ok) {
-          if (response.status === 401 || response.status === 403) {
+          if (response.status === 401 && (await refreshSessionRef.current?.())) {
+            retry();
+          } else if (response.status === 401 || response.status === 403) {
             setStatus('session_closed');
             onSessionClosedRef.current?.();
             connectionRef.current?.stop().catch(() => {});
@@ -313,7 +318,16 @@ export function useRealtimeEvents({
       connection.stop().catch(() => {});
     });
 
-    connection.on('TokenExpired', () => {
+    connection.on('TokenExpired', async () => {
+      if (isDisposed) return;
+      // Sunucu bu bağlantıyı kapatır; yenilenen oturumla hemen yenisi kurulur ve kaçan olaylar eşitlenir.
+      if (await refreshSessionRef.current?.()) {
+        if (isDisposed) return;
+        await connection.stop().catch(() => {});
+        if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
+        connect();
+        return;
+      }
       if (isDisposed) return;
       setStatus('session_closed');
       onSessionClosedRef.current?.();

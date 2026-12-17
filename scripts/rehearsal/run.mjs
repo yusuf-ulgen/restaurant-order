@@ -193,6 +193,25 @@ async function main() {
     check(order.status === 201, `Sipariş ${order.status}: ${order.text}`);
   });
 
+  await stage('Uzun oturum ve platform adresi', async () => {
+    const { entry } = await openTable(connect('order'), restaurant.venues[0].tables[0]);
+    const hours = (Date.parse(entry.accessTokenExpiresAt) - Date.now()) / 3_600_000;
+    check(hours > 3, `Müşteri oturumu ${hours.toFixed(1)} saatte bitiyor; bir yemeği kapsamaz.`);
+
+    // Personelin erişimi dakikalar içinde dolar; yenileme aynı oturumla sürer.
+    restaurant.admin.expireAccess();
+    check((await restaurant.admin.send('GET', '/api/v1/auth/me')).status === 401, 'Süresi dolan erişim kabul edildi.');
+    await restaurant.admin.post('/api/v1/auth/refresh');
+    check((await restaurant.admin.send('GET', '/api/v1/auth/me')).status === 200, 'Yenilenen oturum çalışmıyor.');
+
+    // Süper Admin, parolası doğru olsa da yalnızca kendi adresinden girer.
+    for (const name of ['order', 'ops', 'admin', 'api']) {
+      const outsider = createClient(connect(name));
+      check((await outsider.send('POST', '/api/v1/auth/login', { body: SUPER_ADMIN })).status === 401, `Süper Admin ${name} adresinden girebildi.`);
+      check((await outsider.send('GET', '/api/v1/platform/tenants')).status === 404, `Platform uçları ${name} adresinde açık.`);
+    }
+  });
+
   await stage('Trafik altında yeni sürüm (blue → green)', async () => {
     const stop = keepTrafficFlowing(connect, restaurant);
     await script('scripts/blue-green/orchestrator.mjs', '--execute', '--confirm-cutover');

@@ -71,23 +71,27 @@ public sealed partial class PostgreSqlIamBootstrapGateway : IIamBootstrapGateway
         return null;
     }
 
-    public async Task<MembershipLookupDto?> LookupMembershipForLoginAsync(Guid tenantId, Guid userId, CancellationToken ct = default)
+    public Task<MembershipLookupDto?> LookupMembershipForLoginAsync(Guid tenantId, Guid userId, CancellationToken ct = default) =>
+        tenantId == Guid.Empty || userId == Guid.Empty
+            ? Task.FromResult<MembershipLookupDto?>(null)
+            : ReadMembershipAsync("iam.lookup_membership_for_login(@tenantId, @userId)", [("tenantId", tenantId), ("userId", userId)], ct);
+
+    public Task<MembershipLookupDto?> LookupMembershipForSessionAsync(Guid sessionId, CancellationToken ct = default) =>
+        sessionId == Guid.Empty
+            ? Task.FromResult<MembershipLookupDto?>(null)
+            : ReadMembershipAsync("iam.lookup_membership_for_session(@sessionId)", [("sessionId", sessionId)], ct);
+
+    private async Task<MembershipLookupDto?> ReadMembershipAsync(string function, (string Name, Guid Value)[] parameters, CancellationToken ct)
     {
-        if (tenantId == Guid.Empty || userId == Guid.Empty) return null;
-
         var conn = await GetOpenConnectionAsync(ct);
-        await using var cmd = CreateCommand(conn,
-            "SELECT membership_id, tenant_id, user_id, role, branch_id, is_active FROM iam.lookup_membership_for_login(@tenantId, @userId);");
-
-        var pTenant = cmd.CreateParameter();
-        pTenant.ParameterName = "tenantId";
-        pTenant.Value = tenantId;
-        cmd.Parameters.Add(pTenant);
-
-        var pUser = cmd.CreateParameter();
-        pUser.ParameterName = "userId";
-        pUser.Value = userId;
-        cmd.Parameters.Add(pUser);
+        await using var cmd = CreateCommand(conn, $"SELECT membership_id, tenant_id, user_id, role, branch_id, is_active FROM {function};");
+        foreach (var (name, value) in parameters)
+        {
+            var parameter = cmd.CreateParameter();
+            parameter.ParameterName = name;
+            parameter.Value = value;
+            cmd.Parameters.Add(parameter);
+        }
 
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         if (await reader.ReadAsync(ct))

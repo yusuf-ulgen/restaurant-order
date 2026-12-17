@@ -33,6 +33,12 @@ public static class AuthEndpoints
                 tenantSlug = httpContext.Request.Headers["X-Tenant-Slug"].FirstOrDefault();
             }
 
+            // İşletme kodu taşımayan giriş yalnızca Süper Admin'indir ve yalnızca onun adresinden yapılır.
+            if (string.IsNullOrWhiteSpace(tenantSlug) && !RestaurantOrder.Api.Platform.PlatformHostMiddleware.IsPlatformHost(httpContext))
+            {
+                return Results.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Unauthorized", detail: "Invalid email or password.", type: "https://httpstatuses.com/401");
+            }
+
             try
             {
                 var command = new LoginCommand(request.Email, request.Password, tenantSlug, ip, userAgent);

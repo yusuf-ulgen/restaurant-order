@@ -17,6 +17,7 @@ import {
   calculateStaffOrderPayloadSignature,
   resolveStaffOrderIdempotencyKey,
   calculateStaffOrderFinancials,
+  repriceStaffDraftLines,
 } from './staffOrderDraftStorage';
 import { StaffOrderItemCustomizer } from './StaffOrderItemCustomizer';
 import { StaffOrderCartSummary } from './StaffOrderCartSummary';
@@ -123,28 +124,36 @@ export const StaffOrderDrawer: React.FC<StaffOrderDrawerProps> = ({
     [runtimeMenu, activeDraft, tenantId, branchId, session.id, staffUserId]
   );
 
+  // Menü yenilenince sepet de yenilenir. Sonucu bilinmeyen gönderim dokunulmadan yinelenir.
+  useEffect(() => {
+    if (!runtimeMenu || activeDraft?.isPendingSubmission) return;
+    const repriced = repriceStaffDraftLines(draftLines, runtimeMenu);
+    if (repriced !== draftLines) updateDraft(repriced);
+  }, [runtimeMenu, activeDraft, draftLines, updateDraft]);
+
   const allCategories = useMemo(() => {
     if (!runtimeMenu) return [];
     return runtimeMenu.menus.flatMap((m) => m.categories);
   }, [runtimeMenu]);
 
-  const confirmPendingBreak = (): boolean => {
-    if (activeDraft?.isPendingSubmission) {
-      return window.confirm(
-        'Bekleyen bir sipariş gönderim denemesi bulunmaktadır. Değişiklik yaparsanız bekleyen deneme iptal edilip yeni sipariş olarak hazırlanacaktır. Devam etmek istiyor musunuz?'
-      );
-    }
-    return true;
+  /**
+   * Yanıtı gelmeyen sipariş mutfağa ulaşmış olabilir. Sepet o sırada değiştirilirse aynı ürünler ikinci bir siparişle
+   * yeniden gidebilir; bu yüzden önce aynı gönderim yinelenir. Sunucu onu ikinci kez yazmaz.
+   */
+  const ensureEditable = (): boolean => {
+    if (!activeDraft?.isPendingSubmission) return true;
+    setSubmitError('Son siparişin ulaşıp ulaşmadığı bilinmiyor. Önce sepeti değiştirmeden yeniden gönderin; ulaştıysa ikinci kez yazılmaz.');
+    return false;
   };
 
   const handleOpenCustomizer = (item: RuntimeMenuItem) => {
-    if (!confirmPendingBreak()) return;
+    if (!ensureEditable()) return;
     setCustomizingItem(item);
     setEditingLine(null);
   };
 
   const handleEditLine = (line: StaffDraftLine) => {
-    if (!confirmPendingBreak()) return;
+    if (!ensureEditable()) return;
     if (!runtimeMenu) return;
     for (const m of runtimeMenu.menus) {
       for (const c of m.categories) {
@@ -169,11 +178,12 @@ export const StaffOrderDrawer: React.FC<StaffOrderDrawerProps> = ({
   };
 
   const handleRemoveLine = (lineId: string) => {
-    if (!confirmPendingBreak()) return;
+    if (!ensureEditable()) return;
     updateDraft(draftLines.filter((l) => l.id !== lineId));
   };
 
   const handleClearCart = () => {
+    if (activeDraft?.isPendingSubmission && !window.confirm('Son sipariş mutfağa ulaşmış olabilir. Sepeti silmeden önce masanın siparişlerini kontrol edin. Yine de silinsin mi?')) return;
     clearStaffOrderDraft(tenantId, branchId, session.id, staffUserId);
     setActiveDraft(null);
     setDraftLines([]);
@@ -196,7 +206,8 @@ export const StaffOrderDrawer: React.FC<StaffOrderDrawerProps> = ({
       );
 
       // Freeze or reuse exact idempotency key and payload for retries
-      const { idempotencyKey } = resolveStaffOrderIdempotencyKey(activeDraft, signature);
+      const idempotencyKey =
+        (activeDraft?.isPendingSubmission && activeDraft.idempotencyKey) || resolveStaffOrderIdempotencyKey(activeDraft, signature).idempotencyKey;
 
       const itemsRequest: StaffOrderItemRequest[] = draftLines.map((line) => ({
         menuItemId: line.menuItemId,
@@ -210,7 +221,9 @@ export const StaffOrderDrawer: React.FC<StaffOrderDrawerProps> = ({
         })),
       }));
 
-      const payload: CreateStaffOrderRequest = {
+      // Yanıtı gelmemiş gönderim, menü bu arada değişse de aynı gövde ve anahtarla yinelenir.
+      const isReplay = Boolean(activeDraft?.isPendingSubmission);
+      const payload: CreateStaffOrderRequest = (isReplay && activeDraft?.pendingPayload) || {
         items: itemsRequest,
         clientPricingPolicyFingerprint: runtimeMenu.pricingPolicyFingerprint,
         clientExpectedTotalMinorUnits: fin.grandTotalMinorUnits,
@@ -240,6 +253,15 @@ export const StaffOrderDrawer: React.FC<StaffOrderDrawerProps> = ({
       onClose();
     } catch (err: unknown) {
       const apiErr = err as ApiError;
+      // Kesin ret: sipariş yazılmadı, sepet yeniden düzenlenebilir. Ağ ve sunucu hatasında sonuç bilinmez.
+      if (apiErr.status >= 400 && apiErr.status < 500 && ![401, 408, 429].includes(apiErr.status)) {
+        setActiveDraft((draft) => {
+          if (!draft) return draft;
+          const editable: StaffOrderDraft = { ...draft, isPendingSubmission: false, pendingPayload: undefined };
+          saveStaffOrderDraft(editable);
+          return editable;
+        });
+      }
       if (apiErr.status === 409) {
         if (
           apiErr.errorCode === 'ORDER_PRICE_CHANGED' ||
@@ -250,27 +272,9 @@ export const StaffOrderDrawer: React.FC<StaffOrderDrawerProps> = ({
             apiErr.detail ||
               'Menü fiyatları veya vergi politikası güncellendi. Lütfen güncel tutarları inceleyip tekrar onaylayın.'
           );
-          if (activeDraft) {
-            const resetDraft: StaffOrderDraft = {
-              ...activeDraft,
-              isPendingSubmission: false,
-              pendingPayload: undefined,
-            };
-            setActiveDraft(resetDraft);
-            saveStaffOrderDraft(resetDraft);
-          }
           void loadMenu();
         } else if (apiErr.errorCode === 'ITEM_OUT_OF_STOCK') {
           setSubmitError('Seçilen kalemlerden biri tükendi (86). Lütfen sepeti güncelleyiniz.');
-          if (activeDraft) {
-            const resetDraft: StaffOrderDraft = {
-              ...activeDraft,
-              isPendingSubmission: false,
-              pendingPayload: undefined,
-            };
-            setActiveDraft(resetDraft);
-            saveStaffOrderDraft(resetDraft);
-          }
           void loadMenu();
         } else if (
           apiErr.errorCode === 'SESSION_NOT_ACTIVE' ||

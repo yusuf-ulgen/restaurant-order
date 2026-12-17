@@ -228,6 +228,7 @@ public sealed class TrustedTerminalService : ITrustedTerminalService
         TenantId tenantId,
         Guid terminalId,
         UserId actorUserId,
+        Guid? actorBranchId = null,
         CancellationToken ct = default)
     {
         var hasAmbientTx = _dbContext.Database.CurrentTransaction != null;
@@ -242,7 +243,7 @@ public sealed class TrustedTerminalService : ITrustedTerminalService
             var terminal = await _dbContext.TrustedTerminals
                 .FirstOrDefaultAsync(t => t.Id == terminalId && t.TenantId == tenantId, ct);
 
-            if (terminal == null)
+            if (terminal == null || (actorBranchId.HasValue && terminal.BranchId.Value != actorBranchId.Value))
             {
                 return false;
             }

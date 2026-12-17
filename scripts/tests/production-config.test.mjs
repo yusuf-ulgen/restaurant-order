@@ -32,7 +32,7 @@ test('production: both slots pass the same settings and cover every key the API 
   for (const name of ['api', 'worker']) assert.deepEqual(neutral(blue[name]), neutral(green[name]), name);
 
   for (const key of ['DATABASE_URL', 'REDIS_URL', 'JWT_SECRET', 'PIN_PEPPER_SECRET', 'CORS_ALLOWED_ORIGINS', 'NOTIFICATION_PROVIDER',
-    'NOTIFICATION_ENCRYPTION_KEY', 'SMTP_HOST', 'SMTP_FROM', 'ADMIN_WEB_URL', 'QrSecurity__Keys__k1', 'PAYMENT_ENCRYPTION_KEY', 'CUSTOMER_WEB_URL']) {
+    'NOTIFICATION_ENCRYPTION_KEY', 'SMTP_HOST', 'SMTP_FROM', 'ADMIN_WEB_URL', 'QrSecurity__Keys__k1', 'PAYMENT_ENCRYPTION_KEY', 'CUSTOMER_WEB_URL', 'PLATFORM_HOST']) {
     assert.ok(blue.api.environment[key], `API setting is missing: ${key}`);
   }
   // Worker yalnızca kendi hesabını alır; web imajları hiçbir ayar almaz.

@@ -431,6 +431,6 @@ test('13. smoke: fails closed in execute mode when the slot does not answer', as
     runner: new FakeCommandRunner(async () => ({ success: false, exitCode: 1 })),
   });
   assert.equal(down.success, false);
-  assert.equal(down.failures.length, 11);
+  assert.equal(down.failures.length, 12);
 });
 

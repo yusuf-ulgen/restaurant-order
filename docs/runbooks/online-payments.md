@@ -27,8 +27,11 @@ Para çekilmiş olabilir ama işlem tamamlanamamıştır. Sistem kendiliğinden 
 | :--- | :--- | :--- |
 | `SIGNATURE_INVALID` | iyzico yanıtı doğrulanamadı | Gizli anahtarı denetleyin |
 | `RESULT_MISMATCH` | Tutar veya para birimi beklenenden farklı | iyzico panelinde ödeme numarasına bakın |
+| `FRAUD_REVIEW` | iyzico ödemeyi inceliyor; para bloke edilmiş olabilir | Bekleyin; onaylanınca hesaba yazılır, reddedilince kapanır. Masa kapandıysa tutar karta geri gönderilir |
 | `UNAVAILABLE` | iyzico yanıt vermedi | Bekleyin; saatte en az bir kez denenir |
 | Sayısal kod | iyzico geri göndermeyi reddetti | iyzico panelinden elle iade edin |
+
+Bekleyen işlem varken iyzico anahtarı değiştirilemez. Eski anahtar iyzico'da iptal edilmişse veya yalnızca 90 dakikadan eski “İncelenmeli” ödemeler kaldıysa değiştirilebilir. Yeni anahtar aynı iyzico hesabına ait olmalıdır; başka hesaba geçilecekse önce bu ödemeleri iyzico panelinden sonuçlandırın.
 
 iyzico panelinden elle yapılan tam iade otomatik algılanır. Hesaba yazılmış bir ödeme panelden iade edilirse bu sisteme **yansımaz**; iadeyi masanın hesap ekranından yapın.
 

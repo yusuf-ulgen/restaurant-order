@@ -52,6 +52,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ bill, methods, isBusy,
     if (!method) return;
     if (!amount || amount > bill.balanceMinorUnits) return setError(`Tutar 0'dan büyük ve en çok ${money(bill.balanceMinorUnits)} olmalıdır.`);
     if (tip === null) return setError('Bahşiş tutarı geçersiz.');
+    if (tip > amount) return setError(`Bahşiş en çok ödenen tutar kadar (${money(amount)}) olabilir.`);
     if (tenderedAmount === null || (tenderedAmount !== undefined && tenderedAmount < due)) {
       return setError(`Alınan nakit en az ${money(due)} olmalıdır.`);
     }

@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   UserPrincipalDto,
-  SingleFlightRefreshQueue,
   fetchWithCsrf,
   clearClientCookies,
 } from '@restaurant-order/contracts';
@@ -16,7 +15,6 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-const refreshQueue = new SingleFlightRefreshQueue();
 
 export const AuthProvider: React.FC<{ children: React.ReactNode; initialUser?: UserPrincipalDto | null }> = ({
   children,
@@ -33,20 +31,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode; initialUser?: U
         const data = await response.json();
         setUser(data);
       } else if (response.status === 401) {
-        // Try single-flight refresh
-        const refreshed = await refreshQueue.executeRefresh(async () => {
-          const refRes = await fetchWithCsrf('/api/v1/auth/refresh', { method: 'POST' });
-          return refRes.ok;
-        });
-
-        if (refreshed) {
-          const retryRes = await fetchWithCsrf('/api/v1/auth/me');
-          if (retryRes.ok) {
-            setUser(await retryRes.json());
-          }
-        } else {
-          setUser(null);
-        }
+        // `fetchWithCsrf` yenilemeyi denemiş ve başaramamıştır.
+        setUser(null);
       }
     } catch {
       setUser(null);

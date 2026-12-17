@@ -55,4 +55,56 @@ public class PostgreSqlOutboxSafeWatermarkIntegrationTests(TestcontainersFixture
         Assert.Equal(commit ? new[] {low, high} : new[] { high }, sequences);
         Assert.Equal(high, json.RootElement.GetProperty("latest_sequence_number").GetInt64());
     }
+
+    [Fact]
+    public async Task Sync_WaitsForItsOwnTenantOnly_AndNeverBlocksAnotherTenantsWriters()
+    {
+        if (!TestcontainersGuard.ShouldRun(fixture)) return;
+        await using var h = new Phase9RealtimeHarness(fixture);
+        await h.StartAsync();
+        var (mine, other) = (await h.SeedBranchAsync(), await h.SeedBranchAsync());
+        using var client = Phase9RealtimeHarness.Client(h.B, (await h.SeedStaffAsync(mine)).Token);
+        (await client.GetAsync("/api/v1/events/sync?since_sequence=0")).EnsureSuccessStatusCode();
+
+        await using var own = await OpenAsync();
+        await using var ownTx = await own.BeginTransactionAsync();
+        var first = await InsertAsync(own, ownTx, mine);
+        var scan = client.GetAsync($"/api/v1/events/sync?since_sequence={first - 1}");
+        await Task.Delay(200);
+        Assert.False(scan.IsCompleted);
+
+        // Bu işletmenin eşitlemesi beklerken diğer işletme yazabilir ve kendisi de beklemez.
+        await using var foreign = await OpenAsync();
+        await using var foreignTx = await foreign.BeginTransactionAsync();
+        await InsertAsync(foreign, foreignTx, other).WaitAsync(TimeSpan.FromSeconds(2));
+        await ownTx.CommitAsync();
+
+        // Diğer işletmenin açık işlemi bu eşitlemeyi durdurmaz.
+        using var response = await scan.WaitAsync(TimeSpan.FromSeconds(5));
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal([first], json.RootElement.GetProperty("events").EnumerateArray().Select(e => e.GetProperty("sequence_number").GetInt64()).ToArray());
+        await foreignTx.CommitAsync();
+
+        async Task<NpgsqlConnection> OpenAsync()
+        {
+            var connection = new NpgsqlConnection(fixture.DatabaseConnectionString);
+            await connection.OpenAsync();
+            return connection;
+        }
+
+        static async Task<long> InsertAsync(NpgsqlConnection connection, NpgsqlTransaction tx, dynamic scope)
+        {
+            Guid tenant = scope.Tenant.Value, branch = scope.Branch.Value;
+            await using var cmd = new NpgsqlCommand($"""
+                SELECT set_config('app.current_tenant_id', '{tenant}', true);
+                INSERT INTO tenancy.operational_outbox (id,tenant_id,branch_id,aggregate_id,event_type,payload,schema_version,idempotency_key,created_at,occurred_at,status,attempt_count,max_attempts)
+                VALUES (gen_random_uuid(),'{tenant}','{branch}','aggregate','order.created',jsonb_build_object(),1,gen_random_uuid()::text,clock_timestamp(),clock_timestamp(),1,0,5)
+                RETURNING sequence_number
+                """, connection, tx);
+            await using var reader = await cmd.ExecuteReaderAsync();
+            await reader.NextResultAsync();
+            await reader.ReadAsync();
+            return reader.GetInt64(0);
+        }
+    }
 }

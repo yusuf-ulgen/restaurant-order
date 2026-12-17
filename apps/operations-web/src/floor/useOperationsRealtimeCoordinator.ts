@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import {
+import { refreshStaffSession,
   StaffServiceRequestDto,
   ReadyOrderItemDto,
   TerminalContextDto,
@@ -197,6 +197,7 @@ export function useOperationsRealtimeCoordinator({
     enabled: isEnabled,
     tenantId: terminal?.tenantId,
     branchId: terminal?.branchId,
+    refreshSession: refreshStaffSession,
     onResyncRequired: async () => {
       await fullResync();
     },

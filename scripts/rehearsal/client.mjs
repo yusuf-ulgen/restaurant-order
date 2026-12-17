@@ -51,7 +51,10 @@ export function createClient({ host, port, ca, clientIp, agent }) {
     return response.json;
   }
 
-  return { send, must, get: (path, options) => must('GET', path, options), post: (path, body, headers) => must('POST', path, { body, headers }) };
+  /** Tarayıcının süresi dolan erişim çerezini silmesi. */
+  const expireAccess = () => cookies.delete('restaurant_access_token');
+
+  return { send, must, expireAccess, get: (path, options) => must('GET', path, options), post: (path, body, headers) => must('POST', path, { body, headers }) };
 }
 
 export const idempotencyKey = () => crypto.randomUUID();

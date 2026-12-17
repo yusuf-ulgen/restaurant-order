@@ -94,6 +94,8 @@ public sealed partial class StaffIdentityService : IStaffIdentityService
 
         try
         {
+            if (lookupUser != null) await EnsureNotSuperiorElsewhereAsync(actor, effectiveTenantId, userId, ct);
+
             var existingMembership = await _dbContext.Memberships
                 .FirstOrDefaultAsync(m => m.UserId == userId && m.TenantId == effectiveTenantId && m.BranchId == branchId && m.IsActive, ct);
 

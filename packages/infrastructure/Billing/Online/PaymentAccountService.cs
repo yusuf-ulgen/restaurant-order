@@ -37,10 +37,14 @@ public sealed class PaymentAccountService(RestaurantOrderDbContext db, IPaymentG
         {
             Text(apiKey, 10, 200, "API key");
             Text(secretKey, 10, 200, "Secret key");
-            // Sonucu beklenen işlem eski hesaba aittir; anahtar değişirse sonucu okunamaz.
-            var isBusy = await db.OnlinePayments.AnyAsync(p => p.TenantId == tenantId && p.NextCheckAtUtc != null, ct)
+            // Sonucu beklenen işlem eski hesaba aittir; anahtar değişirse sonucu okunamaz. Eski anahtarlar artık
+            // çalışmıyorsa beklemenin anlamı yoktur: yenileri girilmeden o işlemler hiç sonuçlanamaz.
+            // İncelemede takılı kalan ödeme saatlerce veya hiç sonuçlanmayabilir; listede işaretli kalır ama değişikliği engellemez.
+            var stuckSince = DateTimeOffset.UtcNow - OnlinePayment.TrackingWindow;
+            var isBusy = await db.OnlinePayments.AnyAsync(p => p.TenantId == tenantId && p.NextCheckAtUtc != null
+                    && !(p.CreatedAtUtc < stuckSince && (p.FailureCode == "SIGNATURE_INVALID" || p.FailureCode == "RESULT_MISMATCH" || p.FailureCode == "FRAUD_REVIEW")), ct)
                 || await db.OnlineRefunds.AnyAsync(r => r.TenantId == tenantId && r.NextCheckAtUtc != null, ct);
-            if (isBusy) throw new BillingConflictException(BillingConflictException.CodePaymentInProgress, "Keys cannot be changed while payments or refunds are in progress.");
+            if (isBusy && !await AreRevokedAsync(tenantId, account, ct)) throw new BillingConflictException(BillingConflictException.CodePaymentInProgress, "Keys cannot be changed while payments or refunds are in progress.");
             await VerifyAsync(new GatewayCredentials(apiKey, secretKey), ct);
         }
 
@@ -57,6 +61,24 @@ public sealed class PaymentAccountService(RestaurantOrderDbContext db, IPaymentG
             detailsJson: System.Text.Json.JsonSerializer.Serialize(new { keysChanged = apiKey.Length > 0, isLive = options.IsLive })));
         await db.SaveChangesAsync(ct);
         return Map(account);
+    }
+
+    private async Task<bool> AreRevokedAsync(TenantId tenantId, PaymentAccount? account, CancellationToken ct)
+    {
+        if (account == null) return false;
+        try
+        {
+            await gateway.VerifyCredentialsAsync(new GatewayCredentials(options.Unprotect(tenantId.Value, account.ProtectedApiKey), options.Unprotect(tenantId.Value, account.ProtectedSecretKey)), ct);
+            return false;
+        }
+        catch (GatewayRejectedException)
+        {
+            return true;
+        }
+        catch (GatewayUnavailableException)
+        {
+            return false;
+        }
     }
 
     private async Task VerifyAsync(GatewayCredentials credentials, CancellationToken ct)

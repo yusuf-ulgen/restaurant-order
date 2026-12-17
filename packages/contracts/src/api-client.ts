@@ -1,14 +1,7 @@
-/**
- * Resolves the CSRF token from browser cookies (readable cookie set by server).
- */
-export function getCsrfToken(): string | null {
-  if (typeof document === 'undefined' || !document.cookie) {
-    return null;
-  }
-  const match = document.cookie.match(/(?:^|;\s*)restaurant_csrf_token=([^;]+)/);
-  const token = match?.[1];
-  return token ? decodeURIComponent(token) : null;
-}
+import { getCsrfToken } from './csrf';
+import { canRefreshFor, refreshStaffSession } from './session-refresh';
+
+export { getCsrfToken };
 
 /**
  * Clears client-accessible authentication and CSRF cookies on logout.
@@ -59,5 +52,14 @@ export async function fetchWithCsrf(
     credentials: init?.credentials ?? 'same-origin',
   };
 
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.pathname : input.url;
+  const startedAt = Date.now();
+  const response = await fetch(input, finalInit);
+  if (response.status !== 401 || !canRefreshFor(url) || finalInit.signal?.aborted) return response;
+
+  // 401 alan istek sunucuda hiç işlenmemiştir; aynı gövdeyle güvenle yinelenir. CSRF anahtarı yenilemede değişir.
+  if (!(await refreshStaffSession(startedAt))) return response;
+  const renewed = getCsrfToken();
+  if (MUTATION_METHODS.has(method) && renewed && init?.csrfToken === undefined) headers.set('X-CSRF-Token', renewed);
   return fetch(input, finalInit);
 }
