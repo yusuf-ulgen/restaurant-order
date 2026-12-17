@@ -81,32 +81,3 @@ export function formatCurrency(
     return `${majorUnits.toFixed(2)} ${currencyCode}`;
   }
 }
-
-/**
- * Common allergen labels and Turkish translations.
- */
-export const KNOWN_ALLERGENS: { id: string; label: string }[] = [
-  { id: 'Gluten', label: 'Gluten' },
-  { id: 'Lactose', label: 'Süt / Laktoz' },
-  { id: 'Nuts', label: 'Kuruyemiş' },
-  { id: 'Peanuts', label: 'Yer Fıstığı' },
-  { id: 'Eggs', label: 'Yumurta' },
-  { id: 'Fish', label: 'Balık' },
-  { id: 'Shellfish', label: 'Kabuklu Deniz Ürünü' },
-  { id: 'Soy', label: 'Soya' },
-  { id: 'Sesame', label: 'Susam' },
-  { id: 'Celery', label: 'Kereviz' },
-  { id: 'Mustard', label: 'Hardal' },
-];
-
-/**
- * Common dietary tags and Turkish translations.
- */
-export const KNOWN_DIETARY_TAGS: { id: string; label: string }[] = [
-  { id: 'Vegan', label: 'Vegan' },
-  { id: 'Vegetarian', label: 'Vejetaryen' },
-  { id: 'GlutenFree', label: 'Glutensiz' },
-  { id: 'Halal', label: 'Helal' },
-  { id: 'DairyFree', label: 'Sütsüz' },
-  { id: 'NutFree', label: 'Fıstıksız' },
-];

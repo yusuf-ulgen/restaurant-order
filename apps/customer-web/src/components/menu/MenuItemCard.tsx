@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { RuntimeMenuItem } from '@restaurant-order/contracts';
+import { allergenTagLabel, dietaryTagLabel, type RuntimeMenuItem } from '@restaurant-order/contracts';
 import { Card, Badge } from '@restaurant-order/ui';
 import { formatCurrency, sanitizeImageUrl } from '../../utils/menuUtils';
 
@@ -211,7 +211,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
           >
             {(item.dietaryTags || []).map((tag) => (
               <Badge key={tag} variant="neutral" style={{ fontSize: '10px', padding: '1px 6px' }}>
-                {tag}
+                {dietaryTagLabel(tag)}
               </Badge>
             ))}
 
@@ -229,7 +229,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
                   borderRadius: 'var(--ro-radius-sm)',
                 }}
               >
-                ⚠️ {conflictingAllergens.join(', ')} içerir
+                ⚠️ {conflictingAllergens.map(allergenTagLabel).join(', ')} içerir
               </span>
             )}
           </div>

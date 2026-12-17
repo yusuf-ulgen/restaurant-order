@@ -163,7 +163,7 @@ describe('menu catalog management', () => {
     await screen.findByText('Köfte');
     fireEvent.click(within(screen.getByRole('region', { name: 'Ürünler' })).getByRole('button', { name: 'Düzenle' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Vegan' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Süt' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Süt / Laktoz' }));
     fireEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Vegan etiketi');
     expect(dietaryAllergenConflict(['GlutenFree'], ['Gluten'])).toContain('Glutensiz');
