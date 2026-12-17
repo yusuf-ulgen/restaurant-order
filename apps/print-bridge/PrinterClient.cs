@@ -17,11 +17,12 @@ public sealed record PrintResult(PrintOutcome Outcome, string? Error = null);
 /// Yazıcıya ham TCP ile yazar. İlk bayt gönderilmeden oluşan hata güvenle yeniden denenebilir; sonrasındaki hatada
 /// fişin basılıp basılmadığı bilinemez ve bu ayrım sunucuya olduğu gibi bildirilir.
 /// </summary>
-public sealed class PrinterClient
+public sealed class PrinterClient(TimeSpan? statusTimeout = null)
 {
     private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(3);
-    private static readonly TimeSpan StatusTimeout = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan DrainTimeout = TimeSpan.FromMilliseconds(500);
     private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(10);
+    private readonly TimeSpan _statusTimeout = statusTimeout ?? TimeSpan.FromSeconds(1);
 
     public async Task<PrintResult> PrintAsync(string host, int port, byte[] payload, CancellationToken ct = default)
     {
@@ -41,9 +42,16 @@ public sealed class PrinterClient
 
         try
         {
-            // DLE EOT n: 2 = çevrimdışı nedeni, 4 = kâğıt algılayıcısı. Yanıtlamayan yazıcıda denetim atlanır.
-            if (await QueryAsync(socket, 2, ct) is { } offline && (offline & 0x04) != 0) return new PrintResult(PrintOutcome.NotSent, "COVER_OPEN");
-            if (await QueryAsync(socket, 4, ct) is { } paper && (paper & 0x60) != 0) return new PrintResult(PrintOutcome.NotSent, "PAPER_OUT");
+            // DLE EOT n: 2 = çevrimdışı nedeni, 4 = kâğıt algılayıcısı. İlk soruyu yanıtlamayan yazıcı durum bildirmiyordur ve
+            // denetim atlanır; ikinci soru sorulmaz, çünkü geciken ilk yanıt kâğıt bilgisi sanılabilirdi.
+            if (await QueryAsync(socket, 2, ct) is { } offline)
+            {
+                if ((offline & 0x04) != 0) return new PrintResult(PrintOutcome.NotSent, "COVER_OPEN");
+
+                // Durum bildiren yazıcının susması kâğıt var demek değildir: fiş gönderilmez, iş güvenle yeniden denenir.
+                if (await QueryAsync(socket, 4, ct) is not { } paper) return new PrintResult(PrintOutcome.NotSent, "PRINTER_UNREACHABLE");
+                if ((paper & 0x60) != 0) return new PrintResult(PrintOutcome.NotSent, "PAPER_OUT");
+            }
         }
         catch (Exception ex) when (ex is SocketException or OperationCanceledException && !ct.IsCancellationRequested)
         {
@@ -59,7 +67,7 @@ public sealed class PrinterClient
             // Karşı taraf bütün veriyi almadan bağlantıyı koparırsa bu aşamada hata oluşur.
             socket.Shutdown(SocketShutdown.Send);
             var buffer = new byte[64];
-            using var drain = Timeout(StatusTimeout, ct);
+            using var drain = Timeout(DrainTimeout, ct);
             try
             {
                 while (await socket.ReceiveAsync(buffer, drain.Token) > 0)
@@ -79,11 +87,11 @@ public sealed class PrinterClient
         }
     }
 
-    private static async Task<byte?> QueryAsync(Socket socket, byte status, CancellationToken ct)
+    private async Task<byte?> QueryAsync(Socket socket, byte status, CancellationToken ct)
     {
         await socket.SendAsync(new byte[] { 0x10, 0x04, status }, ct);
         var buffer = new byte[1];
-        using var timeout = Timeout(StatusTimeout, ct);
+        using var timeout = Timeout(_statusTimeout, ct);
         try
         {
             // Sabit bitler (xxx1xx10) tutmuyorsa yanıt durum baytı değildir.

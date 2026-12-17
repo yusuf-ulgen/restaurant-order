@@ -22,6 +22,9 @@ internal sealed class FakePrinter : IAsyncDisposable
     public int Port { get; }
     public bool IsPaperOut { get; set; }
 
+    /// <summary>Kapak sorusunu yanıtlar ama kâğıt sorusunda susar.</summary>
+    public bool IgnoresPaperQuery { get; set; }
+
     /// <summary>İlk veriden sonra bağlantıyı koparır; fişin yarıda kalmasını benzetir.</summary>
     public bool DropsConnection { get; set; }
     public List<string> Tickets { get; } = [];
@@ -58,6 +61,7 @@ internal sealed class FakePrinter : IAsyncDisposable
         {
             if (count == 3 && buffer[0] == 0x10 && buffer[1] == 0x04)
             {
+                if (buffer[2] == 4 && IgnoresPaperQuery) continue;
                 await client.SendAsync(new byte[] { (byte)(buffer[2] == 4 && IsPaperOut ? 0x72 : 0x12) }, _stop.Token);
                 continue;
             }
