@@ -58,7 +58,7 @@ Faz 13: Hesap, bölüşme ve bahşiş  [Tamamlandı — birleştirme koşulu tam
 Faz 14: Admin ve analitik         [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 15: Süper Admin               [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 16: Ödeme entegrasyonları     [Kod tamamlandı — gerçek iyzico denemesi açık]
-Faz 17: Production yayını         [Planlandı — Blue/Green motoru hazır]
+Faz 17: Production yayını         [Hazırlık tamamlandı — canlıya çıkış bekliyor]
 ```
 
 > Güncel, kanıta dayalı durum ve sıralı plan için [Bölüm 3](#3-doğrulanmış-durum-ve-sıralı-plan-2026-12-16)'e bakın.
@@ -162,7 +162,7 @@ Faz 17: Production yayını         [Planlandı — Blue/Green motoru hazır]
 - [x] Müşteri ve operasyon ekranlarında canlı güncellemeler, sesli uyarı (chime), offline sepet koruması.
 - [x] Çoklu instance teslimi, Playwright E2E ve <500 ms p95 yayılım gecikmesi doğrulaması.
 - [ ] Fiziksel FCM teslimi (VAPID/public web yapılandırması, sunucu kimlik bilgileri, izinli HTTPS cihaz) — [Issue #11](https://github.com/yusuf-ulgen/restaurant-order/issues/11), R13.
-- [ ] HTTP sync `SHARE` kilidinin üretim yükünde bekleme süresi ölçümü (staging, Faz 17 ile birlikte) — R13.
+- [x] HTTP sync `SHARE` kilidinin yük altında ölçümü (Faz 17 provası, yerel) — R13.
 
 ### Aşama 10: Garson ve Operasyon (Durum: Tamamlandı — PR #28; birleştirme yalnızca tam yeşil CI ile yapılır)
 - [x] Arayüz 2: Garson ve Operasyon Mobil Uygulamasının (WAIT-01–WAIT-07) tam uygulaması (`apps/operations-web`).
@@ -243,14 +243,17 @@ Ayrıntı, kanıt ve bilinen sınırlar: [Faz 16 takibi](./PHASE-16-TRACKER.md).
 - [ ] Gerçek iyzico deneme ortamında doğrulama (restoran hesabı gerekir).
 - [ ] Stripe, POS kart okuyucu ve yazar kasa entegrasyonu: kapsam dışı bırakıldı, gerekirse ayrı iş olarak ele alınır.
 
-### Aşama 17: Üretime Çıkış (Durum: Planlandı)
-- Mevcut temel: Blue/Green orkestratörü ve testleri, `compose.staging.yml` / `compose.prod.blue.yml` / `compose.prod.green.yml`, ingress, migrasyon araçları, sürüm manifesti şeması, [Blue/Green kılavuzu](./BLUE-GREEN-RUNBOOK.md) ve [olay müdahalesi](./INCIDENT-RESPONSE.md).
-- Eksik: Gerçek staging/production ortamı, gizli değer yönetimi, izleme/alarm, yedekleme ve geri yükleme provası.
-- [ ] Uçtan uca çok arayüzli yemek yaşam döngüsü doğrulaması.
-- [ ] Sahnelemede Blue/Green sıfır kesinti süreli yayın provası.
-- [ ] En yüksek simüle edilmiş restoran hacmi altında performans ve yük testi.
-- [ ] Üretim güvenliği denetimi, sızma testi ve canlı yayına geçiş onayı.
-- [ ] Faz 9'dan devreden fiziksel FCM teslimi ve `SHARE` kilidi yük ölçümü kapatılsın.
+### Aşama 17: Üretime Çıkış (Durum: Hazırlık tamamlandı — sistem canlıda değil)
+Ayrıntı, ölçümler ve canlıya çıkış listesi: [Faz 17 takibi](./PHASE-17-TRACKER.md). Kurulum: [rehber](./runbooks/production-setup.md).
+- [x] Kurulabilir üretim yerleşimi: HTTPS, veri servisleri, ayar ve sır üretimi, ilk kurulum, geçiş uygulama, e-posta.
+- [x] Uçtan uca çok arayüzlü yemek yaşam döngüsü doğrulaması.
+- [x] Trafik altında Blue/Green yayın ve geri alma provası, 0 hata (yerel makine ve CI).
+- [x] 200 dolu masayla yük ölçümü ve `SHARE` kilidi ölçümü (yerel makine).
+- [x] Sınanmış yedek, geri yükleme, izleme betiği ve sır yenileme rehberleri.
+- [x] Depo içi güvenlik denetimi.
+- [ ] Gerçek sahneleme ve üretim sunucusunda kurulum ve prova.
+- [ ] Bağımsız sızma testi ve canlı yayına geçiş onayı.
+- [ ] Faz 9'dan devreden fiziksel FCM teslimi ([Issue #11](https://github.com/yusuf-ulgen/restaurant-order/issues/11)).
 
 ---
 
@@ -278,7 +281,7 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 | 15 | Tamamlandı (Issue #38) | Ayrı Süper Admin uygulaması ve testleri; birleştirme tam yeşil CI ile yapılır. |
 | 16 | Kod tamamlandı (Issue #40) | iyzico ödeme, iade, mutabakat ve testleri; gerçek iyzico denemesi açık. |
 | 14 | Tamamlandı (Issue #36) | Personel dizini, kontrol paneli, raporlar ve testleri; birleştirme tam yeşil CI ile yapılır. |
-| 17 | Başlanmadı | Dağıtım motoru ve compose dosyaları hazır; gerçek ortam yok. |
+| 17 | Hazırlık tamamlandı (Issue #42) | Üretim provası, yük ölçümü, yedek ve izleme; gerçek sunucu ve onay bekliyor. |
 
 ### 3.2. Yerel Doğrulama (2026-12-16, Faz 10 kapanışı sonrası)
 
@@ -304,6 +307,6 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 5. **Faz 14 kalan ekranlar:** Tamamlandı ([takip](./PHASE-14-TRACKER.md)).
 6. **Faz 15 Süper Admin:** Tamamlandı ([takip](./PHASE-15-TRACKER.md)).
 7. **Faz 16 iyzico ile ödeme:** Kod tamamlandı ([takip](./PHASE-16-TRACKER.md)); gerçek iyzico denemesi açık.
-8. **Faz 17 production yayını**.
+8. **Faz 17 production yayını:** Hazırlık tamamlandı ([takip](./PHASE-17-TRACKER.md)); gerçek sunucu, dış hesaplar ve onay gerekir.
 
 Fazlar arası devreden açıklar: R06 (TypeScript sözleşmelerinin OpenAPI'den üretimi ve CI sapma denetimi), R07, R09, R10, R11 ve R13 — ayrıntı [inceleme listesinde](./REVIEW-BACKLOG.md).

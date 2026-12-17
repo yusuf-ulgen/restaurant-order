@@ -123,6 +123,11 @@ public static class StaffEndpoints
             IStaffIdentityService staffService,
             CancellationToken ct) =>
         {
+            if (string.IsNullOrWhiteSpace(request.Email))
+            {
+                return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Bad Request", detail: "Email is required.", type: "https://httpstatuses.com/400");
+            }
+
             var command = new RequestPasswordResetCommand(request.Email, request.TenantSlug);
             await staffService.RequestPasswordResetAsync(command, ct);
 

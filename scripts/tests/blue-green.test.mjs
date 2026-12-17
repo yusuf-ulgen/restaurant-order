@@ -12,6 +12,7 @@ import { runConfigValidate } from '../blue-green/config-validate.mjs';
 import { runDeployInactive } from '../blue-green/deploy-inactive.mjs';
 import { runHealthCheck } from '../blue-green/health-check.mjs';
 import { runWarmup } from '../blue-green/warmup.mjs';
+import { productionTestEnv } from './lib/production-env.mjs';
 import { runSmoke } from '../blue-green/smoke.mjs';
 import { runCutover, buildUpstreamConfig } from '../blue-green/cutover.mjs';
 import { runRollback } from '../blue-green/rollback.mjs';
@@ -31,21 +32,13 @@ test('1. Docker Compose config validation across all environments', () => {
     ['-p', 'restaurant-order-blue', '-f', 'compose.yml', '-f', 'compose.prod.blue.yml'],
     ['-p', 'restaurant-order-green', '-f', 'compose.yml', '-f', 'compose.prod.green.yml'],
     ['-p', 'restaurant-order-ingress', '-f', 'compose.ingress.yml'],
+    ['-p', 'restaurant-order-data', '-f', 'compose.data.yml'],
     ['-f', 'deploy/docker-compose.yml'],
   ];
 
   const testEnv = {
     ...process.env,
-    DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/restaurant_order',
-    WORKER_DATABASE_URL: 'Host=localhost;Database=synthetic;Username=restaurant_worker_user',
-    REDIS_URL: 'redis://localhost:6379',
-    JWT_SECRET: 'test_jwt_secret_min_32_characters_long_for_security',
-    API_IMAGE_DIGEST: VALID_DIGEST,
-    WORKER_IMAGE_DIGEST: VALID_DIGEST,
-    CUSTOMER_WEB_IMAGE_DIGEST: VALID_DIGEST,
-    OPERATIONS_WEB_IMAGE_DIGEST: VALID_DIGEST,
-    ADMIN_WEB_IMAGE_DIGEST: VALID_DIGEST,
-    PLATFORM_WEB_IMAGE_DIGEST: VALID_DIGEST,
+    ...productionTestEnv(),
   };
 
   for (const args of composeFiles) {
@@ -176,6 +169,7 @@ test('7. Preflight: slot selection, digest validation, rejection of latest tag, 
   const validResult = await runPreflight({
     color: 'green',
     execute: true,
+    runner: new FakeCommandRunner(),
     redisClient: new FakeRedisClient({ [REDIS_ACTIVE_SLOT_KEY]: 'blue' }),
     apiImageDigest: VALID_DIGEST,
     workerImageDigest: VALID_DIGEST,
@@ -427,15 +421,16 @@ test('12. warmup: dry-run simulates, execute executes real probes', async () => 
   assert.equal(live.dryRun, false);
 });
 
-test('13. smoke: fail-closed as BLOCKED in execute mode for unimplemented checks', async () => {
+test('13. smoke: fails closed in execute mode when the slot does not answer', async () => {
   const dry = await runSmoke({ color: 'green', dryRun: true });
   assert.equal(dry.success, true);
   assert.equal(dry.status, 'SIMULATED');
 
-  // Execute mode without custom runner returns BLOCKED
-  const blocked = await runSmoke({ color: 'green', execute: true });
-  assert.equal(blocked.success, false);
-  assert.equal(blocked.status, 'BLOCKED');
-  assert.ok(blocked.error.includes('BLOCKED'));
+  const down = await runSmoke({
+    color: 'green', execute: true, requestFn: async () => ({ status: 0, error: 'ECONNREFUSED' }),
+    runner: new FakeCommandRunner(async () => ({ success: false, exitCode: 1 })),
+  });
+  assert.equal(down.success, false);
+  assert.equal(down.failures.length, 11);
 });
 

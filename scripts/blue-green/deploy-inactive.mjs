@@ -2,6 +2,7 @@ import { parseArgs, logStep } from './lib/common.mjs';
 import { defaultCommandRunner } from './lib/command-runner.mjs';
 import { resolveActiveSlot } from './lib/active-slot-resolver.mjs';
 import { resolveDigests, isValidDigest, isPlaceholderDigest, REQUIRED_IMAGE_KEYS } from './lib/manifest.mjs';
+import { releaseImageEnv } from './lib/slots.mjs';
 
 /**
  * Compose project name prefix for slot isolation.
@@ -73,16 +74,35 @@ export async function runDeployInactive(options = {}) {
 
   if (flags.dryRun) {
     logStep('DEPLOY-INACTIVE', 'DRY-RUN', `[SIMULATED] Would execute: ${pullCommand}`);
-    logStep('DEPLOY-INACTIVE', 'DRY-RUN', `[SIMULATED] Would verify RepoDigests for all 5 images`);
+    logStep('DEPLOY-INACTIVE', 'DRY-RUN', `[SIMULATED] Would verify RepoDigests for all 6 images`);
     logStep('DEPLOY-INACTIVE', 'DRY-RUN', `[SIMULATED] Would execute: ${upCommand}`);
     logStep('DEPLOY-INACTIVE', 'DRY-RUN', `[SIMULATED] Would poll health on restaurant-order-api-${targetColor}`);
     logStep('DEPLOY-INACTIVE', 'PASS', `Dry-run completed successfully for slot '${targetColor}' (project: ${composeProject}).`);
     return { success: true, dryRun: true, targetColor, composeProject, pullCommand, upCommand };
   }
 
+  return startSlot(targetColor, { ...options, runner, digestResolution, execute: flags.execute });
+}
+
+/**
+ * Verilen yuvayı bildirimdeki imajlarla başlatır ve altı servisin de sağlıklı olmasını bekler. Etkin yuvayı
+ * denetlemez; ilk kurulum bunu doğrudan çağırır, yayın hattı ise runDeployInactive üzerinden.
+ */
+export async function startSlot(targetColor, options = {}) {
+  const runner = options.runner || defaultCommandRunner;
+  const digestResolution = options.digestResolution || resolveDigests({ ...options, execute: true });
+  if (!digestResolution.success) return { success: false, error: `Image digest validation failed:\n${digestResolution.errors.join('\n')}` };
+
+  const composeProject = getComposeProject(targetColor);
+  const baseComposeArgs = ['compose', '-p', composeProject, '-f', 'compose.yml', '-f', `compose.prod.${targetColor}.yml`];
+  const runOptions = { env: releaseImageEnv(options), timeoutMs: 10 * 60 * 1000 };
+  const pullCommand = `docker ${[...baseComposeArgs, 'pull'].join(' ')}`;
+  const upArgs = [...baseComposeArgs, 'up', '-d', '--force-recreate', '--wait', '--wait-timeout', '120'];
+  const upCommand = `docker ${upArgs.join(' ')}`;
+
   // 1. Pull all images
   logStep('DEPLOY-INACTIVE', 'RUNNING', `Pulling images: ${pullCommand}`);
-  const pullResult = await runner.run('docker', [...baseComposeArgs, 'pull']);
+  const pullResult = await runner.run('docker', [...baseComposeArgs, 'pull', '--quiet'], runOptions);
 
   if (!pullResult.success) {
     const errorMsg = `Docker pull failed for project '${composeProject}': ${pullResult.stderr || pullResult.stdout}`;
@@ -91,7 +111,7 @@ export async function runDeployInactive(options = {}) {
   }
 
   // 2. Verify RepoDigests after pull (if digests are provided and not fake runner)
-  if (flags.execute && digestResolution.success && !options.runner) {
+  if (!options.skipDigestVerification && runner === defaultCommandRunner) {
     logStep('DEPLOY-INACTIVE', 'RUNNING', 'Verifying pulled image RepoDigests against manifest...');
     const digestVerificationErrors = [];
 
@@ -106,14 +126,15 @@ export async function runDeployInactive(options = {}) {
 
     for (const [key, { envKey, digest }] of Object.entries(imageVerifyMap)) {
       if (!digest) continue;
-      const imageRef = process.env[envKey];
-      if (!imageRef) continue;
+      const imageRef = `${runOptions.env[envKey]}@${digest}`;
 
       const inspectResult = await runner.run('docker', [
-        'inspect', '--format', '{{index .RepoDigests 0}}', imageRef,
+        'inspect', '--format', '{{join .RepoDigests " "}}', imageRef,
       ]);
 
-      if (inspectResult.success) {
+      if (!inspectResult.success) {
+        digestVerificationErrors.push(`${key}: image '${imageRef}' was not found after pull`);
+      } else {
         const repoDigest = inspectResult.stdout.trim();
         if (repoDigest && !repoDigest.includes(digest)) {
           digestVerificationErrors.push(
@@ -134,7 +155,7 @@ export async function runDeployInactive(options = {}) {
 
   // 3. Execute docker compose up with --force-recreate on the target project only
   logStep('DEPLOY-INACTIVE', 'RUNNING', `Deploying inactive slot: ${upCommand}`);
-  const upResult = await runner.run('docker', [...baseComposeArgs, 'up', '-d', '--force-recreate']);
+  const upResult = await runner.run('docker', upArgs, runOptions);
 
   if (!upResult.success) {
     const errorMsg = `Docker compose up failed for project '${composeProject}': ${upResult.stderr || upResult.stdout}`;

@@ -8,6 +8,13 @@ using RestaurantOrder.Application.Tenancy;
 using RestaurantOrder.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Geçişi yayın hattı, trafik geçmeden önce ayrı bir konteynerde çalıştırır. API açılışta kendiliğinden geçiş yapmaz.
+if (args is [RestaurantOrder.Infrastructure.Persistence.DatabaseMigrator.CommandName])
+{
+    return await RestaurantOrder.Infrastructure.Persistence.DatabaseMigrator.RunAsync(builder.Configuration["MIGRATION_DATABASE_URL"], Console.Out);
+}
+
 // Framework request diagnostics URL query'sindeki access_token değerini yazmamalı.
 builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
 
@@ -304,8 +311,9 @@ if (forwardedHeadersEnabled)
 
 app.Use(async (context, next) =>
 {
+    var started = System.Diagnostics.Stopwatch.GetTimestamp();
     await next(context);
-    if (context.Request.Path.StartsWithSegments("/api")) context.RequestServices.GetRequiredService<RestaurantOrder.Api.Platform.RequestMetrics>().Record(context.Response.StatusCode);
+    if (context.Request.Path.StartsWithSegments("/api")) context.RequestServices.GetRequiredService<RestaurantOrder.Api.Platform.RequestMetrics>().Record(context.Response.StatusCode, System.Diagnostics.Stopwatch.GetElapsedTime(started));
 });
 
 app.Use(async (context, next) =>
@@ -416,6 +424,12 @@ app.MapGet("/health/ready", async (
 .WithName("HealthReady")
 .WithSummary("Readiness probe verifying database and redis accessibility")
 .WithTags("Health");
+
+// Yayın gözlemi ve izleme betiği okur. Yalnızca sayı içerir; giriş sunucusu bu yolu dışarıya kapatır.
+app.MapGet("/health/metrics", (RestaurantOrder.Api.Platform.RequestMetrics metrics, int? windowSeconds) => Results.Ok(metrics.Window(windowSeconds ?? 60)))
+    .WithName("HealthMetrics")
+    .WithSummary("Request count, server error rate and p95 latency of this instance")
+    .WithTags("Health");
 
 // Internal testing endpoint requiring authenticated tenant context (only available in Development or Testing)
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))

@@ -5,6 +5,8 @@ import { resolveActiveSlot } from './lib/active-slot-resolver.mjs';
 import { runPreflight } from './preflight.mjs';
 import { runConfigValidate } from './config-validate.mjs';
 import { runMigrationCheck } from './migration-check.mjs';
+import { runApplyMigrations } from './apply-migrations.mjs';
+import { runBackup } from '../ops/backup.mjs';
 import { runDeployInactive } from './deploy-inactive.mjs';
 import { runHealthCheck } from './health-check.mjs';
 import { runWarmup } from './warmup.mjs';
@@ -75,10 +77,18 @@ export async function runOrchestrator(options = {}) {
     color: targetColor,
   };
 
+  let backupVerified = false;
+
   const steps = [
     { name: 'Preflight Validation', id: 'preflight', fn: () => (options.preflightFn ? options.preflightFn() : runPreflight(sharedContext)) },
     { name: 'Configuration Validation', id: 'config-validate', fn: () => (options.configValidateFn ? options.configValidateFn() : runConfigValidate(sharedContext)) },
-    { name: 'Database Migration Safety', id: 'migration-check', fn: () => (options.migrationCheckFn ? options.migrationCheckFn() : runMigrationCheck(sharedContext)) },
+    { name: 'Verified Database Backup', id: 'backup', fn: async () => {
+      const result = await (options.backupFn ? options.backupFn() : runBackup(sharedContext));
+      backupVerified = result.success === true && result.dryRun !== true;
+      return result;
+    } },
+    { name: 'Database Migration Safety', id: 'migration-check', fn: () => (options.migrationCheckFn ? options.migrationCheckFn() : runMigrationCheck({ ...sharedContext, backupVerified })) },
+    { name: 'Apply Database Migrations', id: 'apply-migrations', fn: () => (options.applyMigrationsFn ? options.applyMigrationsFn() : runApplyMigrations(sharedContext)) },
     { name: 'Deploy Inactive Slot', id: 'deploy-inactive', fn: () => (options.deployInactiveFn ? options.deployInactiveFn() : runDeployInactive({ ...sharedContext, color: targetColor })) },
     { name: 'Health Probe Verification', id: 'health-check', fn: () => (options.healthCheckFn ? options.healthCheckFn() : runHealthCheck({ ...sharedContext, color: targetColor })) },
     { name: 'Endpoint Warmup', id: 'warmup', fn: () => (options.warmupFn ? options.warmupFn() : runWarmup({ ...sharedContext, color: targetColor })) },

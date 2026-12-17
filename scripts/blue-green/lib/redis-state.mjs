@@ -21,6 +21,19 @@ export function maskRedisUrl(rawUrl) {
 }
 
 /**
+ * Uygulamanın kullandığı StackExchange biçimini (`host:port,password=…,ssl=true`) Node istemcisinin adresine çevirir.
+ */
+export function toRedisUrl(raw) {
+  if (raw.startsWith('redis://') || raw.startsWith('rediss://')) return raw;
+  const [endpoint, ...settings] = raw.split(',');
+  const setting = (name) => settings.find((s) => s.trim().toLowerCase().startsWith(`${name}=`))?.trim().slice(name.length + 1);
+  const password = setting('password');
+  const user = setting('user');
+  const scheme = setting('ssl')?.toLowerCase() === 'true' ? 'rediss' : 'redis';
+  return `${scheme}://${password ? `${encodeURIComponent(user || '')}:${encodeURIComponent(password)}@` : ''}${endpoint.trim()}`;
+}
+
+/**
  * Sanitizes an error message by removing connection strings or credentials.
  */
 function sanitizeErrorMessage(msg) {
@@ -32,7 +45,9 @@ function sanitizeErrorMessage(msg) {
  * Connects, executes operation, and disconnects safely.
  */
 async function withRedisClient(options, operation) {
-  const rawUrl = options.redisUrl || process.env.REDIS_URL;
+  // Betikler sunucuda, uygulama ise Docker ağında çalışır: Redis'in adresi ikisinde farklıdır.
+  const configured = options.redisUrl || process.env.REDIS_URL;
+  const rawUrl = configured === process.env.REDIS_URL ? (process.env.DEPLOY_REDIS_URL || configured) : configured;
   if (!rawUrl) {
     if (options.required) {
       return { success: false, error: 'REDIS_URL is not set. Cannot access central state in execute mode.' };
@@ -41,9 +56,7 @@ async function withRedisClient(options, operation) {
   }
 
   const timeoutMs = options.timeoutMs || 4000;
-  const formattedUrl = rawUrl.startsWith('redis://') || rawUrl.startsWith('rediss://')
-    ? rawUrl
-    : `redis://${rawUrl}`;
+  const formattedUrl = toRedisUrl(rawUrl);
 
   let client = null;
   try {

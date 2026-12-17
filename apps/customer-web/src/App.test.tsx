@@ -37,6 +37,15 @@ describe('Customer Web App', () => {
       expect(screen.getByText('Oturum Açık')).toBeDefined();
     });
 
+    it('never names a table before a QR code is scanned', async () => {
+      vi.spyOn(customerSessionApi, 'getCurrentSession').mockResolvedValue(null as unknown as CustomerSessionDto);
+      render(<App />);
+
+      expect(await screen.findByText('Oturum Yok')).toBeDefined();
+      expect(screen.getByText('Masa seçilmedi')).toBeDefined();
+      expect(screen.queryByText(/Masa \d/)).toBeNull();
+    });
+
     it('renders welcome card with action buttons, where menu button navigates to digital menu', async () => {
       render(<App />);
 

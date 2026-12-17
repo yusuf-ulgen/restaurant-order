@@ -6,6 +6,8 @@ RUN corepack enable && corepack prepare pnpm@11.10.0 --activate
 COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml ./
 COPY packages/ packages/
 COPY apps/ apps/
+# Uygulama adından önce: dört web imajı aynı bağımlılık katmanını paylaşır.
+RUN pnpm install --frozen-lockfile
 
 ARG APP_NAME=customer-web
 # Build arguments for public VITE_ variables only
@@ -22,7 +24,6 @@ ENV VITE_FIREBASE_API_KEY=${VITE_FIREBASE_API_KEY} \
     VITE_FIREBASE_MESSAGING_SENDER_ID=${VITE_FIREBASE_MESSAGING_SENDER_ID} \
     VITE_FIREBASE_VAPID_KEY=${VITE_FIREBASE_VAPID_KEY}
 
-RUN pnpm install --frozen-lockfile
 RUN pnpm --filter ${APP_NAME} build
 
 FROM nginx:alpine AS final
@@ -31,6 +32,7 @@ ARG APP_NAME=customer-web
 # Remove default configuration and install hardened unprivileged configuration
 RUN rm -rf /etc/nginx/conf.d/* /etc/nginx/nginx.conf
 COPY deploy/docker/nginx-web.conf /etc/nginx/nginx.conf
+COPY deploy/docker/security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=build /app/apps/${APP_NAME}/dist /usr/share/nginx/html
 
 # Prepare temporary directories and ownership for non-root execution

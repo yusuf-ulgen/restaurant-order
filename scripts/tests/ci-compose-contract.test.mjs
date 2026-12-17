@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { productionTestEnv } from './lib/production-env.mjs';
 
 const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const syntheticWorkerPassword = ['ci', 'worker', 'only'].join('_');
@@ -23,16 +24,7 @@ test('CI Compose değişkeni iş kapsamında ve host worker adresi ayrı olmalı
 test('Eksik worker URL reddedilir; sağlandığında dört Compose ortamı çözülür', () => {
   const baseEnv = {
     ...process.env,
-    DATABASE_URL: 'Host=postgres;Port=5432;Database=restaurant_order_dev;Username=restaurant_app_user',
-    REDIS_URL: 'redis:6379',
-    JWT_SECRET: ['synthetic', 'ci', 'jwt', 'value', 'long', 'enough'].join('_'),
-    POSTGRES_PASSWORD: ['synthetic', 'ci', 'postgres'].join('_'),
-    API_IMAGE_DIGEST: `sha256:${'1'.repeat(64)}`,
-    WORKER_IMAGE_DIGEST: `sha256:${'2'.repeat(64)}`,
-    CUSTOMER_WEB_IMAGE_DIGEST: `sha256:${'3'.repeat(64)}`,
-    OPERATIONS_WEB_IMAGE_DIGEST: `sha256:${'4'.repeat(64)}`,
-    ADMIN_WEB_IMAGE_DIGEST: `sha256:${'5'.repeat(64)}`,
-    PLATFORM_WEB_IMAGE_DIGEST: `sha256:${'6'.repeat(64)}`,
+    ...productionTestEnv(),
   };
   delete baseEnv.WORKER_DATABASE_URL;
   const compose = (file, env) => execFileSync('docker',

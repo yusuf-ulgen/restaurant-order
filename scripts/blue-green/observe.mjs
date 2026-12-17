@@ -3,13 +3,13 @@ import { probeEndpoint } from './health-check.mjs';
 
 /**
  * Observe: Post-cutover observation window.
- * In execute mode, requires a real metrics source (METRICS_URL).
+ * In execute mode, reads the new slot's own /health/metrics over the loopback port, or METRICS_URL when set.
  * Fails-closed with BLOCKED if no metrics provider is configured.
  */
 export async function runObserve(options = {}) {
   const flags = parseArgs(process.argv.slice(2), options);
   const targetColor = (flags.color || 'green').toLowerCase();
-  const observationDurationSec = options.durationSec || 5;
+  const observationDurationSec = options.durationSec ?? (Number(process.env.OBSERVE_SECONDS) || 60);
 
   logStep('OBSERVE', 'RUNNING', `Observing slot '${targetColor}' post-cutover metrics (${observationDurationSec}s window)...`);
 
@@ -20,34 +20,31 @@ export async function runObserve(options = {}) {
   }
 
   // Execute mode requires real metrics source
-  const metricsUrl = options.metricsUrl || process.env.METRICS_URL;
-
-  if (!metricsUrl && !options.fetchMetrics) {
-    const errorMsg = 'BLOCKED: No metrics provider configured (METRICS_URL is not set). Refusing to report PASS without real metrics.';
-    logStep('OBSERVE', 'FAIL', errorMsg);
-    return {
-      success: false,
-      status: 'BLOCKED',
-      error: errorMsg,
-    };
-  }
+  const port = targetColor === 'blue' ? (process.env.API_PORT_BLUE || '5001') : (process.env.API_PORT_GREEN || '5002');
+  const metricsUrl = options.metricsUrl || process.env.METRICS_URL || `http://127.0.0.1:${port}/health/metrics?windowSeconds=${Math.ceil(observationDurationSec)}`;
 
   try {
     let metrics;
     if (options.fetchMetrics) {
       metrics = await options.fetchMetrics(targetColor);
     } else {
+      await new Promise((resolve) => setTimeout(resolve, observationDurationSec * 1000));
       const probeRes = await probeEndpoint(metricsUrl);
       if (!probeRes.ok) {
         const errorMsg = `Failed to fetch metrics from ${metricsUrl}: status ${probeRes.status}`;
         logStep('OBSERVE', 'FAIL', errorMsg);
-        return { success: false, error: errorMsg };
+        return { success: false, status: 'BLOCKED', error: errorMsg };
       }
       metrics = probeRes.data;
     }
 
-    const errorRate = Number(metrics.errorRate ?? 0);
-    const p95LatencyMs = Number(metrics.p95LatencyMs ?? 0);
+    const errorRate = Number(metrics?.errorRate ?? NaN);
+    const p95LatencyMs = Number(metrics?.p95LatencyMs ?? NaN);
+    if (!Number.isFinite(errorRate) || !Number.isFinite(p95LatencyMs)) {
+      const errorMsg = 'BLOCKED: The metrics source returned no error rate or latency. Refusing to report PASS without real metrics.';
+      logStep('OBSERVE', 'FAIL', errorMsg);
+      return { success: false, status: 'BLOCKED', error: errorMsg, metrics };
+    }
     const maxErrorRate = options.maxErrorRate ?? 0.0005; // 0.05%
     const maxLatencyMs = options.maxLatencyMs ?? 500;
 

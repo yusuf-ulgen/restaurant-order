@@ -1,5 +1,6 @@
 import { parseArgs, logStep } from './lib/common.mjs';
 import { defaultCommandRunner } from './lib/command-runner.mjs';
+import { releaseImageEnv, slotContainers } from './lib/slots.mjs';
 
 /**
  * Drain Old Color: Drains active requests and terminates retired slot containers using Docker Compose.
@@ -23,14 +24,7 @@ export async function runDrainOld(options = {}) {
     'stop',
   ];
 
-  const containersToCheck = [
-    `restaurant-order-api-${oldColor}`,
-    `restaurant-order-worker-${oldColor}`,
-    `restaurant-order-customer-web-${oldColor}`,
-    `restaurant-order-operations-web-${oldColor}`,
-    `restaurant-order-admin-web-${oldColor}`,
-    `restaurant-order-platform-web-${oldColor}`,
-  ];
+  const containersToCheck = slotContainers(oldColor);
 
   const drainPlan = {
     drainingSlot: oldColor,
@@ -65,7 +59,7 @@ export async function runDrainOld(options = {}) {
 
   // 4. Execute docker compose stop
   logStep('DRAIN-OLD', 'RUNNING', `Stopping retired slot '${oldColor}' via '${drainPlan.composeCommand}'...`);
-  const stopResult = await runner.run('docker', composeArgs);
+  const stopResult = await runner.run('docker', composeArgs, { env: releaseImageEnv(options), timeoutMs: 180000 });
 
   if (!stopResult.success) {
     const errorMsg = `Docker compose stop failed for slot '${oldColor}': ${stopResult.stderr || stopResult.stdout}`;

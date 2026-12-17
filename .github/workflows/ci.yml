@@ -96,7 +96,7 @@ jobs:
 
       # Gate 4: Code Formatting / Standards & Gate Unit Tests
       - name: Gate 4 - Quality Gate & Blue-Green Scripts Unit Tests
-        run: node --test scripts/tests/check-file-size.test.mjs scripts/tests/check-docs.test.mjs scripts/tests/check-secrets.test.mjs scripts/tests/migration-ops.test.mjs scripts/tests/blue-green.test.mjs scripts/tests/blue-green-checks.test.mjs scripts/tests/blue-green-resilience.test.mjs scripts/tests/blue-green-flow.test.mjs scripts/tests/blue-green-docker.test.mjs scripts/tests/ci-compose-contract.test.mjs
+        run: node --test scripts/tests/check-file-size.test.mjs scripts/tests/check-docs.test.mjs scripts/tests/check-secrets.test.mjs scripts/tests/migration-ops.test.mjs scripts/tests/blue-green.test.mjs scripts/tests/blue-green-checks.test.mjs scripts/tests/blue-green-resilience.test.mjs scripts/tests/blue-green-flow.test.mjs scripts/tests/blue-green-docker.test.mjs scripts/tests/ci-compose-contract.test.mjs scripts/tests/production-config.test.mjs
 
       # Gate 5: ESLint
       - name: Gate 5 - ESLint
@@ -163,10 +163,6 @@ jobs:
       # Step: Docker Compose Validation
       - name: Docker - Compose Configuration Validation
         env:
-          DATABASE_URL: postgresql://ci_test_user:ci_test_pass_123@localhost:5432/restaurant_order_ci
-          REDIS_URL: redis://localhost:6379
-          JWT_SECRET: ${{ secrets.JWT_SECRET || 'ci_test_jwt_secret_min_32_characters_long_12345' }}
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD || 'ci_test_postgres_password_12345' }}
           API_IMAGE_DIGEST: sha256:1111111111111111111111111111111111111111111111111111111111111111
           WORKER_IMAGE_DIGEST: sha256:2222222222222222222222222222222222222222222222222222222222222222
           CUSTOMER_WEB_IMAGE_DIGEST: sha256:3333333333333333333333333333333333333333333333333333333333333333
@@ -174,12 +170,16 @@ jobs:
           ADMIN_WEB_IMAGE_DIGEST: sha256:5555555555555555555555555555555555555555555555555555555555555555
           PLATFORM_WEB_IMAGE_DIGEST: sha256:6666666666666666666666666666666666666666666666666666666666666666
         run: |
-          docker compose -f compose.yml -f compose.dev.yml config
-          docker compose -f compose.yml -f compose.staging.yml config
-          docker compose -p restaurant-order-blue -f compose.yml -f compose.prod.blue.yml config
-          docker compose -p restaurant-order-green -f compose.yml -f compose.prod.green.yml config
-          docker compose -f compose.ingress.yml config
-          docker compose -f deploy/docker-compose.yml config
+          # Üretimdeki gibi: ayarlar kurulum betiğinin rastgele ürettiği dosyadan gelir. Çıktıda sır görünmesin diye -q.
+          ENV_FILE="$RUNNER_TEMP/production.env"
+          node scripts/ops/init-env.mjs --domain example.test --acme-email ops@example.test --super-admin admin@example.test --output "$ENV_FILE"
+          docker compose -f compose.yml -f compose.dev.yml config -q
+          docker compose --env-file "$ENV_FILE" -f compose.yml -f compose.staging.yml config -q
+          docker compose --env-file "$ENV_FILE" -p restaurant-order-blue -f compose.yml -f compose.prod.blue.yml config -q
+          docker compose --env-file "$ENV_FILE" -p restaurant-order-green -f compose.yml -f compose.prod.green.yml config -q
+          docker compose --env-file "$ENV_FILE" -p restaurant-order-data -f compose.data.yml config -q
+          docker compose --env-file "$ENV_FILE" -p restaurant-order-ingress -f compose.ingress.yml config -q
+          docker compose -f deploy/docker-compose.yml config -q
 
       # Step: Docker Container Smoke & Hardening Tests
       - name: Docker - Container Smoke & Hardening Tests
@@ -195,3 +195,35 @@ jobs:
             git status --porcelain
             exit 1
           fi
+
+  # Boş bir makineye üretim betikleriyle kurulum, trafik altında sürüm değişimi, geri alma, yedekten dönüş ve kısa yük.
+  production-rehearsal:
+    name: Production Rehearsal
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Docker Hub Mirror
+        run: |
+          sudo mkdir -p /etc/docker
+          [ -s /etc/docker/daemon.json ] || echo '{}' | sudo tee /etc/docker/daemon.json > /dev/null
+          jq '."registry-mirrors" = ["https://mirror.gcr.io"]' /etc/docker/daemon.json > "$RUNNER_TEMP/daemon.json"
+          sudo install -m 644 "$RUNNER_TEMP/daemon.json" /etc/docker/daemon.json
+          sudo systemctl restart docker
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+
+      - name: Install pnpm Dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.10.0 --activate
+          pnpm install --frozen-lockfile
+
+      # Paylaşılan runner'da süre sınırı geniştir; burada aranan hatasız çalışmadır. Ölçüm değerleri takip belgesindedir.
+      - name: Rehearse Installation, Release, Rollback, Restore And Load
+        run: node scripts/rehearsal/run.mjs --load-seconds 30 --branches 2 --tables 20 --max-p95 2000

@@ -1,0 +1,80 @@
+# ==============================================================================
+# ÜRETİM VERİ SERVİSLERİ (compose.data.yml)
+# ==============================================================================
+# PostgreSQL ve Redis. Yuvalardan bağımsız bir projedir: yayın ve geri alma bu konteynerlere dokunmaz.
+#   docker compose -p restaurant-order-data -f compose.data.yml up -d --wait
+#
+# Yönetilen bir veritabanı kullanılacaksa bu dosya çalıştırılmaz; bağlantılar .env.production içinde değiştirilir.
+# PostgreSQL dışarıya hiç açılmaz. Redis yalnızca sunucunun kendisine açılır; yayın betikleri etkin yuvayı oradan okur.
+# ==============================================================================
+
+x-logging: &bounded-logs
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: restaurant-order-postgres
+    restart: unless-stopped
+    logging: *bounded-logs
+    command: ["postgres", "-c", "max_connections=300", "-c", "shared_buffers=${POSTGRES_SHARED_BUFFERS:-256MB}", "-c", "log_min_duration_statement=1000", "-c", "log_parameter_max_length=0", "-c", "log_parameter_max_length_on_error=0"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}
+      POSTGRES_INITDB_ARGS: --data-checksums
+    shm_size: 256m
+    stop_grace_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - restaurant_order_data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: restaurant-order-redis
+    restart: unless-stopped
+    logging: *bounded-logs
+    # Parola süreç listesinde görünmesin diye ayar standart girdiden okunur.
+    command: ["sh", "-c", "printf 'requirepass %s\\nappendonly yes\\ndir /data\\n' \"$$REDIS_PASSWORD\" | exec redis-server -"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required}
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - restaurant_order_data
+      - redis_host
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  postgres_data:
+    name: restaurant_order_postgres_data
+  redis_data:
+    name: restaurant_order_redis_data
+
+networks:
+  restaurant_order_data:
+    external: true
+    name: restaurant_order_data
+  # Veri ağı dışarıya kapalıdır (internal); kapalı ağdaki port sunucuya yayımlanamaz. Redis'in portu bu ağdan açılır.
+  redis_host:
+    name: restaurant_order_redis_host

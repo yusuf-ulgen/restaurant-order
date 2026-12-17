@@ -35,4 +35,25 @@ public class RequestMetricsTests
         time.Now = time.Now.AddHours(2);
         Assert.Equal(0, metrics.Snapshot().Sum(m => m.Requests));
     }
+
+    [Fact]
+    public void Window_ReportsErrorRateAndLatencyOfTheLastSecondsOnly()
+    {
+        var time = new FakeTime();
+        var metrics = new RequestMetrics(time);
+        Assert.Equal(new RequestWindowDto(60, 0, 0, 0, 0), metrics.Window(60));
+
+        metrics.Record(500, TimeSpan.FromSeconds(40));
+        time.Now = time.Now.AddSeconds(30);
+        for (var i = 0; i < 19; i++) metrics.Record(200, TimeSpan.FromMilliseconds(20));
+        metrics.Record(503, TimeSpan.FromMilliseconds(400));
+
+        Assert.Equal(new RequestWindowDto(10, 20, 1, 0.05, 25), metrics.Window(10));
+        Assert.Equal((21, 2, 500), (metrics.Window(60).Requests, metrics.Window(60).ServerErrors, metrics.Window(60).P95LatencyMs));
+        Assert.Equal((1, RequestMetrics.MaxWindowSeconds), (metrics.Window(0).WindowSeconds, metrics.Window(9999).WindowSeconds));
+
+        time.Now = time.Now.AddSeconds(RequestMetrics.MaxWindowSeconds);
+        metrics.Record(200);
+        Assert.Equal((1, 0), (metrics.Window(RequestMetrics.MaxWindowSeconds).Requests, metrics.Window(RequestMetrics.MaxWindowSeconds).ServerErrors));
+    }
 }

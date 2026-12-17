@@ -40,7 +40,7 @@ public class PrintingIntegrationTests(TestcontainersFixture fixture) : IClassFix
 
         public BridgeWorker Connect(string token) => new(
             BridgeWorker.CreateHttpClient(new BridgeOptions(new Uri("http://localhost"), token), Factory.Server.CreateHandler()),
-            new PrinterClient(), NullLogger<BridgeWorker>.Instance);
+            new PrinterClient(TimeSpan.FromSeconds(30)), NullLogger<BridgeWorker>.Instance);
 
         public Task<List<PrintJobDto>> JobsAsync(bool problemsOnly = false) =>
             SendAsync<List<PrintJobDto>>(HttpMethod.Get, $"jobs?problemsOnly={problemsOnly}", "Waiter");
@@ -360,6 +360,15 @@ public class PrintingIntegrationTests(TestcontainersFixture fixture) : IClassFix
         Assert.Throws<InvalidOperationException>(() => Read(null, "t"));
         Assert.Equal("https", Read("https://api.example.test", "t").ApiUrl.Scheme);
         Assert.True(Read("http://127.0.0.1:5000", "t").ApiUrl.IsLoopback);
+    }
+
+    [Fact]
+    public async Task PrinterClient_DoesNotPrint_WhenThePaperQuestionStaysUnanswered()
+    {
+        await using var silent = new FakePrinter { IgnoresPaperQuery = true };
+        var result = await new PrinterClient(TimeSpan.FromSeconds(2)).PrintAsync("127.0.0.1", silent.Port, [1, 2, 3, 4]);
+        Assert.Equal(("NotSent", "PRINTER_UNREACHABLE"), (result.Outcome.ToString(), result.Error));
+        Assert.Empty(silent.Tickets);
     }
 
     [Fact]

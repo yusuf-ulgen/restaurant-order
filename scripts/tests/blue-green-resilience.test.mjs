@@ -437,9 +437,11 @@ test('resilience: rollback without --emergency-override fails-closed without wri
 });
 
 test('resilience: a slot released before platform-web can still be drained and rolled back to', async () => {
+  let restarted = false;
   const missing = { success: false, exitCode: 1, stdout: '', stderr: 'Error: No such object: restaurant-order-platform-web-blue' };
   const runner = new FakeCommandRunner(async (cmd, args) => {
-    if (args[0] === 'inspect') return args.at(-1).includes('platform-web') ? missing : { success: true, exitCode: 0, stdout: 'exited\n' };
+    if (args[0] === 'start') restarted = true;
+    if (args[0] === 'inspect') return args.at(-1).includes('platform-web') ? missing : { success: true, exitCode: 0, stdout: restarted ? 'running|healthy\n' : 'exited\n' };
     return { success: true, exitCode: 0 };
   });
   assert.equal((await runDrainOld({ color: 'blue', execute: true, dryRun: false, drainTimeoutSec: 0, runner })).success, true);
@@ -455,6 +457,7 @@ test('resilience: a slot released before platform-web can still be drained and r
       stateFile: path.join(tempDir, 'state.json'), redisClient: new FakeRedisClient({ [REDIS_ACTIVE_SLOT_KEY]: 'green' }),
     });
     assert.equal(rollback.success, true);
+    assert.equal(restarted, true, 'A drained slot must be started before traffic returns to it');
     assert.ok(!fs.readFileSync(upstreamConf, 'utf8').includes('platform'));
   });
 });

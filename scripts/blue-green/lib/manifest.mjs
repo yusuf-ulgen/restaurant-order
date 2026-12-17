@@ -48,7 +48,7 @@ export function isLatestTagForbidden(tag) {
  * Loads and parses release-manifest.json.
  * Validates all 6 required image entries are present.
  */
-export function loadReleaseManifest(manifestPath = 'release-manifest.json') {
+export function loadReleaseManifest(manifestPath = process.env.RELEASE_MANIFEST || 'release-manifest.json') {
   const fullPath = path.isAbsolute(manifestPath)
     ? manifestPath
     : path.join(process.cwd(), manifestPath);

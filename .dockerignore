@@ -11,3 +11,9 @@
 .vscode
 *.md
 docs/
+**/.env
+**/.env.*
+!**/.env.example
+.production
+.rehearsal
+backups

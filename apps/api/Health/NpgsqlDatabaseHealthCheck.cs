@@ -50,10 +50,17 @@ public class NpgsqlDatabaseHealthCheck : IDatabaseHealthCheck
 
             await connection.OpenAsync(linkedCts.Token);
             await using var command = connection.CreateCommand();
-            command.CommandText = "SELECT 1;";
-            var result = await command.ExecuteScalarAsync(linkedCts.Token);
+            command.CommandText = "SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user;";
+            var bypassesRowSecurity = await command.ExecuteScalarAsync(linkedCts.Token) is true;
 
-            return result != null;
+            // Süper kullanıcı satır düzeyi güvenliği yok sayar: işletmelerin verisi birbirine açılır. Yanlış hesapla trafik alınmaz.
+            if (bypassesRowSecurity && (_environment.IsProduction() || _environment.IsEnvironment("Staging")))
+            {
+                _logger.LogError("The runtime database account bypasses row level security. Readiness check failed closed.");
+                return false;
+            }
+
+            return true;
         }
         catch (Exception ex)
         {

@@ -20,6 +20,11 @@ public static class AuthEndpoints
             IAuthCookieService cookieService,
             CancellationToken ct) =>
         {
+            if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrEmpty(request.Password))
+            {
+                return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Bad Request", detail: "Email and password are required.", type: "https://httpstatuses.com/400");
+            }
+
             var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "127.0.0.1";
             var userAgent = httpContext.Request.Headers.UserAgent.ToString();
             var tenantSlug = request.TenantSlug;

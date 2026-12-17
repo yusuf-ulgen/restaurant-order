@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseArgs, logStep } from './lib/common.mjs';
 import { resolveDigests } from './lib/manifest.mjs';
 import { resolveActiveSlot } from './lib/active-slot-resolver.mjs';
+import { defaultCommandRunner } from './lib/command-runner.mjs';
 
 /**
  * Preflight Check: Validates prerequisites before deploying to the inactive slot.
@@ -77,9 +78,9 @@ export async function runPreflight(options = {}) {
   }
 
   // 4. Verify external ingress Docker network in execute mode
-  const runner = options.runner;
+  const runner = options.runner || defaultCommandRunner;
   const networkName = 'restaurant_order_ingress';
-  if (flags.execute && runner) {
+  if (flags.execute) {
     const netCheck = await runner.run('docker', ['network', 'inspect', networkName]);
     if (!netCheck.success) {
       if (options.autoCreateNetwork) {

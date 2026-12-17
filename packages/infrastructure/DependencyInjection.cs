@@ -14,10 +14,15 @@ public static class DependencyInjection
     /// Follows fail-fast configuration rules: in Staging/Production, missing connection strings throw immediately.
     /// In Development, allows local fallback or connection string from DATABASE_URL / ConnectionStrings:Database.
     /// </summary>
+    /// <param name="hostsApi">
+    /// Worker bunu <c>false</c> verir: kimlik bildirimlerini API gönderir ve QR'ı API imzalar. Worker'ın veritabanı rolünün
+    /// bildirim kuyruğuna yetkisi yoktur; imza ve posta sırları da ona verilmez.
+    /// </param>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration,
-        IHostEnvironment environment)
+        IHostEnvironment environment,
+        bool hostsApi = true)
     {
         var rawConn = configuration["DATABASE_URL"] ?? configuration.GetConnectionString("Database");
 
@@ -135,9 +140,17 @@ public static class DependencyInjection
 
         // Floor & Table Services (Phase 6)
         services.AddSingleton<Microsoft.Extensions.Options.IValidateOptions<RestaurantOrder.Infrastructure.Floor.QrSecurityOptions>, RestaurantOrder.Infrastructure.Floor.QrSecurityOptionsValidator>();
-        services.AddOptions<RestaurantOrder.Infrastructure.Floor.QrSecurityOptions>()
+        var qrSecurity = services.AddOptions<RestaurantOrder.Infrastructure.Floor.QrSecurityOptions>()
             .Bind(configuration.GetSection(RestaurantOrder.Infrastructure.Floor.QrSecurityOptions.SectionName))
-            .ValidateOnStart();
+            // Compose, tanımsız ikinci anahtarı boş metin olarak iletir; boş anahtar tanımsız sayılır.
+            .PostConfigure(options =>
+            {
+                foreach (var blank in options.Keys.Where(key => string.IsNullOrWhiteSpace(key.Value) && key.Key != options.CurrentKeyId).Select(key => key.Key).ToList())
+                {
+                    options.Keys.Remove(blank);
+                }
+            });
+        if (hostsApi) qrSecurity.ValidateOnStart();
         services.AddSingleton<RestaurantOrder.Application.Floor.IQrSecurityService, RestaurantOrder.Infrastructure.Floor.QrSecurityService>();
         services.AddScoped<RestaurantOrder.Application.Floor.IQrRateLimiter, RestaurantOrder.Infrastructure.Floor.RedisQrRateLimiter>();
         services.AddScoped<RestaurantOrder.Application.Floor.ICustomerSessionValidator, RestaurantOrder.Infrastructure.Floor.CustomerSessionValidator>();
@@ -171,13 +184,26 @@ public static class DependencyInjection
         services.AddSingleton<RestaurantOrder.Infrastructure.Auth.IIdentityOutboxPayloadProtector, RestaurantOrder.Infrastructure.Auth.AesGcmIdentityOutboxPayloadProtector>();
         services.AddHttpClient();
         RestaurantOrder.Infrastructure.Notifications.PushServiceCollectionExtensions.AddOperationalPush(services, configuration);
-        services.AddScoped<RestaurantOrder.Infrastructure.Auth.IIdentityNotificationTransport, RestaurantOrder.Infrastructure.Auth.WebhookIdentityNotificationTransport>();
+        if (hostsApi && RestaurantOrder.Infrastructure.Auth.SmtpOptions.IsConfigured(configuration))
+        {
+            services.AddSingleton(RestaurantOrder.Infrastructure.Auth.SmtpOptions.Read(configuration, environment));
+            services.AddScoped<RestaurantOrder.Infrastructure.Auth.IIdentityNotificationTransport, RestaurantOrder.Infrastructure.Auth.SmtpIdentityNotificationTransport>();
+        }
+        else
+        {
+            services.AddScoped<RestaurantOrder.Infrastructure.Auth.IIdentityNotificationTransport, RestaurantOrder.Infrastructure.Auth.WebhookIdentityNotificationTransport>();
+        }
         services.AddScoped<RestaurantOrder.Infrastructure.Auth.IIdentityNotificationOutboxDispatcher, RestaurantOrder.Infrastructure.Auth.IdentityNotificationOutboxDispatcher>();
 
         var rawNotificationProvider = configuration["NOTIFICATION_PROVIDER"] ?? configuration["Notification:Provider"];
         var isProdOrStaging = environment.IsProduction() || environment.IsEnvironment("Staging");
 
-        if (isProdOrStaging)
+        if (!hostsApi)
+        {
+            // Kuyruğu yalnızca API tarar ve gönderir.
+            services.AddSingleton<RestaurantOrder.Application.Auth.IIdentityNotificationSender, RestaurantOrder.Infrastructure.Auth.RefusingIdentityNotificationSender>();
+        }
+        else if (isProdOrStaging)
         {
             if (string.Equals(rawNotificationProvider, "TestSink", StringComparison.OrdinalIgnoreCase))
             {

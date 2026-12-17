@@ -6,9 +6,9 @@ import { runObserve } from '../blue-green/observe.mjs';
 import { FakeRedisClient, maskRedisUrl, REDIS_ACTIVE_SLOT_KEY } from '../blue-green/lib/redis-state.mjs';
 import { resolveActiveSlot } from '../blue-green/lib/active-slot-resolver.mjs';
 
-test('14. observe: fail-closed as BLOCKED in execute mode if METRICS_URL is unconfigured', async () => {
+test('14. observe: fail-closed as BLOCKED in execute mode if no metrics can be read', async () => {
   delete process.env.METRICS_URL;
-  const blocked = await runObserve({ color: 'green', execute: true });
+  const blocked = await runObserve({ color: 'green', execute: true, durationSec: 0, metricsUrl: 'http://127.0.0.1:1/health/metrics' });
   assert.equal(blocked.success, false);
   assert.equal(blocked.status, 'BLOCKED');
 
