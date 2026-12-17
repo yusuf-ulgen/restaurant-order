@@ -1,3 +1,4 @@
+import { createFloating } from './floating';
 import type { DemoApp } from './http';
 import { DEMO_STAFF } from './seed';
 import { writeIdentity } from './server';
@@ -12,7 +13,8 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<H
   return node;
 }
 
-const CONTROL = 'min-height:36px;padding:4px 12px;border-radius:6px;border:1px solid #b45309;background:#fff;color:#111827;font:inherit;cursor:pointer';
+const INK = '#2e1710';
+const CONTROL = `width:100%;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid #e0b36a;background:#fff8ec;color:${INK};font:inherit;font-weight:600;cursor:pointer;box-sizing:border-box`;
 
 function button(text: string, onClick: () => void): HTMLButtonElement {
   const node = element('button', { type: 'button', textContent: text, onclick: onClick });
@@ -40,19 +42,24 @@ function tablePicker(state: DemoState): HTMLSelectElement {
 
 function controls(app: DemoApp, state: DemoState): (Node | string)[] {
   if (app === 'order') return [tablePicker(state)];
-  if (app === 'ops') return [`PIN: ${DEMO_STAFF.filter((s) => s.pin).map((s) => `${s.label} ${s.pin}`).join(' · ')}`];
+  if (app === 'ops') {
+    const pins = element('ul', {}, DEMO_STAFF.filter((s) => s.pin).map((s) => element('li', { textContent: `${s.label} ${s.pin}` })));
+    pins.setAttribute('aria-label', 'Personel PIN kodları');
+    pins.style.cssText = 'list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-weight:600';
+    return [pins];
+  }
   if (app === 'platform') return [button('Süper Admin olarak gir', () => signIn(state, 'SuperAdmin'))];
   return [button('Restoran yöneticisi olarak gir', () => signIn(state, 'RestaurantAdmin')), button('Müdür olarak gir', () => signIn(state, 'BranchManager'))];
 }
 
-/** Sayfanın üstünde demo olduğunu söyler; girişi, ekranlar arası geçişi ve sıfırlamayı sunar. */
+/** Yüzen “Demo” düğmesi: basılınca girişi, ekranlar arası geçişi ve sıfırlamayı sunan kutu açılır. */
 export async function mountBar(app: DemoApp, store: DemoStore): Promise<void> {
   const { state } = await store.read();
   const links = (Object.keys(APPS) as DemoApp[]).flatMap((name) => {
     const origin = name === app ? null : siblingOrigin(name);
     if (!origin) return [];
     const link = element('a', { href: origin, target: `demo-${name}`, textContent: APPS[name] });
-    link.style.cssText = 'color:#7c2d12;font-weight:600;padding:8px 4px';
+    link.style.cssText = 'color:#9a3412;font-weight:600;padding:8px 0';
     return [link];
   });
   const reset = button('Verileri sıfırla', () => {
@@ -62,9 +69,32 @@ export async function mountBar(app: DemoApp, store: DemoStore): Promise<void> {
       window.location.assign('/');
     });
   });
-  const bar = element('div', { id: 'demo-bar' }, [element('strong', { textContent: 'Demo' }), element('span', { textContent: 'Örnek veriler yalnızca bu tarayıcıda durur.' }), ...controls(app, state), ...links, reset]);
-  bar.setAttribute('role', 'region');
-  bar.setAttribute('aria-label', 'Demo araçları');
-  bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:8px 16px;background:#fef3c7;color:#111827;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #f59e0b';
-  document.body.prepend(bar);
+  const launcher = element('button', { type: 'button', title: 'Tıklayınca açılır, sürükleyince taşınır' }, ['🎛️ Demo']);
+  launcher.setAttribute('aria-controls', 'demo-bar');
+  launcher.style.cssText = `min-height:48px;padding:0 18px;border-radius:999px;border:3px solid #fff;background:#ffd166;color:${INK};font:700 15px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(46,23,16,.35);cursor:grab;white-space:nowrap`;
+
+  const closeButton = element('button', { type: 'button', textContent: '✕', title: 'Kapat' });
+  closeButton.setAttribute('aria-label', 'Demo araçlarını kapat');
+  closeButton.style.cssText = `width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:${INK};font:700 18px/1 system-ui,sans-serif;cursor:pointer`;
+
+  const handle = element('div', { title: 'Sürükleyerek taşıyın' }, [element('strong', { textContent: '🎛️ Demo' }), closeButton]);
+  handle.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:2px 4px 2px 16px;background:#ffd166;cursor:grab';
+
+  const content = element('div', {}, [element('span', { textContent: 'Örnek veriler yalnızca bu tarayıcıda durur.' }), ...controls(app, state)]);
+  if (links.length > 0) {
+    const others = element('nav', {}, links);
+    others.setAttribute('aria-label', 'Diğer demo ekranları');
+    others.style.cssText = 'display:flex;flex-wrap:wrap;gap:0 16px';
+    content.append(others);
+  }
+  content.append(reset);
+  content.style.cssText = 'display:grid;gap:10px;padding:14px 16px 16px;overflow-y:auto;min-height:0';
+
+  const box = element('div', {}, [handle, content]);
+  box.style.cssText = `display:flex;flex-direction:column;width:300px;max-width:100%;max-height:calc(100vh - 16px);overflow:hidden;border-radius:14px;background:#fff;color:${INK};font:14px/1.4 system-ui,sans-serif;box-shadow:0 12px 36px rgba(46,23,16,.4)`;
+  // Gizleme dıştaki öğededir: kutunun kendi display değeri hidden özniteliğini ezerdi.
+  const panel = element('div', { id: 'demo-bar' }, [box]);
+  panel.setAttribute('role', 'region');
+  panel.setAttribute('aria-label', 'Demo araçları');
+  createFloating({ launcher, panel, handle, closeButton });
 }
