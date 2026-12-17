@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="416" viewBox="0 0 416 416"><g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.17">
+<g transform="translate(14 10) rotate(-8 32 32) scale(.92)"><path stroke="#d8432b" d="M32 20c-14-6-24 3-24 16s10 20 24 20 24-7 24-20-10-22-24-16z"/><path stroke="#3f8a4f" d="M32 20c-6-1-10-5-12-9 6 0 9 2 12 5 3-3 6-5 12-5-2 4-6 8-12 9zM32 16V7"/></g>
+<g transform="translate(112 4) rotate(6 32 32) scale(.92)"><path stroke="#d8432b" d="M20 10h24c0 12-6 14-6 22s5 10 5 20H21c0-10 5-12 5-20s-6-10-6-22z"/><path stroke="#e39a12" d="M12 57h40M22 22h20"/></g>
+<g transform="translate(206 16) rotate(12 32 32) scale(.92)"><path stroke="#3f8a4f" d="M12 52C10 26 28 12 54 10c0 26-14 42-42 42zM12 52l26-26M24 40V28M24 40h12"/></g>
+<g transform="translate(304 8) rotate(0 32 32) scale(.92)"><path stroke="#e39a12" d="M32 8a24 24 0 1 0 0 48 24 24 0 0 0 0-48zM32 22a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM32 13v3M46 18l-2 2M51 32h-3M46 46l-2-2M32 51v-3M18 46l2-2M13 32h3M18 18l2 2"/></g>
+<g transform="translate(60 92) rotate(18 32 32) scale(.92)"><path stroke="#a8694a" d="M20 8v14a6 6 0 0 0 12 0V8M26 8v48M44 8c-6 6-7 16-6 24h6zM44 8v48"/></g>
+<g transform="translate(158 86) rotate(0 32 32) scale(.92)"><path stroke="#e39a12" d="M32 8a24 24 0 1 0 0 48 24 24 0 0 0 0-48zM32 15a17 17 0 1 0 0 34 17 17 0 0 0 0-34zM32 15v34M17 24l30 16M17 40l30-16"/></g>
+<g transform="translate(256 96) rotate(-6 32 32) scale(.92)"><path stroke="#d8432b" d="M44 18c6 14-8 36-32 36 14-5 16-16 18-26 2-8 8-12 14-10z"/><path stroke="#3f8a4f" d="M42 18c0-6 3-9 8-10"/></g>
+<g transform="translate(346 90) rotate(-6 32 32) scale(.92)"><path stroke="#a8694a" d="M8 46h48M12 46a20 20 0 0 1 40 0M32 26v-5M32 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 53h52M22 38a12 12 0 0 1 7-7"/></g>
+<g transform="translate(10 178) rotate(-12 32 32) scale(.92)"><path stroke="#a8694a" d="M8 32c10-16 28-16 38 0-10 16-28 16-38 0zM46 32l11-10v20zM18 30v1M28 24c3 5 3 11 0 16"/></g>
+<g transform="translate(110 172) rotate(0 32 32) scale(.92)"><path stroke="#d8432b" d="M18 38l8 8 8-8-8-8zM32 24l8 8 8-8-8-8z"/><path stroke="#3f8a4f" d="M27 29l8 8"/><path stroke="#a8694a" d="M8 56l14-14M44 20L56 8"/></g>
+<g transform="translate(208 176) rotate(10 32 32) scale(.92)"><path stroke="#d8432b" d="M10 32a22 20 0 0 1 44 0zM22 24v1M32 19v1M41 25v1"/><path stroke="#a8694a" d="M25 32v15a7 7 0 0 0 14 0V32"/></g>
+<g transform="translate(306 178) rotate(-8 32 32) scale(.92)"><path stroke="#3f8a4f" d="M26 22c-9 0-13 8-13 16s5 14 13 14 13-6 13-14-4-16-13-16zM26 22c2-8 10-12 22-12-2 8-10 12-22 12z"/><path stroke="#d8432b" d="M26 34v2"/></g>
+<g transform="translate(62 264) rotate(20 32 32) scale(.92)"><path stroke="#e39a12" d="M32 8a24 24 0 1 0 0 48 24 24 0 0 0 0-48zM32 15a17 17 0 1 0 0 34 17 17 0 0 0 0-34zM32 15v34M17 24l30 16M17 40l30-16"/></g>
+<g transform="translate(160 256) rotate(-10 32 32) scale(.92)"><path stroke="#d8432b" d="M20 10h24c0 12-6 14-6 22s5 10 5 20H21c0-10 5-12 5-20s-6-10-6-22z"/><path stroke="#e39a12" d="M12 57h40M22 22h20"/></g>
+<g transform="translate(256 262) rotate(12 32 32) scale(.92)"><path stroke="#d8432b" d="M32 20c-14-6-24 3-24 16s10 20 24 20 24-7 24-20-10-22-24-16z"/><path stroke="#3f8a4f" d="M32 20c-6-1-10-5-12-9 6 0 9 2 12 5 3-3 6-5 12-5-2 4-6 8-12 9zM32 16V7"/></g>
+<g transform="translate(350 262) rotate(-20 32 32) scale(.92)"><path stroke="#3f8a4f" d="M12 52C10 26 28 12 54 10c0 26-14 42-42 42zM12 52l26-26M24 40V28M24 40h12"/></g>
+<g transform="translate(12 340) rotate(6 32 32) scale(.92)"><path stroke="#a8694a" d="M8 46h48M12 46a20 20 0 0 1 40 0M32 26v-5M32 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 53h52M22 38a12 12 0 0 1 7-7"/></g>
+<g transform="translate(110 344) rotate(16 32 32) scale(.92)"><path stroke="#d8432b" d="M44 18c6 14-8 36-32 36 14-5 16-16 18-26 2-8 8-12 14-10z"/><path stroke="#3f8a4f" d="M42 18c0-6 3-9 8-10"/></g>
+<g transform="translate(206 340) rotate(0 32 32) scale(.92)"><path stroke="#e39a12" d="M32 8a24 24 0 1 0 0 48 24 24 0 0 0 0-48zM32 22a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM32 13v3M46 18l-2 2M51 32h-3M46 46l-2-2M32 51v-3M18 46l2-2M13 32h3M18 18l2 2"/></g>
+<g transform="translate(304 340) rotate(-16 32 32) scale(.92)"><path stroke="#a8694a" d="M20 8v14a6 6 0 0 0 12 0V8M26 8v48M44 8c-6 6-7 16-6 24h6zM44 8v48"/></g>
+</g></svg>

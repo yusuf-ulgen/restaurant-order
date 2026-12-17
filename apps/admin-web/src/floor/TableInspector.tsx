@@ -77,7 +77,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
         {/* Numeric and Accessible Position Controls */}
         <div className="floor-coords-grid">
           <label>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#616161' }}>X Koordinatı</span>
+            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ro-color-text-secondary)' }}>X Koordinatı</span>
             <input
               type="number"
               className="floor-input-control"
@@ -97,7 +97,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
           </label>
 
           <label>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#616161' }}>Y Koordinatı</span>
+            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ro-color-text-secondary)' }}>Y Koordinatı</span>
             <input
               type="number"
               className="floor-input-control"
@@ -117,7 +117,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
           </label>
 
           <label>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#616161' }}>Genişlik (px)</span>
+            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ro-color-text-secondary)' }}>Genişlik (px)</span>
             <input
               type="number"
               className="floor-input-control"
@@ -137,7 +137,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
           </label>
 
           <label>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#616161' }}>Yükseklik (px)</span>
+            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ro-color-text-secondary)' }}>Yükseklik (px)</span>
             <input
               type="number"
               className="floor-input-control"
@@ -157,7 +157,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
           </label>
 
           <label>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#616161' }}>Döndürme (Derece)</span>
+            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ro-color-text-secondary)' }}>Döndürme (Derece)</span>
             <select
               className="floor-input-control"
               aria-label="Masa Döndürme Derecesi"
@@ -177,7 +177,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
           </label>
 
           <label>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#616161' }}>Şekil</span>
+            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ro-color-text-secondary)' }}>Şekil</span>
             <select
               className="floor-input-control"
               aria-label="Masa Şekli"

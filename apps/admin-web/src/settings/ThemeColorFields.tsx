@@ -26,7 +26,7 @@ export const ThemeColorFields: React.FC<ThemeColorFieldsProps> = ({ colors, onCh
           <Input
             value={colors.primaryColor}
             onChange={(e) => onChange('primaryColor', e.target.value)}
-            placeholder="#111827"
+            placeholder="#c2410c"
             required
           />
         </FormField>
@@ -35,7 +35,7 @@ export const ThemeColorFields: React.FC<ThemeColorFieldsProps> = ({ colors, onCh
           <Input
             value={colors.primaryHoverColor}
             onChange={(e) => onChange('primaryHoverColor', e.target.value)}
-            placeholder="#1f2937"
+            placeholder="#9a3412"
             required
           />
         </FormField>
@@ -44,7 +44,7 @@ export const ThemeColorFields: React.FC<ThemeColorFieldsProps> = ({ colors, onCh
           <Input
             value={colors.secondaryColor}
             onChange={(e) => onChange('secondaryColor', e.target.value)}
-            placeholder="#4b5563"
+            placeholder="#2f6b4a"
             required
           />
         </FormField>
@@ -53,7 +53,7 @@ export const ThemeColorFields: React.FC<ThemeColorFieldsProps> = ({ colors, onCh
           <Input
             value={colors.accentColor}
             onChange={(e) => onChange('accentColor', e.target.value)}
-            placeholder="#2563eb"
+            placeholder="#f2a71b"
             required
           />
         </FormField>
@@ -71,7 +71,7 @@ export const ThemeColorFields: React.FC<ThemeColorFieldsProps> = ({ colors, onCh
           <Input
             value={colors.backgroundColor}
             onChange={(e) => onChange('backgroundColor', e.target.value)}
-            placeholder="#f9fafb"
+            placeholder="#fdeee0"
             required
           />
         </FormField>

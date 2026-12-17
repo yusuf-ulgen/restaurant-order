@@ -217,7 +217,7 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({
                 style={{
                   padding: 'var(--ro-space-6)',
                   textAlign: 'center',
-                  backgroundColor: '#f9f9f9',
+                  backgroundColor: 'var(--ro-color-surface-hover)',
                   borderRadius: 'var(--ro-radius-md)',
                   border: '1px dashed var(--ro-color-border)',
                 }}
@@ -244,7 +244,7 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({
                   <span className="qr-label-table">
                     Masa {selectedTable?.tableNumber} - {selectedTable?.name}
                   </span>
-                  <span style={{ fontSize: '11px', color: '#757575' }}>
+                  <span style={{ fontSize: '11px', color: 'var(--ro-color-text-secondary)' }}>
                     {qrType === 'static'
                       ? `Sürüm: v${selectedTable?.qrVersion} (İmzalı Güvenli Token)`
                       : `Dinamik Oturum: ${activeSession?.status || 'Aktif'}`}
@@ -318,7 +318,7 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({
                   <div className="qr-label-block">
                     <span className="qr-label-branch">{branchName}</span>
                     <span className="qr-label-table">Masa {tbl.tableNumber}</span>
-                    <span style={{ fontSize: '11px', color: '#616161' }}>{tbl.name} • Kapasite: {tbl.capacity}p</span>
+                    <span style={{ fontSize: '11px', color: 'var(--ro-color-text-secondary)' }}>{tbl.name} • Kapasite: {tbl.capacity}p</span>
                   </div>
                 </div>
               ))}

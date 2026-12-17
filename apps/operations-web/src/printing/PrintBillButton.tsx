@@ -24,7 +24,7 @@ export const PrintBillButton: React.FC<{ branchId: string; sessionId: string }> 
   return (
     <div>
       <Button variant="outline" loading={isBusy} disabled={isBusy} onClick={() => void handlePrint()} style={{ minHeight: '44px', width: '100%' }}>Hesabı Yazdır</Button>
-      {message && <p role={message.isError ? 'alert' : 'status'} style={{ margin: '6px 0 0', color: message.isError ? '#b91c1c' : '#166534' }}>{message.text}</p>}
+      {message && <p role={message.isError ? 'alert' : 'status'} style={{ margin: '6px 0 0', color: message.isError ? 'var(--ro-color-error-text)' : 'var(--ro-color-success-text)' }}>{message.text}</p>}
     </div>
   );
 };

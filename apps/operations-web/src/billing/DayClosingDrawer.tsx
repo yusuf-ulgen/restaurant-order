@@ -45,7 +45,7 @@ const ReportTable: React.FC<{ report: DayReportDto; staffName: (id: string) => s
     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
       <tbody>
         {rows.map(([label, value]) => (
-          <tr key={label} style={{ borderBottom: '1px solid #e5e7eb' }}>
+          <tr key={label} style={{ borderBottom: '1px solid var(--ro-color-border)' }}>
             <th scope="row" style={{ textAlign: 'left', fontWeight: 400, padding: '4px 8px 4px 0', overflowWrap: 'anywhere' }}>{label}</th>
             <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{value}</td>
           </tr>
@@ -143,13 +143,13 @@ export const DayClosingDrawer: React.FC<DayClosingDrawerProps> = ({ isOpen, onCl
   return (
     <Drawer isOpen={isOpen} onClose={onClose} title="Gün Sonu">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        {error && <p role="alert" style={{ margin: 0, color: '#b91c1c' }}>{error}</p>}
+        {error && <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>{error}</p>}
         {!preview && !error && <Spinner size="md" />}
         {preview && report && (
           <section aria-label="Kapanmamış dönem" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <h3 style={{ margin: 0 }}>{preview.periodStartUtc ? `${dateTime(preview.periodStartUtc)} sonrasındaki işlemler` : 'Kapanmamış işlemler'}</h3>
             {preview.openSessionCount > 0 && (
-              <p role="status" style={{ margin: 0, padding: '8px', backgroundColor: '#fffbeb' }}>
+              <p role="status" style={{ margin: 0, padding: '8px', backgroundColor: 'var(--ro-color-warning-subtle)' }}>
                 {preview.openSessionCount} masa hâlâ açık. Bu masaların satışı, kapandıktan sonraki rapora girer.
               </p>
             )}
@@ -163,7 +163,7 @@ export const DayClosingDrawer: React.FC<DayClosingDrawerProps> = ({ isOpen, onCl
                   <Input inputMode="decimal" placeholder="0,00" value={counted} disabled={isConfirming} onChange={(e) => setCounted(e.target.value)} />
                 </FormField>
                 {pool > 0 && (
-                  <fieldset style={{ border: '1px solid #d1d5db', borderRadius: '8px' }}>
+                  <fieldset style={{ border: '1px solid var(--ro-color-border-strong)', borderRadius: '8px' }}>
                     <legend>Bahşiş havuzu: çalışılan saat</legend>
                     <p style={{ margin: '0 0 8px', fontSize: '0.85rem' }}>Boş bırakılanlar pay almaz. Hiç saat girilmezse havuz dağıtılmadan raporlanır.</p>
                     {staff.map((s) => (
@@ -194,7 +194,7 @@ export const DayClosingDrawer: React.FC<DayClosingDrawerProps> = ({ isOpen, onCl
           <section aria-label="Geçmiş kapanışlar">
             <h3>Geçmiş kapanışlar</h3>
             {closings.map((c) => (
-              <details key={c.id} style={{ borderTop: '1px solid #e5e7eb', padding: '8px 0' }}>
+              <details key={c.id} style={{ borderTop: '1px solid var(--ro-color-border)', padding: '8px 0' }}>
                 <summary style={{ minHeight: '32px', cursor: 'pointer' }}>
                   Z-{c.sequenceNumber} · {dateTime(c.closedAtUtc)} · {formatMoney(c.report.totalSalesMinorUnits, c.report.currency)}
                 </summary>

@@ -23,15 +23,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     <header
       role="banner"
       data-testid="app-header"
-      className={className}
+      className={`ro-on-chrome ro-app-header ${className || ''}`}
       style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: 'var(--ro-space-3) var(--ro-space-4)',
-        backgroundColor: 'var(--ro-color-surface)',
-        borderBottom: '1px solid var(--ro-color-border)',
-        minHeight: '56px',
+        minHeight: '64px',
         boxSizing: 'border-box',
         width: '100%',
         maxWidth: '100vw',
@@ -83,7 +81,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <div
             data-testid="header-title"
             style={{
-              fontSize: 'var(--ro-font-size-md)',
+              fontSize: 'var(--ro-font-size-lg)',
+              fontFamily: 'var(--ro-font-display)',
               fontWeight: 'var(--ro-font-weight-bold)',
               color: 'var(--ro-color-text-primary)',
               whiteSpace: 'nowrap',

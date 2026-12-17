@@ -47,7 +47,7 @@ export const PinPad: React.FC<PinPadProps> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', maxWidth: '320px', margin: '0 auto' }}>
       <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.25rem', fontWeight: 600 }}>Personel PIN Girişi</h3>
-      <p style={{ margin: '0 0 1.5rem 0', color: 'var(--color-text-muted, #64748b)', fontSize: '0.875rem' }}>
+      <p style={{ margin: '0 0 1.5rem 0', color: 'var(--ro-color-text-muted)', fontSize: '0.875rem' }}>
         4 haneli hızlı geçiş kodunuzu tuşlayın.
       </p>
 
@@ -60,9 +60,9 @@ export const PinPad: React.FC<PinPadProps> = ({
               width: '18px',
               height: '18px',
               borderRadius: '50%',
-              backgroundColor: index < pin.length ? 'var(--color-primary, #2563eb)' : '#e2e8f0',
+              backgroundColor: index < pin.length ? 'var(--ro-color-primary)' : 'var(--ro-color-border)',
               border: '2px solid',
-              borderColor: index < pin.length ? 'var(--color-primary, #2563eb)' : '#cbd5e1',
+              borderColor: index < pin.length ? 'var(--ro-color-primary)' : 'var(--ro-color-border-strong)',
               transition: 'all 0.15s ease-in-out',
             }}
           />
@@ -75,8 +75,8 @@ export const PinPad: React.FC<PinPadProps> = ({
           style={{
             padding: '0.5rem 0.75rem',
             marginBottom: '1rem',
-            backgroundColor: '#fee2e2',
-            color: '#991b1b',
+            backgroundColor: 'var(--ro-color-error-subtle)',
+            color: 'var(--ro-color-error-text)',
             borderRadius: '0.375rem',
             fontSize: '0.875rem',
             textAlign: 'center',
@@ -105,7 +105,7 @@ export const PinPad: React.FC<PinPadProps> = ({
             size="lg"
             onClick={() => handleDigit(d)}
             disabled={isLoading || pin.length >= 4}
-            style={{ fontSize: '1.25rem', height: '56px', fontWeight: 600 }}
+            style={{ fontSize: '1.375rem', height: '56px', fontWeight: 700, backgroundColor: 'var(--ro-color-primary-subtle)', borderColor: 'var(--ro-color-border-strong)' }}
           >
             {d}
           </Button>
@@ -128,7 +128,7 @@ export const PinPad: React.FC<PinPadProps> = ({
           size="lg"
           onClick={() => handleDigit('0')}
           disabled={isLoading || pin.length >= 4}
-          style={{ fontSize: '1.25rem', height: '56px', fontWeight: 600 }}
+          style={{ fontSize: '1.375rem', height: '56px', fontWeight: 700, backgroundColor: 'var(--ro-color-primary-subtle)', borderColor: 'var(--ro-color-border-strong)' }}
         >
           0
         </Button>

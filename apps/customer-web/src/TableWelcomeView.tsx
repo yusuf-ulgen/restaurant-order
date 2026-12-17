@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Card, Button, Spinner, Badge } from '@restaurant-order/ui';
+import { Button, ShopCard, Spinner, Badge } from '@restaurant-order/ui';
 import type { QrResolveResponse, QrExchangeResponse } from '@restaurant-order/contracts';
 import {
   customerQrApi,
@@ -192,12 +192,12 @@ export const TableWelcomeView: React.FC<TableWelcomeViewProps> = ({
   const displayedErrorMessage = customErrorMessage || (errorType ? (t.errors[errorType as keyof typeof t.errors] || t.errors.generic) : null);
 
   return (
-    <div style={{ maxWidth: '480px', margin: '0 auto', padding: 'var(--ro-space-4)' }} data-testid="table-welcome-container">
+    <div style={{ width: '100%', maxWidth: '440px' }} data-testid="table-welcome-container">
       {/* Language Switcher Bar */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 'var(--ro-space-3)' }}>
-        <div style={{ display: 'flex', gap: '4px' }}>
+        <div style={{ display: 'flex', gap: '4px', padding: '4px', borderRadius: 'var(--ro-radius-lg)', backgroundColor: 'var(--ro-color-surface)' }}>
           <Button
-            variant={lang === 'tr' ? 'primary' : 'outline'}
+            variant={lang === 'tr' ? 'secondary' : 'outline'}
             size="sm"
             onClick={() => setLang('tr')}
             data-testid="lang-tr-btn"
@@ -205,7 +205,7 @@ export const TableWelcomeView: React.FC<TableWelcomeViewProps> = ({
             TR
           </Button>
           <Button
-            variant={lang === 'en' ? 'primary' : 'outline'}
+            variant={lang === 'en' ? 'secondary' : 'outline'}
             size="sm"
             onClick={() => setLang('en')}
             data-testid="lang-en-btn"
@@ -217,17 +217,17 @@ export const TableWelcomeView: React.FC<TableWelcomeViewProps> = ({
 
       {/* Loading View */}
       {isLoading ? (
-        <Card padding="md">
+        <ShopCard sign="⏳" maxWidth={440} hasAwning={false}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 'var(--ro-space-8)', gap: 'var(--ro-space-3)' }}>
             <Spinner size="lg" label={t.loading} />
             <p style={{ margin: 0, fontSize: 'var(--ro-font-size-sm)', color: 'var(--ro-color-text-muted)' }}>
               {t.loading}
             </p>
           </div>
-        </Card>
+        </ShopCard>
       ) : errorType ? (
         /* Error Views */
-        <Card padding="md">
+        <ShopCard sign="⚠️" maxWidth={440} hasAwning={false}>
           <div style={{ textAlign: 'center', padding: 'var(--ro-space-4)' }} data-testid="qr-error-view">
             <h2 style={{ fontSize: 'var(--ro-font-size-lg)', fontWeight: 700, margin: '0 0 var(--ro-space-2) 0' }}>
               {errorType === 'invalid'
@@ -250,10 +250,10 @@ export const TableWelcomeView: React.FC<TableWelcomeViewProps> = ({
               {t.retry}
             </Button>
           </div>
-        </Card>
+        </ShopCard>
       ) : activeSession ? (
         /* Successful Session Welcome State */
-        <Card padding="md">
+        <ShopCard sign="🍽️" maxWidth={440} hasAwning={false}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-4)' }} data-testid="session-welcome-view">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <Badge variant="success">{t.sessionActive}</Badge>
@@ -273,13 +273,13 @@ export const TableWelcomeView: React.FC<TableWelcomeViewProps> = ({
 
             <div
               style={{
-                backgroundColor: '#f5f5f5',
+                backgroundColor: 'var(--ro-color-surface-hover)',
                 padding: 'var(--ro-space-3)',
                 borderRadius: 'var(--ro-radius-md)',
                 border: '1px solid var(--ro-color-border)',
               }}
             >
-              <p style={{ margin: 0, fontSize: 'var(--ro-font-size-xs)', color: '#424242' }}>
+              <p style={{ margin: 0, fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-text-secondary)' }}>
                 {t.sessionNotice}
               </p>
             </div>
@@ -295,10 +295,10 @@ export const TableWelcomeView: React.FC<TableWelcomeViewProps> = ({
               </Button>
             </div>
           </div>
-        </Card>
+        </ShopCard>
       ) : resolveData ? (
         /* Token Resolved -> Table Welcome CTA State */
-        <Card padding="md">
+        <ShopCard sign="🍽️" maxWidth={440} hasAwning={false}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-4)' }} data-testid="table-resolve-view">
             <div>
               <span style={{ fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -329,7 +329,7 @@ export const TableWelcomeView: React.FC<TableWelcomeViewProps> = ({
               {isExchanging ? t.exchanging : t.continueToTable}
             </Button>
           </div>
-        </Card>
+        </ShopCard>
       ) : null}
     </div>
   );

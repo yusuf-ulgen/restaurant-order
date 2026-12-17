@@ -63,7 +63,7 @@ export const KdsStockDrawer: React.FC<KdsStockDrawerProps> = ({ isOpen, onClose,
     <Drawer isOpen={isOpen} onClose={onClose} title="Stok Durumu (86)">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <Input type="search" aria-label="Ürün ara" placeholder="Ürün ara..." value={search} onChange={(e) => setSearch(e.target.value)} />
-        {error && <p role="alert" style={{ margin: 0, color: '#b91c1c' }}>{error}</p>}
+        {error && <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>{error}</p>}
         {visible?.length === 0 && (
           <EmptyState title="Ürün Bulunamadı" description="Bu istasyona atanmış ve aramaya uyan ürün yok." />
         )}
@@ -71,11 +71,11 @@ export const KdsStockDrawer: React.FC<KdsStockDrawerProps> = ({ isOpen, onClose,
           {visible?.map((item) => (
             <li
               key={item.menuItemId}
-              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '8px 0', borderBottom: '1px solid #e5e7eb' }}
+              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '8px 0', borderBottom: '1px solid var(--ro-color-border)' }}
             >
               <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                 <strong>{item.itemName}</strong>
-                <div style={{ fontSize: '0.8rem', color: '#4b5563' }}>{item.categoryName}</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--ro-color-text-muted)' }}>{item.categoryName}</div>
                 <Badge variant={item.isAvailable ? 'success' : 'danger'}>{item.isAvailable ? 'Satışta' : 'Tükendi'}</Badge>
               </div>
               {canUpdate && (

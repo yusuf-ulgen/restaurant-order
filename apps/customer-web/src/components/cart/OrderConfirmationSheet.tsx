@@ -195,13 +195,13 @@ export const OrderConfirmationSheet: React.FC<OrderConfirmationSheetProps> = ({
             role="alert"
             style={{
               padding: 'var(--ro-space-3)',
-              backgroundColor: 'var(--ro-color-error-subtle, #fef2f2)',
-              color: 'var(--ro-color-error-text, #991b1b)',
+              backgroundColor: 'var(--ro-color-error-subtle)',
+              color: 'var(--ro-color-error-text)',
               borderRadius: 'var(--ro-radius-md)',
               marginBottom: 'var(--ro-space-3)',
               fontSize: 'var(--ro-font-size-sm)',
               outline: 'none',
-              border: '1px solid var(--ro-color-error-border, #fecaca)',
+              border: '1px solid var(--ro-color-error-border)',
             }}
             data-testid="order-submit-error-alert"
           >
@@ -265,11 +265,11 @@ export const OrderConfirmationSheet: React.FC<OrderConfirmationSheetProps> = ({
                   alignItems: 'flex-start',
                   padding: 'var(--ro-space-3)',
                   backgroundColor: isItemAffected
-                    ? 'var(--ro-color-error-subtle, #fef2f2)'
-                    : 'var(--ro-color-surface-subtle, #f9fafb)',
+                    ? 'var(--ro-color-error-subtle)'
+                    : 'var(--ro-color-surface-subtle)',
                   borderRadius: 'var(--ro-radius-md)',
                   border: isItemAffected
-                    ? '1px solid var(--ro-color-error-border, #fca5a5)'
+                    ? '1px solid var(--ro-color-error-border)'
                     : '1px solid var(--ro-color-border)',
                 }}
                 data-testid={`confirmation-item-${line.menuItemId}`}

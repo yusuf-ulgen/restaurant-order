@@ -67,9 +67,9 @@ export const ServiceActionCard: React.FC<ServiceActionCardProps> = ({
         display: 'flex',
         flexDirection: 'column',
         padding: 'var(--ro-space-4)',
-        backgroundColor: 'var(--ro-color-surface-elevated, #ffffff)',
+        backgroundColor: 'var(--ro-color-surface-elevated)',
         borderRadius: 'var(--ro-radius-md, 8px)',
-        border: '1px solid var(--ro-color-border, #e5e7eb)',
+        border: '1px solid var(--ro-color-border)',
         gap: 'var(--ro-space-3)',
       }}
     >

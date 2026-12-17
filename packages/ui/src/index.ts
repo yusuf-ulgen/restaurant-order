@@ -19,6 +19,7 @@ export * from './components/VisuallyHidden';
 export * from './components/ErrorBoundary';
 export * from './components/BarChart';
 export * from './components/DataDisplay';
+export * from './menuVisuals';
 
 // Overlay Components & Dialogs
 export * from './components/Modal';

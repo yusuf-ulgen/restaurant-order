@@ -20,6 +20,7 @@ export type NavSectionId = 'main' | 'operations' | 'settings' | 'system';
 export interface NavigationRegistryItem {
   id: NavigationRegistryId;
   defaultLabel: string;
+  icon: string;
   defaultSection: NavSectionId;
   defaultOrder: number;
   defaultDisabled: boolean;
@@ -39,6 +40,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   dashboard: {
     id: 'dashboard',
     defaultLabel: 'Kontrol Paneli',
+    icon: '📊',
     defaultSection: 'main',
     defaultOrder: 1,
     defaultDisabled: false,
@@ -47,6 +49,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   menu: {
     id: 'menu',
     defaultLabel: 'Men\u00fc Katalo\u011fu',
+    icon: '📖',
     defaultSection: 'main',
     defaultOrder: 2,
     defaultDisabled: false,
@@ -57,6 +60,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   tables: {
     id: 'tables',
     defaultLabel: 'Masa Düzeni & QR',
+    icon: '🪑',
     defaultSection: 'main',
     defaultOrder: 3,
     defaultDisabled: false,
@@ -67,6 +71,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'dining-areas': {
     id: 'dining-areas',
     defaultLabel: 'Masa Alanları',
+    icon: '🌿',
     defaultSection: 'operations',
     defaultOrder: 1,
     defaultDisabled: false,
@@ -77,6 +82,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'preparation-stations': {
     id: 'preparation-stations',
     defaultLabel: 'Hazırlık İstasyonları',
+    icon: '🍳',
     defaultSection: 'operations',
     defaultOrder: 2,
     defaultDisabled: false,
@@ -87,6 +93,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   staff: {
     id: 'staff',
     defaultLabel: 'Personel',
+    icon: '👥',
     defaultSection: 'operations',
     defaultOrder: 3,
     defaultDisabled: false,
@@ -97,6 +104,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'brand-settings': {
     id: 'brand-settings',
     defaultLabel: 'Restoran / Marka Ayarları',
+    icon: '🎨',
     defaultSection: 'settings',
     defaultOrder: 1,
     defaultDisabled: false,
@@ -107,6 +115,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'branch-settings': {
     id: 'branch-settings',
     defaultLabel: 'Şube Ayarları',
+    icon: '🏠',
     defaultSection: 'settings',
     defaultOrder: 2,
     defaultDisabled: false,
@@ -117,6 +126,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'operating-hours': {
     id: 'operating-hours',
     defaultLabel: 'Çalışma Saatleri',
+    icon: '🕒',
     defaultSection: 'settings',
     defaultOrder: 3,
     defaultDisabled: false,
@@ -127,6 +137,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'feature-settings': {
     id: 'feature-settings',
     defaultLabel: 'Özellik Yönetimi (Flags)',
+    icon: '🎛️',
     defaultSection: 'settings',
     defaultOrder: 4,
     defaultDisabled: false,
@@ -137,6 +148,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'online-payments': {
     id: 'online-payments',
     defaultLabel: 'Çevrim İçi Ödeme',
+    icon: '💳',
     defaultSection: 'settings',
     defaultOrder: 5,
     defaultDisabled: false,
@@ -147,6 +159,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   printers: {
     id: 'printers',
     defaultLabel: 'Yazıcılar',
+    icon: '🖨️',
     defaultSection: 'system',
     defaultOrder: 1,
     defaultDisabled: false,
@@ -157,6 +170,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   reports: {
     id: 'reports',
     defaultLabel: 'Raporlar',
+    icon: '📈',
     defaultSection: 'system',
     defaultOrder: 2,
     defaultDisabled: false,
@@ -290,6 +304,7 @@ export function resolveAdminNavigation(
     const navItem: NavItemConfig = {
       id: regItem.id,
       label,
+      icon: regItem.icon,
       href: regItem.href,
       order,
       disabled,

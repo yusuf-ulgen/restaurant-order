@@ -7,10 +7,10 @@ import { SignInForm, useSession } from './session';
 import { TenantsView } from './tenants/TenantsView';
 
 const VIEWS = {
-  tenants: { label: 'İşletmeler', View: TenantsView },
-  plans: { label: 'Planlar ve Gelir', View: PlansView },
-  audit: { label: 'Denetim Günlüğü', View: AuditView },
-  health: { label: 'Sistem Sağlığı', View: HealthView },
+  tenants: { label: 'İşletmeler', icon: '🏪', View: TenantsView },
+  plans: { label: 'Planlar ve Gelir', icon: '💳', View: PlansView },
+  audit: { label: 'Denetim Günlüğü', icon: '📜', View: AuditView },
+  health: { label: 'Sistem Sağlığı', icon: '🩺', View: HealthView },
 };
 type ViewId = keyof typeof VIEWS;
 
@@ -26,7 +26,7 @@ export const App: React.FC = () => {
       variant="admin"
       sidebar={{
         title: 'Platform', ariaLabel: 'Platform Menüsü', navAriaLabel: 'Ana Gezinti',
-        sections: [{ id: 'main', items: (Object.keys(VIEWS) as ViewId[]).map((id) => ({ id, label: VIEWS[id].label, isActive: id === viewId, onClick: () => setViewId(id) })) }],
+        sections: [{ id: 'main', items: (Object.keys(VIEWS) as ViewId[]).map((id) => ({ id, label: VIEWS[id].label, icon: VIEWS[id].icon, isActive: id === viewId, onClick: () => setViewId(id) })) }],
       }}
       header={{
         title: <h1 style={{ fontSize: 'var(--ro-font-size-md)', margin: 0 }}>Platform Yönetimi</h1>,

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, Input, FormField } from '@restaurant-order/ui';
+import { Button, Input, FormField, ShopCard } from '@restaurant-order/ui';
 
 export interface UnauthenticatedQrViewProps {
   onTokenSubmit?: (token: string) => void;
@@ -19,12 +19,12 @@ export const UnauthenticatedQrView: React.FC<UnauthenticatedQrViewProps> = ({
 
   return (
     <div
-      style={{ maxWidth: '480px', margin: '0 auto', padding: 'var(--ro-space-4)' }}
+      style={{ width: '100%', maxWidth: '440px' }}
       data-testid="unauthenticated-qr-view"
     >
-      <Card padding="md">
-        <h2 className="customer-card-title">Masadaki QR Kodu Okutun</h2>
-        <p className="customer-card-text">
+      <ShopCard sign="🍽️" maxWidth={440} hasAwning={false}>
+        <h2 className="customer-card-title customer-landing-title">Masadaki QR Kodu Okutun</h2>
+        <p className="customer-card-text" style={{ textAlign: 'center' }}>
           Sipariş vermek, menüyü incelemek ve masanıza servis çağırmak için masanızda bulunan
           QR kodu telefonunuzun kamerasıyla tarayın.
         </p>
@@ -51,7 +51,7 @@ export const UnauthenticatedQrView: React.FC<UnauthenticatedQrViewProps> = ({
             </div>
           </form>
         )}
-      </Card>
+      </ShopCard>
     </div>
   );
 };

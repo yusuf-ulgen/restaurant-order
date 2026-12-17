@@ -72,11 +72,11 @@ export const LiveThemePreview: React.FC<LiveThemePreviewProps> = ({
             </div>
           )}
           <div>
-            <div style={{ fontWeight: 'bold', fontSize: 'var(--ro-font-size-sm)', color: '#111827' }}>
+            <div style={{ fontWeight: 'bold', fontSize: 'var(--ro-font-size-sm)', color: '#2e1710' }}>
               {shellTitle || displayName || 'Restoran Yönetim Paneli'}
             </div>
             {shellSubtitle && (
-              <div style={{ fontSize: 'var(--ro-font-size-xs)', color: '#6b7280' }}>
+              <div style={{ fontSize: 'var(--ro-font-size-xs)', color: '#6d4636' }}>
                 {shellSubtitle}
               </div>
             )}
@@ -104,7 +104,7 @@ export const LiveThemePreview: React.FC<LiveThemePreviewProps> = ({
           type="button"
           style={{
             backgroundColor: accentColor,
-            color: '#ffffff',
+            color: '#2e1710',
             padding: '8px 16px',
             borderRadius: '6px',
             border: 'none',
@@ -122,7 +122,7 @@ export const LiveThemePreview: React.FC<LiveThemePreviewProps> = ({
           backgroundColor: surfaceColor,
           borderTop: '1px solid var(--ro-color-border)',
           fontSize: 'var(--ro-font-size-xs)',
-          color: '#6b7280',
+          color: '#6d4636',
         }}
       >
         {footerBranchInfo || footerText || '© 2026 Restaurant Order Platform'}

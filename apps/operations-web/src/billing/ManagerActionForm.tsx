@@ -64,7 +64,7 @@ export const ManagerActionForm: React.FC<ManagerActionFormProps> = (props) => {
     <form
       onSubmit={(e) => void handleSubmit(e)}
       aria-label={payment ? 'İade' : 'İndirim'}
-      style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px', border: '1px solid #fde68a', backgroundColor: '#fffbeb', borderRadius: '8px' }}
+      style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px', border: '1px solid var(--ro-color-warning-border)', backgroundColor: 'var(--ro-color-warning-subtle)', borderRadius: '8px' }}
     >
       <strong>{payment ? 'Ödemeyi İade Et' : 'İndirim Uygula'}</strong>
       {payment?.method === 'Online' && <span>Tutar müşterinin kartına iyzico üzerinden iade edilir. Yansıması birkaç gün sürebilir.</span>}
@@ -94,7 +94,7 @@ export const ManagerActionForm: React.FC<ManagerActionFormProps> = (props) => {
           </FormField>
         </>
       )}
-      {error && <p role="alert" style={{ margin: 0, color: '#b91c1c' }}>{error}</p>}
+      {error && <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>{error}</p>}
       <div style={{ display: 'flex', gap: '8px' }}>
         <Button type="button" variant="outline" disabled={isBusy} onClick={onCancel} style={{ minHeight: '44px' }}>Vazgeç</Button>
         <Button type="submit" variant="danger" loading={isBusy} disabled={isBusy} style={{ minHeight: '44px', flex: 1 }}>

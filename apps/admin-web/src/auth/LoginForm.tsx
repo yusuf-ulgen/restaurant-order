@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, Input, FormField } from '@restaurant-order/ui';
+import { Button, Input, FormField, ShopCard, Storefront } from '@restaurant-order/ui';
 import { useAuth } from './AuthContext';
 
 export const LoginForm: React.FC = () => {
@@ -15,10 +15,10 @@ export const LoginForm: React.FC = () => {
   };
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', padding: '1rem' }}>
-      <Card padding="lg" style={{ width: '100%', maxWidth: '420px' }}>
-        <h2 style={{ margin: '0 0 0.5rem 0', fontSize: '1.5rem', fontWeight: 600 }}>Restoran Yönetim Girişi</h2>
-        <p style={{ margin: '0 0 1.5rem 0', color: 'var(--color-text-muted, #64748b)', fontSize: '0.875rem' }}>
+    <Storefront>
+      <ShopCard sign="👨‍🍳">
+        <h2 style={{ margin: '0 0 0.5rem 0', fontSize: '1.625rem', fontWeight: 700, textAlign: 'center' }}>Restoran Yönetim Girişi</h2>
+        <p style={{ margin: '0 0 1.5rem 0', color: 'var(--ro-color-text-muted)', fontSize: '0.875rem', textAlign: 'center' }}>
           Yönetici veya personel hesabınızla oturum açın.
         </p>
 
@@ -28,8 +28,8 @@ export const LoginForm: React.FC = () => {
             style={{
               padding: '0.75rem',
               marginBottom: '1rem',
-              backgroundColor: '#fee2e2',
-              color: '#991b1b',
+              backgroundColor: 'var(--ro-color-error-subtle)',
+              color: 'var(--ro-color-error-text)',
               borderRadius: '0.375rem',
               fontSize: '0.875rem',
             }}
@@ -82,7 +82,7 @@ export const LoginForm: React.FC = () => {
           </Button>
           <a href="#/forgot-password" style={{ textAlign: 'center' }}>Parolamı unuttum</a>
         </form>
-      </Card>
-    </div>
+      </ShopCard>
+    </Storefront>
   );
 };

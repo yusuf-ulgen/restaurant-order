@@ -86,8 +86,8 @@ export const PushNotificationBanner: React.FC<PushNotificationBannerProps> = ({
       style={{
         margin: '0.75rem 0',
         padding: '1rem',
-        border: '1px solid var(--color-border-subtle, #e5e7eb)',
-        backgroundColor: 'var(--color-surface-elevated, #f9fafb)',
+        border: '1px solid var(--ro-color-warning-border)',
+        backgroundColor: 'var(--ro-color-warning-subtle)',
         borderRadius: '0.5rem',
       }}
     >
@@ -101,7 +101,7 @@ export const PushNotificationBanner: React.FC<PushNotificationBannerProps> = ({
               margin: '0 0 0.25rem 0',
               fontSize: '0.875rem',
               fontWeight: 600,
-              color: 'var(--color-text-primary, #111827)',
+              color: 'var(--ro-color-text-primary)',
             }}
           >
             Anlık Bildirimler
@@ -110,7 +110,7 @@ export const PushNotificationBanner: React.FC<PushNotificationBannerProps> = ({
             style={{
               margin: 0,
               fontSize: '0.8125rem',
-              color: 'var(--color-text-secondary, #4b5563)',
+              color: 'var(--ro-color-text-secondary)',
               lineHeight: 1.4,
             }}
           >

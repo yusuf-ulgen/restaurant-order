@@ -20,18 +20,18 @@
   /* ==========================================================================
      2. Surface, Background & Border Colors
      ========================================================================== */
-  --ro-color-bg: var(--ro-color-neutral-50);
-  --ro-color-bg-subtle: var(--ro-color-neutral-100);
-  --ro-color-bg-inverse: var(--ro-color-neutral-900);
+  --ro-color-bg: #fff0d9;
+  --ro-color-bg-subtle: #fbe5c6;
+  --ro-color-bg-inverse: #2e1710;
 
   --ro-color-surface: var(--ro-color-white);
-  --ro-color-surface-hover: var(--ro-color-neutral-100);
-  --ro-color-surface-subtle: var(--ro-color-neutral-50);
+  --ro-color-surface-hover: #fdecd2;
+  --ro-color-surface-subtle: #fff8ec;
   --ro-color-surface-elevated: var(--ro-color-white);
 
-  --ro-color-border: var(--ro-color-neutral-200);
-  --ro-color-border-subtle: var(--ro-color-neutral-100);
-  --ro-color-border-strong: var(--ro-color-neutral-300);
+  --ro-color-border: #efd3ac;
+  --ro-color-border-subtle: #fbe9cf;
+  --ro-color-border-strong: #d9ae78;
 
   --ro-color-focus: var(--ro-color-primary);
   --ro-color-focus-ring: var(--ro-color-primary);
@@ -39,9 +39,9 @@
   /* ==========================================================================
      3. Typography Colors
      ========================================================================== */
-  --ro-color-text-primary: var(--ro-color-neutral-900);
-  --ro-color-text-secondary: var(--ro-color-neutral-600);
-  --ro-color-text-tertiary: var(--ro-color-neutral-400);
+  --ro-color-text-primary: #2e1710;
+  --ro-color-text-secondary: #6d4636;
+  --ro-color-text-tertiary: #a07a66;
   --ro-color-text-inverse: var(--ro-color-white);
 
   /* Backward compatibility aliases */
@@ -52,8 +52,8 @@
      4. Semantic Status Colors (Subtle, purposeful, non-decorative)
      ========================================================================== */
   /* Success: tickets ready, paid bills, active sessions */
-  --ro-color-success: #16a34a;
-  --ro-color-success-hover: #15803d;
+  --ro-color-success: #15803d;
+  --ro-color-success-hover: #166534;
   --ro-color-success-subtle: #f0fdf4;
   --ro-color-success-border: #bbf7d0;
   --ro-color-success-text: #166534;
@@ -68,8 +68,8 @@
   --ro-color-danger-hover: var(--ro-color-error-hover);
 
   /* Warning: approaching latency, service calls, stockout alerts */
-  --ro-color-warning: #d97706;
-  --ro-color-warning-hover: #b45309;
+  --ro-color-warning: #b45309;
+  --ro-color-warning-hover: #92400e;
   --ro-color-warning-subtle: #fffbeb;
   --ro-color-warning-border: #fde68a;
   --ro-color-warning-text: #92400e;
@@ -84,17 +84,31 @@
   /* ==========================================================================
      5. Brand & Tenant-Extensible Primary / Secondary Tokens
      ========================================================================== */
-  --ro-color-primary: var(--ro-color-neutral-900);
-  --ro-color-primary-hover: var(--ro-color-neutral-800);
-  --ro-color-primary-subtle: var(--ro-color-neutral-100);
-  --ro-color-secondary: var(--ro-color-neutral-700);
-  --ro-color-secondary-hover: var(--ro-color-neutral-600);
-  --ro-color-accent: var(--ro-color-neutral-500);
+  --ro-color-primary: #c2410c;
+  --ro-color-primary-hover: #9a3412;
+  --ro-color-primary-subtle: #ffe3cf;
+  --ro-color-secondary: #2f6b4a;
+  --ro-color-secondary-hover: #245439;
+  --ro-color-accent: #f2a71b;
+
+  /* Dolgun renkli yüzeyler: üst bilgi, kenar çubuğu, giriş ekranı ve tente.
+     Her uygulama kendi rengini index.css içinde verir; işletme teması bunları değiştirmez. */
+  --ro-color-chrome: #b8321a;
+  --ro-color-chrome-text: #fff6e6;
+  --ro-color-chrome-accent: #ffd166;
+  --ro-color-chrome-accent-text: #3b1408;
+  --ro-color-awning: #d8432b;
+  --ro-color-awning-alt: #fff8ec;
+  --ro-color-gingham: rgba(216, 67, 43, 0.5);
+  --ro-stat-color: var(--ro-color-primary);
+  --ro-pattern-page: url('./assets/food-pattern.svg');
+  --ro-pattern-chrome: url('./assets/food-pattern-light.svg');
 
   /* ==========================================================================
      6. Typography Scale & Font Weights
      ========================================================================== */
   --ro-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ro-font-display: "Bricolage Grotesque Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --ro-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --ro-font-size-xs: 0.75rem;    /* 12px */
@@ -146,14 +160,14 @@
   --ro-radius-full: 9999px;
 
   /* ==========================================================================
-     9. Elevation & Shadow System (Subtle, neutral-toned)
+     9. Elevation & Shadow System (Subtle, warm-toned)
      ========================================================================== */
   --ro-shadow-none: none;
-  --ro-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --ro-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --ro-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --ro-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
-  --ro-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  --ro-shadow-xs: 0 1px 2px rgba(74, 32, 12, 0.08);
+  --ro-shadow-sm: 0 1px 3px rgba(74, 32, 12, 0.12), 0 1px 2px rgba(74, 32, 12, 0.08);
+  --ro-shadow-md: 0 4px 6px -1px rgba(74, 32, 12, 0.13), 0 2px 4px -2px rgba(74, 32, 12, 0.09);
+  --ro-shadow-lg: 0 10px 15px -3px rgba(74, 32, 12, 0.08), 0 4px 6px -4px rgba(74, 32, 12, 0.08);
+  --ro-shadow-xl: 0 20px 25px -5px rgba(74, 32, 12, 0.08), 0 8px 10px -6px rgba(74, 32, 12, 0.08);
 
   /* ==========================================================================
      10. Z-Index Layers

@@ -72,7 +72,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       borderColor: 'transparent',
     },
     outline: {
-      backgroundColor: 'transparent',
+      backgroundColor: 'var(--ro-color-surface)',
       borderColor: 'var(--ro-color-border)',
       color: 'var(--ro-color-text)',
     },

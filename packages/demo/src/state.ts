@@ -6,7 +6,7 @@ import type {
 } from '@restaurant-order/contracts';
 
 /** Veri biçimi değişince artırılır; eski demo verisi silinip yenisi kurulur. */
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 
 export interface DemoBranch { id: string; name: string; slug: string }
 export interface DemoStaff extends StaffMemberDto { pin?: string | null }

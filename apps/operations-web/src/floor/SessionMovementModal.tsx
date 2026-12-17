@@ -137,11 +137,11 @@ export const SessionMovementModal: React.FC<SessionMovementModalProps> = ({
             role="alert"
             style={{
               padding: '10px 12px',
-              backgroundColor: '#fee2e2',
-              color: '#b91c1c',
+              backgroundColor: 'var(--ro-color-error-subtle)',
+              color: 'var(--ro-color-error-text)',
               borderRadius: '6px',
               fontSize: '0.9rem',
-              border: '1px solid #f87171',
+              border: '1px solid var(--ro-color-error-border)',
             }}
           >
             ⚠️ {errorMessage}
@@ -178,7 +178,7 @@ export const SessionMovementModal: React.FC<SessionMovementModalProps> = ({
         </div>
 
         {/* Açıklama */}
-        <p style={{ margin: 0, fontSize: '0.85rem', color: '#4b5563' }}>
+        <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--ro-color-text-muted)' }}>
           {movementType === 'transfer'
             ? 'Masa Taşı: Kaynak masadaki açık oturum ve tüm siparişler seçilen boş hedef masaya aktarılır. Kaynak masa boşalır.'
             : 'Masa Birleştir: Kaynak masadaki siparişler seçilen hedef masanın oturumuna dahil edilir. Kaynak oturum kapatılır.'}
@@ -200,7 +200,7 @@ export const SessionMovementModal: React.FC<SessionMovementModalProps> = ({
             style={{ minHeight: '44px', width: '100%' }}
           />
           {targetTableOptions.length <= 1 && (
-            <span style={{ fontSize: '0.8rem', color: '#ef4444' }}>
+            <span style={{ fontSize: '0.8rem', color: 'var(--ro-color-error)' }}>
               {movementType === 'transfer'
                 ? 'Şubede transfer edilebilecek boş masa bulunmuyor.'
                 : 'Şubede birleştirilebilecek aktif oturumlu masa bulunmuyor.'}
@@ -213,8 +213,8 @@ export const SessionMovementModal: React.FC<SessionMovementModalProps> = ({
           <div
             style={{
               padding: '10px 12px',
-              backgroundColor: '#fffbeb',
-              border: '1px solid #fde68a',
+              backgroundColor: 'var(--ro-color-warning-subtle)',
+              border: '1px solid var(--ro-color-warning-border)',
               borderRadius: '6px',
             }}
           >
@@ -225,7 +225,7 @@ export const SessionMovementModal: React.FC<SessionMovementModalProps> = ({
                 gap: '8px',
                 cursor: 'pointer',
                 fontSize: '0.85rem',
-                color: '#92400e',
+                color: 'var(--ro-color-warning-text)',
               }}
             >
               <input

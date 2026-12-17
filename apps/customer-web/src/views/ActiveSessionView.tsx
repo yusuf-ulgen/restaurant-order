@@ -300,7 +300,7 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
           right: 0,
           height: '60px',
           backgroundColor: 'var(--ro-color-surface)',
-          borderTop: '1px solid var(--ro-color-border)',
+          borderTop: '3px solid var(--ro-color-accent)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-around',
@@ -323,7 +323,7 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
             justifyContent: 'center',
             background: 'transparent',
             border: 'none',
-            color: activeTab === 'menu' ? 'var(--ro-color-text-primary)' : 'var(--ro-color-text-muted)',
+            color: activeTab === 'menu' ? 'var(--ro-color-primary)' : 'var(--ro-color-text-muted)',
             fontWeight: activeTab === 'menu' ? 'var(--ro-font-weight-bold)' : 'var(--ro-font-weight-regular)',
             fontSize: 'var(--ro-font-size-xs)',
             cursor: 'pointer',
@@ -332,7 +332,7 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
             gap: '2px',
           }}
         >
-          <span style={{ fontSize: '18px' }} aria-hidden="true">🍽️</span>
+          <span style={{ fontSize: '22px', lineHeight: 1.1 }} aria-hidden="true">🍽️</span>
           <span>Menü</span>
         </button>
 
@@ -358,7 +358,7 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
             position: 'relative',
           }}
         >
-          <span style={{ fontSize: '18px' }} aria-hidden="true">🛒</span>
+          <span style={{ fontSize: '22px', lineHeight: 1.1 }} aria-hidden="true">🛒</span>
           <span>Sepet</span>
           {cart.totalItemsCount > 0 && (
             <span
@@ -366,8 +366,8 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
                 position: 'absolute',
                 top: '2px',
                 right: '12px',
-                backgroundColor: 'var(--ro-color-text-primary)',
-                color: 'var(--ro-color-surface)',
+                backgroundColor: 'var(--ro-color-primary)',
+                color: 'var(--ro-color-white)',
                 borderRadius: 'var(--ro-radius-full)',
                 fontSize: '10px',
                 fontWeight: 'var(--ro-font-weight-bold)',
@@ -403,7 +403,7 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
             gap: '2px',
           }}
         >
-          <span style={{ fontSize: '18px' }} aria-hidden="true">🛎️</span>
+          <span style={{ fontSize: '22px', lineHeight: 1.1 }} aria-hidden="true">🛎️</span>
           <span>Garson</span>
         </button>
 
@@ -420,7 +420,7 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
             justifyContent: 'center',
             background: 'transparent',
             border: 'none',
-            color: activeTab === 'table' ? 'var(--ro-color-text-primary)' : 'var(--ro-color-text-muted)',
+            color: activeTab === 'table' ? 'var(--ro-color-primary)' : 'var(--ro-color-text-muted)',
             fontWeight: activeTab === 'table' ? 'var(--ro-font-weight-bold)' : 'var(--ro-font-weight-regular)',
             fontSize: 'var(--ro-font-size-xs)',
             cursor: 'pointer',
@@ -429,7 +429,7 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
             gap: '2px',
           }}
         >
-          <span style={{ fontSize: '18px' }} aria-hidden="true">ℹ️</span>
+          <span style={{ fontSize: '22px', lineHeight: 1.1 }} aria-hidden="true">🪑</span>
           <span>Masa</span>
         </button>
       </nav>

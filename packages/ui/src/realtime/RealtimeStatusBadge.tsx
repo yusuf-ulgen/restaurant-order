@@ -14,32 +14,32 @@ const statusConfig: Record<
   connected: {
     label: 'Canlı',
     dotColor: '#10B981', // green-500
-    bg: 'rgba(16, 185, 129, 0.1)',
-    text: '#059669',
+    bg: 'var(--ro-color-success-subtle)',
+    text: 'var(--ro-color-success-text)',
   },
   connecting: {
     label: 'Bağlanıyor...',
     dotColor: '#F59E0B', // amber-500
-    bg: 'rgba(245, 158, 11, 0.1)',
-    text: '#D97706',
+    bg: 'var(--ro-color-warning-subtle)',
+    text: 'var(--ro-color-warning-text)',
   },
   reconnecting: {
     label: 'Yeniden bağlanıyor...',
     dotColor: '#F59E0B',
-    bg: 'rgba(245, 158, 11, 0.1)',
-    text: '#D97706',
+    bg: 'var(--ro-color-warning-subtle)',
+    text: 'var(--ro-color-warning-text)',
   },
   disconnected: {
     label: 'Çevrimdışı',
     dotColor: '#9CA3AF', // gray-400
-    bg: 'rgba(156, 163, 175, 0.1)',
-    text: '#6B7280',
+    bg: '#f4f4f5',
+    text: '#52525b',
   },
   session_closed: {
     label: 'Oturum Sona Erdi',
     dotColor: '#EF4444', // red-500
-    bg: 'rgba(239, 68, 68, 0.1)',
-    text: '#DC2626',
+    bg: 'var(--ro-color-error-subtle)',
+    text: 'var(--ro-color-error-text)',
   },
 };
 

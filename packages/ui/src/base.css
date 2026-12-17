@@ -2,6 +2,9 @@
    Restaurant Order — Fundamental Global Base Styles (packages/ui/src/base.css)
    ========================================================================== */
 
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import './restaurant.css';
+
 /* 1. Consistent Box-Sizing */
 *,
 *::before,
@@ -14,11 +17,12 @@ html {
   font-family: var(--ro-font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   font-size: 16px;
   line-height: var(--ro-line-height-normal, 1.5);
-  color: var(--ro-color-text-primary, #18181b);
-  background-color: var(--ro-color-bg, #fafafa);
+  color: var(--ro-color-text-primary, #2e1710);
+  background-color: var(--ro-color-bg, #fff0d9);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  accent-color: var(--ro-color-primary);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -29,8 +33,8 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: hidden;
-  background-color: var(--ro-color-bg, #fafafa);
-  color: var(--ro-color-text-primary, #18181b);
+  background-color: var(--ro-color-bg, #fff0d9);
+  color: var(--ro-color-text-primary, #2e1710);
 }
 
 #root {
@@ -38,6 +42,17 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--ro-font-display);
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--ro-color-primary);
 }
 
 /* 4. Form Element Font & Color Inheritance */
@@ -55,7 +70,7 @@ textarea {
 
 /* 5. Focus-Visible Keyboard Accessibility Outline */
 :focus-visible {
-  outline: 2px solid var(--ro-color-primary, #18181b);
+  outline: 2px solid var(--ro-color-primary, #2e1710);
   outline-offset: 2px;
 }
 

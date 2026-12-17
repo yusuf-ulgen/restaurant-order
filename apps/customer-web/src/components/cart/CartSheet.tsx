@@ -129,12 +129,12 @@ export const CartSheet: React.FC<CartSheetProps> = ({
             role="alert"
             style={{
               padding: 'var(--ro-space-3)',
-              backgroundColor: 'var(--ro-color-error-subtle, #fef2f2)',
-              color: 'var(--ro-color-error-text, #991b1b)',
+              backgroundColor: 'var(--ro-color-error-subtle)',
+              color: 'var(--ro-color-error-text)',
               borderRadius: 'var(--ro-radius-md)',
               marginBottom: 'var(--ro-space-3)',
               fontSize: 'var(--ro-font-size-xs)',
-              border: '1px solid var(--ro-color-error-border, #fecaca)',
+              border: '1px solid var(--ro-color-error-border)',
             }}
             data-testid="cart-menu-error-alert"
           >
@@ -164,11 +164,11 @@ export const CartSheet: React.FC<CartSheetProps> = ({
             style={{
               padding: 'var(--ro-space-3)',
               backgroundColor: verification.hasBlockingIssues
-                ? 'var(--ro-color-error-subtle, #fef2f2)'
-                : 'var(--ro-color-warning-subtle, #fffbeb)',
+                ? 'var(--ro-color-error-subtle)'
+                : 'var(--ro-color-warning-subtle)',
               color: verification.hasBlockingIssues
-                ? 'var(--ro-color-error-text, #991b1b)'
-                : 'var(--ro-color-warning-text, #92400e)',
+                ? 'var(--ro-color-error-text)'
+                : 'var(--ro-color-warning-text)',
               borderRadius: 'var(--ro-radius-md)',
               marginBottom: 'var(--ro-space-3)',
               fontSize: 'var(--ro-font-size-xs)',
@@ -194,7 +194,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({
                 style={{
                   marginTop: 'var(--ro-space-2)',
                   paddingTop: 'var(--ro-space-2)',
-                  borderTop: '1px dashed var(--ro-color-border, #e5e7eb)',
+                  borderTop: '1px dashed var(--ro-color-border)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '4px',

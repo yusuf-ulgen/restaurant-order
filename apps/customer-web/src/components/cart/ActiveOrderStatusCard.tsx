@@ -15,13 +15,13 @@ export const ActiveOrderStatusCard: React.FC<ActiveOrderStatusCardProps> = ({ or
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'InPreparation':
-        return { bg: '#fef3c7', text: '#92400e' };
+        return { bg: 'var(--ro-color-warning-subtle)', text: 'var(--ro-color-warning-text)' };
       case 'Ready':
-        return { bg: '#dcfce7', text: '#166534' };
+        return { bg: 'var(--ro-color-success-subtle)', text: 'var(--ro-color-success-text)' };
       case 'Served':
-        return { bg: '#f3f4f6', text: '#374151' };
+        return { bg: 'var(--ro-color-surface-hover)', text: 'var(--ro-color-text-primary)' };
       default:
-        return { bg: '#dbeafe', text: '#1e40af' };
+        return { bg: 'var(--ro-color-info-subtle)', text: 'var(--ro-color-info-text)' };
     }
   };
 

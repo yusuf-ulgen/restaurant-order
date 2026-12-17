@@ -234,7 +234,7 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
             justifyContent: 'space-between',
             alignItems: 'center',
             padding: '12px',
-            backgroundColor: 'var(--ro-color-surface-hover, #f3f4f6)',
+            backgroundColor: 'var(--ro-color-surface-hover)',
             borderRadius: '8px',
           }}
         >
@@ -243,10 +243,10 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
               <Badge variant={visual.badgeVariant}>
                 <span aria-hidden="true">{visual.icon}</span> {visual.label}
               </Badge>
-              <span style={{ fontSize: '0.85rem', color: '#4b5563' }}>👥 Kapasite: {table.capacity}</span>
+              <span style={{ fontSize: '0.85rem', color: 'var(--ro-color-text-muted)' }}>👥 Kapasite: {table.capacity}</span>
             </div>
             {activeSessionId && (
-              <div style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '4px' }}>
+              <div style={{ fontSize: '0.8rem', color: 'var(--ro-color-text-muted)', marginTop: '4px' }}>
                 ⏱️ Oturma Süresi: <strong>{seatedDuration} dk</strong>
               </div>
             )}
@@ -271,11 +271,11 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
             role="alert"
             style={{
               padding: '10px 12px',
-              backgroundColor: '#fee2e2',
-              color: '#b91c1c',
+              backgroundColor: 'var(--ro-color-error-subtle)',
+              color: 'var(--ro-color-error-text)',
               borderRadius: '6px',
               fontSize: '0.9rem',
-              border: '1px solid #f87171',
+              border: '1px solid var(--ro-color-error-border)',
             }}
           >
             ⚠️ {actionError}
@@ -284,7 +284,7 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
 
         {/* Oturum Yoksa: Oturum Açma Formu */}
         {!activeSessionId ? (
-          <div style={{ padding: '16px', border: '1px dashed #d1d5db', borderRadius: '8px', textAlign: 'center' }}>
+          <div style={{ padding: '16px', border: '1px dashed var(--ro-color-border-strong)', borderRadius: '8px', textAlign: 'center' }}>
             <p style={{ fontWeight: 600, margin: '0 0 12px' }}>Bu masada aktif bir oturum bulunmuyor.</p>
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
               <FormField id="guest-count-input" label="Kişi Sayısı:">
@@ -311,14 +311,14 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
         ) : isLoading ? (
           <div style={{ textAlign: 'center', padding: '2rem' }}>
             <Spinner size="md" />
-            <p style={{ marginTop: '0.5rem', color: '#6b7280' }}>Oturum ve siparişler yükleniyor...</p>
+            <p style={{ marginTop: '0.5rem', color: 'var(--ro-color-text-muted)' }}>Oturum ve siparişler yükleniyor...</p>
           </div>
         ) : (
           <>
             {/* Açık Servis Çağrıları Bölümü */}
             {serviceRequests.filter((r) => r.status !== 'Completed' && r.status !== 'Cancelled').length > 0 && (
-              <div style={{ border: '1px solid #fed7aa', backgroundColor: '#fff7ed', borderRadius: '8px', padding: '12px' }}>
-                <h3 style={{ margin: '0 0 8px', fontSize: '0.95rem', color: '#c2410c', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ border: '1px solid var(--ro-color-warning-border)', backgroundColor: 'var(--ro-color-warning-subtle)', borderRadius: '8px', padding: '12px' }}>
+                <h3 style={{ margin: '0 0 8px', fontSize: '0.95rem', color: 'var(--ro-color-warning-text)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   🔔 Bekleyen Servis Çağrıları
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -326,8 +326,8 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
                     <div key={sr.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#ffffff', padding: '8px 10px', borderRadius: '6px', border: '1px solid #fdba74' }}>
                       <div>
                         <strong>{sr.requestType}</strong>
-                        {sr.note && <span style={{ fontSize: '0.85rem', color: '#6b7280', display: 'block' }}>"{sr.note}"</span>}
-                        <span style={{ fontSize: '0.75rem', color: '#9a3412' }}>Durum: {sr.status}</span>
+                        {sr.note && <span style={{ fontSize: '0.85rem', color: 'var(--ro-color-text-muted)', display: 'block' }}>"{sr.note}"</span>}
+                        <span style={{ fontSize: '0.75rem', color: 'var(--ro-color-warning-text)' }}>Durum: {sr.status}</span>
                       </div>
                       <div style={{ display: 'flex', gap: '4px' }}>
                         {sr.status === 'Open' && (

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Card, FormField, Input } from '@restaurant-order/ui';
+import { Button, FormField, Input, ShopCard, Storefront } from '@restaurant-order/ui';
 import { apiRequest, ApiRequestError } from '../apiRequest';
 
 export type AccountLink = { kind: 'invitation' | 'reset'; token: string } | { kind: 'forgot' };
@@ -57,8 +57,8 @@ export const AccountLinkView: React.FC<{ link: AccountLink; onDone: () => void }
   };
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', padding: '1rem' }}>
-      <Card padding="lg" style={{ width: '100%', maxWidth: '420px' }}>
+    <Storefront>
+      <ShopCard sign="🔑">
         <h1 style={{ margin: '0 0 0.5rem', fontSize: '1.5rem' }}>{text.title}</h1>
         {isDone ? (
           <p role="status">{text.done}</p>
@@ -83,7 +83,7 @@ export const AccountLinkView: React.FC<{ link: AccountLink; onDone: () => void }
           </form>
         )}
         <Button variant="outline" onClick={onDone} style={{ width: '100%', minHeight: '44px', marginTop: 'var(--ro-space-3)' }}>Giriş ekranına git</Button>
-      </Card>
-    </div>
+      </ShopCard>
+    </Storefront>
   );
 };

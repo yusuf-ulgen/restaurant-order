@@ -52,7 +52,7 @@ export const CustomerNoteInput: React.FC<CustomerNoteInputProps> = ({
             fontSize: 'var(--ro-font-size-xs)',
             color:
               charCount >= CUSTOMER_NOTE_MAX_LENGTH
-                ? 'var(--ro-color-danger, #ef4444)'
+                ? 'var(--ro-color-danger)'
                 : 'var(--ro-color-text-muted)',
             fontWeight: 'var(--ro-font-weight-medium)',
           }}

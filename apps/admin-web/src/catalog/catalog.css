@@ -37,6 +37,7 @@
   border-radius: var(--ro-radius-lg);
   background: var(--ro-color-surface);
   padding: var(--ro-space-4);
+  box-shadow: var(--ro-shadow-md);
 }
 
 .catalog-field {
@@ -86,8 +87,9 @@
 }
 
 .catalog-list-button[aria-pressed="true"] {
-  border-color: var(--ro-color-text-primary);
-  background: var(--ro-color-bg);
+  border-color: var(--ro-color-primary);
+  background: var(--ro-color-primary-subtle);
+  font-weight: var(--ro-font-weight-semibold);
 }
 
 .catalog-row {
@@ -120,12 +122,14 @@
 }
 
 .catalog-error {
-  color: var(--ro-color-danger);
+  color: var(--ro-color-error-text);
+  background: var(--ro-color-error-subtle);
   border: 1px solid var(--ro-color-danger);
 }
 
 .catalog-success {
-  color: var(--ro-color-success);
+  color: var(--ro-color-success-text);
+  background: var(--ro-color-success-subtle);
   border: 1px solid var(--ro-color-success);
 }
 

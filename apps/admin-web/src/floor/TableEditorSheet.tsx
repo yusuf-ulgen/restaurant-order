@@ -228,7 +228,7 @@ export const TableEditorSheet: React.FC<TableEditorSheetProps> = ({
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: 'var(--ro-space-3)',
-              backgroundColor: '#f5f5f5',
+              backgroundColor: 'var(--ro-color-surface-hover)',
               borderRadius: 'var(--ro-radius-md)',
               border: '1px solid var(--ro-color-border)',
             }}

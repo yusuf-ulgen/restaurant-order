@@ -35,7 +35,7 @@ const KdsTicketLine: React.FC<{
   return (
     <li
       data-testid={`kds-item-${item.id}`}
-      style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', padding: '8px 0', borderTop: '1px solid #e5e7eb' }}
+      style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', padding: '8px 0', borderTop: '1px solid var(--ro-color-border)' }}
     >
       <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
         <div style={{ fontSize: '1.1rem', fontWeight: 700, textDecoration: isCancelled ? 'line-through' : 'none' }}>
@@ -43,7 +43,7 @@ const KdsTicketLine: React.FC<{
           {item.variantName ? ` (${item.variantName})` : ''}
         </div>
         {item.modifiers.map((m) => (
-          <div key={`${m.groupName}-${m.optionName}`} style={{ fontSize: '0.95rem', fontWeight: 600, color: '#1d4ed8' }}>
+          <div key={`${m.groupName}-${m.optionName}`} style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--ro-color-info-text)' }}>
             + {m.groupName}: {m.optionName}
           </div>
         ))}
@@ -54,7 +54,7 @@ const KdsTicketLine: React.FC<{
             ⚠ Not: {item.customerNote}
           </div>
         )}
-        <div style={{ fontSize: '0.85rem', color: isCancelled ? '#b91c1c' : '#4b5563' }}>
+        <div style={{ fontSize: '0.85rem', color: isCancelled ? 'var(--ro-color-error-text)' : 'var(--ro-color-text-muted)' }}>
           {ITEM_STATUS_LABELS[item.status] ?? item.status}
         </div>
       </div>
@@ -84,17 +84,17 @@ export const KdsTicketCard: React.FC<KdsTicketCardProps> = ({ ticket, now, canUp
       aria-label={`Masa ${ticket.tableNumber}, Tur ${ticket.roundNumber}`}
       data-testid={`kds-ticket-${ticket.id}`}
       data-timer-level={timer.level}
-      style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '14px', backgroundColor: '#ffffff', border: `3px solid ${colors.border}`, borderRadius: '12px' }}
+      style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '14px', overflow: 'hidden', backgroundColor: 'var(--ro-color-surface)', border: `3px solid ${colors.border}`, borderRadius: '14px', boxShadow: 'var(--ro-shadow-md)' }}
     >
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', margin: '-14px -14px 0', padding: '12px 14px', backgroundColor: colors.background, color: colors.text }}>
         <div style={{ minWidth: 0 }}>
-          <h2 style={{ margin: 0, fontSize: '1.3rem', overflowWrap: 'anywhere' }}>Masa {ticket.tableNumber}</h2>
-          <div style={{ fontSize: '0.85rem', color: '#4b5563' }}>
+          <h2 style={{ margin: 0, fontSize: '1.5rem', overflowWrap: 'anywhere' }}>Masa {ticket.tableNumber}</h2>
+          <div style={{ fontSize: '0.85rem' }}>
             Tur #{ticket.roundNumber} • {ticket.stationName ?? 'İstasyon atanmamış'} • {ticket.orderSource === 'Customer' ? 'QR' : 'Personel'}{ticket.waiterName ? ` • Garson: ${ticket.waiterName}` : ''}
           </div>
         </div>
         <span
-          style={{ padding: '4px 10px', borderRadius: '999px', fontWeight: 700, whiteSpace: 'nowrap', color: colors.text, backgroundColor: colors.background }}
+          style={{ padding: '4px 10px', borderRadius: '999px', fontWeight: 700, whiteSpace: 'nowrap', color: '#ffffff', backgroundColor: colors.text }}
         >
           {timer.minutes} dk • {timer.label}
         </span>

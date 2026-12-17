@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, FormField, Input, Button } from '@restaurant-order/ui';
+import { Button, FormField, Input, ShopCard, Storefront } from '@restaurant-order/ui';
 import { useTerminal } from './TerminalContext';
 
 export const TerminalActivationView: React.FC = () => {
@@ -15,22 +15,13 @@ export const TerminalActivationView: React.FC = () => {
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        minHeight: '100vh',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1.5rem',
-        backgroundColor: 'var(--color-bg, #f8fafc)',
-      }}
-    >
-      <Card padding="lg" style={{ width: '100%', maxWidth: '440px' }}>
+    <Storefront>
+      <ShopCard sign="📟" maxWidth={440}>
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
           <h1 style={{ fontSize: '1.5rem', fontWeight: 700, margin: '0 0 0.5rem 0' }}>
             Cihaz Aktivasyonu
           </h1>
-          <p style={{ color: 'var(--color-text-muted, #64748b)', fontSize: '0.875rem', margin: 0 }}>
+          <p style={{ color: 'var(--ro-color-text-muted)', fontSize: '0.875rem', margin: 0 }}>
             Bu cihaz henüz bir şube terminali olarak kaydedilmemiş. Yönetici panelinden oluşturulan tek kullanımlık aktivasyon kodunu girin.
           </p>
         </div>
@@ -41,8 +32,8 @@ export const TerminalActivationView: React.FC = () => {
             style={{
               padding: '0.75rem',
               marginBottom: '1rem',
-              backgroundColor: '#fee2e2',
-              color: '#991b1b',
+              backgroundColor: 'var(--ro-color-error-subtle)',
+              color: 'var(--ro-color-error-text)',
               borderRadius: '0.375rem',
               fontSize: '0.875rem',
             }}
@@ -85,7 +76,7 @@ export const TerminalActivationView: React.FC = () => {
             {isLoading ? 'Aktivasyon Yapılıyor...' : 'Terminali Aktifleştir'}
           </Button>
         </form>
-      </Card>
-    </div>
+      </ShopCard>
+    </Storefront>
   );
 };

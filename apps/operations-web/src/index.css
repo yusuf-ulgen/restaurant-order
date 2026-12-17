@@ -1,6 +1,27 @@
 @import '@restaurant-order/ui/src/tokens.css';
 @import '@restaurant-order/ui/src/base.css';
 
+/* Fesleğen yeşili: garson, kasa, mutfak ve bar */
+:root {
+  --ro-color-primary: #1f6f4a;
+  --ro-color-primary-hover: #175638;
+  --ro-color-primary-subtle: #d9efdc;
+  --ro-color-secondary: #c2410c;
+  --ro-color-secondary-hover: #9a3412;
+  --ro-color-bg: #eaf3dc;
+  --ro-color-bg-subtle: #dcebc8;
+  --ro-color-surface-hover: #edf5e1;
+  --ro-color-surface-subtle: #f7fbf0;
+  --ro-color-border: #c9ddb0;
+  --ro-color-border-subtle: #e4efd3;
+  --ro-color-border-strong: #a3c27f;
+  --ro-color-text-primary: #1d2a17;
+  --ro-color-text-secondary: #4b5f40;
+  --ro-color-chrome: #1b5e40;
+  --ro-color-awning: #2c8a5c;
+  --ro-color-gingham: rgba(44, 138, 92, 0.5);
+}
+
 /* Operations Web Specific Styles using Design Tokens */
 .operations-card-title {
   font-size: var(--ro-font-size-lg);
