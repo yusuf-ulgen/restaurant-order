@@ -30,6 +30,11 @@
       "repository": "ghcr.io/your-org/restaurant-order-admin-web",
       "tag": "v0.1.0",
       "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "platform-web": {
+      "repository": "ghcr.io/your-org/restaurant-order-platform-web",
+      "tag": "v0.1.0",
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
     }
   }
 }

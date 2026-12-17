@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, PageHeader, Spinner } from '@restaurant-order/ui';
+import { Button, Card, PageHeader, Spinner, StatTile, tileGrid } from '@restaurant-order/ui';
 import { DashboardDto } from '@restaurant-order/contracts';
 import { apiRequest } from '../apiRequest';
 import { useAdminConfig } from '../config/AdminConfigContext';
 import { formatCurrency } from '../catalog/currencyUtils';
-import { HourlyChart, StatTile, tileGrid, TopItemsTable } from './SalesPanels';
+import { HourlyChart, TopItemsTable } from './SalesPanels';
 
 const REFRESH_MS = 30_000;
 

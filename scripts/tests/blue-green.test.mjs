@@ -45,6 +45,7 @@ test('1. Docker Compose config validation across all environments', () => {
     CUSTOMER_WEB_IMAGE_DIGEST: VALID_DIGEST,
     OPERATIONS_WEB_IMAGE_DIGEST: VALID_DIGEST,
     ADMIN_WEB_IMAGE_DIGEST: VALID_DIGEST,
+    PLATFORM_WEB_IMAGE_DIGEST: VALID_DIGEST,
   };
 
   for (const args of composeFiles) {
@@ -76,13 +77,14 @@ test('4. Blue/Green compose files use immutable image digests, project isolation
   const greenContent = fs.readFileSync(path.join(process.cwd(), 'compose.prod.green.yml'), 'utf8');
   const ingressContent = fs.readFileSync(path.join(process.cwd(), 'compose.ingress.yml'), 'utf8');
 
-  // All 5 images must be pinned by digest in both slots
+  // All 6 images must be pinned by digest in both slots
   for (const [label, content] of [['blue', blueContent], ['green', greenContent]]) {
     assert.ok(content.includes('@${API_IMAGE_DIGEST'), `${label} compose must pin API image by digest`);
     assert.ok(content.includes('@${WORKER_IMAGE_DIGEST'), `${label} compose must pin Worker image by digest`);
     assert.ok(content.includes('@${CUSTOMER_WEB_IMAGE_DIGEST'), `${label} compose must pin customer-web by digest`);
     assert.ok(content.includes('@${OPERATIONS_WEB_IMAGE_DIGEST'), `${label} compose must pin operations-web by digest`);
     assert.ok(content.includes('@${ADMIN_WEB_IMAGE_DIGEST'), `${label} compose must pin admin-web by digest`);
+    assert.ok(content.includes('@${PLATFORM_WEB_IMAGE_DIGEST'), `${label} compose must pin platform-web by digest`);
   }
 
   // Slots use expose (internal port), not host port bindings
@@ -162,6 +164,7 @@ test('7. Preflight: slot selection, digest validation, rejection of latest tag, 
     customerWebImageDigest: VALID_DIGEST,
     operationsWebImageDigest: VALID_DIGEST,
     adminWebImageDigest: VALID_DIGEST,
+    platformWebImageDigest: VALID_DIGEST,
   });
   assert.equal(emptyHashResult.success, false, 'Empty-content hash must be rejected in execute mode');
   assert.ok(
@@ -169,7 +172,7 @@ test('7. Preflight: slot selection, digest validation, rejection of latest tag, 
     'Error must explain that this is the empty-content hash'
   );
 
-  // Valid digests succeed (all 5 images)
+  // Valid digests succeed (all 6 images)
   const validResult = await runPreflight({
     color: 'green',
     execute: true,
@@ -179,6 +182,7 @@ test('7. Preflight: slot selection, digest validation, rejection of latest tag, 
     customerWebImageDigest: VALID_DIGEST,
     operationsWebImageDigest: VALID_DIGEST,
     adminWebImageDigest: VALID_DIGEST,
+    platformWebImageDigest: VALID_DIGEST,
   });
   assert.equal(validResult.success, true);
 });
@@ -213,6 +217,7 @@ test('8. deploy-inactive: project isolation, pull+up sequence, --force-recreate,
     customerWebImageDigest: VALID_DIGEST,
     operationsWebImageDigest: VALID_DIGEST,
     adminWebImageDigest: VALID_DIGEST,
+    platformWebImageDigest: VALID_DIGEST,
   });
 
   assert.equal(deployRes.success, true);
@@ -250,6 +255,7 @@ test('8. deploy-inactive: project isolation, pull+up sequence, --force-recreate,
     customerWebImageDigest: VALID_DIGEST,
     operationsWebImageDigest: VALID_DIGEST,
     adminWebImageDigest: VALID_DIGEST,
+    platformWebImageDigest: VALID_DIGEST,
   });
   assert.equal(failRes.success, false);
   assert.ok(failRes.error.includes('Docker pull failed') || failRes.error.includes('Docker compose up failed'));

@@ -17,6 +17,8 @@ export * from './components/FormField';
 export * from './components/FormError';
 export * from './components/VisuallyHidden';
 export * from './components/ErrorBoundary';
+export * from './components/BarChart';
+export * from './components/DataDisplay';
 
 // Overlay Components & Dialogs
 export * from './components/Modal';

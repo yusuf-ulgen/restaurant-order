@@ -60,6 +60,8 @@ Tenant / Organization: Faturalandırılan kuruluş, abonelik planı, kullanıcı
    - Yüksek entropili rastgele parola `DATABASE_URL` üzerinden enjekte edilir; şema yetkilerini bozmadan değiştirilebilir.
    - Kimlik bilgisi Git'e, geçişe, test verisine veya konteyner imajına **asla eklenmez**.
 
+3. **`restaurant_platform_gateway`:** `platform.*` işlevlerinin sahibi. `NOLOGIN NOBYPASSRLS`; işletmeler arası yalnızca gereken sütunları okur. `20261217090000_AddPlatformAdministration` oluşturur.
+
 ### 5.2. Ortamlara Göre Sağlama
 
 - Yerel geliştirme: Git'e eklenmeyen yerel ortam yapılandırması ve Docker Compose. `.env` ile kontrol betiği uyumsuzluğu R10'da izlenir.

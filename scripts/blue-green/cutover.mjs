@@ -4,6 +4,7 @@ import { parseArgs, logStep } from './lib/common.mjs';
 import { defaultCommandRunner } from './lib/command-runner.mjs';
 import { setRedisKey, REDIS_ACTIVE_SLOT_KEY } from './lib/redis-state.mjs';
 import { resolveActiveSlot } from './lib/active-slot-resolver.mjs';
+import { platformIngress } from './lib/platform-ingress.mjs';
 
 const DEFAULT_STATE_FILE = path.join(process.cwd(), '.blue-green-state.json');
 
@@ -53,6 +54,7 @@ export function buildUpstreamConfig(targetColor, plan = {}) {
     '    keepalive 32;',
     '}',
     '',
+    ...platformIngress(targetColor),
   ].join('\n');
 }
 

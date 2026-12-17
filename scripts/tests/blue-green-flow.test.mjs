@@ -116,6 +116,7 @@ test('19. disposable end-to-end blue -> green -> rollback flow with central Redi
     customerWebImageDigest: VALID_DIGEST,
     operationsWebImageDigest: VALID_DIGEST,
     adminWebImageDigest: VALID_DIGEST,
+    platformWebImageDigest: VALID_DIGEST,
   });
   assert.equal(preflight.success, true);
   assert.equal(preflight.targetColor, 'green');
@@ -134,6 +135,7 @@ test('19. disposable end-to-end blue -> green -> rollback flow with central Redi
     customerWebImageDigest: VALID_DIGEST,
     operationsWebImageDigest: VALID_DIGEST,
     adminWebImageDigest: VALID_DIGEST,
+    platformWebImageDigest: VALID_DIGEST,
   });
   assert.equal(deploy.success, true);
   assert.ok(executedCommands.some((c) => c.args.includes('up -d --force-recreate')));

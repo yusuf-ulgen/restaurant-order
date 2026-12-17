@@ -46,6 +46,7 @@ geliştirme: ortak entegrasyon; staging: üretim benzeri sentetik ortam;
 | `WORKER_RUNTIME_PASSWORD` | Yalnızca worker login bootstrap girdisi | İlk rol kurulumu/parola rotasyonu | Evet | `002_create_worker_login_role.sql` ortamdan okur |
 | `REDIS_URL` | Redis ana bilgisayarı:bağlantı noktası bağlantı dizesi | Hepsi | Evet (Üretim) | `localhost:6379` |
 | `JWT_SECRET` | JWT imzalama için simetrik anahtar | Staging, Production | Evet | `[Secured in Secret Manager]` |
+| `SUPER_ADMIN_EMAILS` | Platforma girebilen hesaplar, virgülle ayrılır. Boşsa kimse giremez ([rehber](./runbooks/super-admin.md)) | Staging, Production | Hayır | `yonetici@ornek.com` |
 | `API_PORT` | Arka uç HTTP API dinleme portu | İsteğe bağlı | Hayır | `5000` |
 | `API_PORT_BLUE` | Slot Blue için giriş bağlantı noktası API | İsteğe bağlı | Hayır | `5001` |
 | `API_PORT_GREEN` | Slot Green için giriş bağlantı noktası API | İsteğe bağlı | Hayır | `5002` |

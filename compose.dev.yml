@@ -88,6 +88,11 @@ services:
     ports:
       - "3002:8080"
 
+  platform-web:
+    container_name: restaurant-order-platform-web-dev
+    ports:
+      - "3004:8080"
+
 volumes:
   postgres_dev_data:
   redis_dev_data:

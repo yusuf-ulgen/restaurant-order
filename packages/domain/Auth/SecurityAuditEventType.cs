@@ -22,6 +22,16 @@ public static class SecurityAuditEventType
     public const string TrustedTerminalEnrolled = "trusted_terminal_enrolled";
     public const string TrustedTerminalRevoked = "trusted_terminal_revoked";
 
+    // Platform (Phase 15)
+    public const string TenantCreated = "tenant_created";
+    public const string TenantSuspended = "tenant_suspended";
+    public const string TenantActivated = "tenant_activated";
+    public const string TenantPlanChanged = "tenant_plan_changed";
+    public const string TenantAdminInvited = "tenant_admin_invited";
+    public const string PlanCreated = "plan_created";
+    public const string PlanUpdated = "plan_updated";
+    public const string SuperAdminProvisioned = "super_admin_provisioned";
+
     // Restaurant Configuration
     public const string BrandCreated = "brand_created";
     public const string BrandUpdated = "brand_updated";

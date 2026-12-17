@@ -20,6 +20,7 @@ services:
       DATABASE_URL: ${DATABASE_URL:?DATABASE_URL required}
       REDIS_URL: ${REDIS_URL:?REDIS_URL required}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required}
+      SUPER_ADMIN_EMAILS: ${SUPER_ADMIN_EMAILS:-}
       DEPLOYMENT_COLOR: green
       PORT: 5000
     expose:
@@ -57,6 +58,14 @@ services:
   admin-web:
     image: ${ADMIN_WEB_IMAGE:-restaurant-order-admin-web}@${ADMIN_WEB_IMAGE_DIGEST:?ADMIN_WEB_IMAGE_DIGEST is required for production deployment}
     container_name: restaurant-order-admin-web-green
+    expose:
+      - "8080"
+    networks:
+      - restaurant_order_ingress
+
+  platform-web:
+    image: ${PLATFORM_WEB_IMAGE:-restaurant-order-platform-web}@${PLATFORM_WEB_IMAGE_DIGEST:?PLATFORM_WEB_IMAGE_DIGEST is required for production deployment}
+    container_name: restaurant-order-platform-web-green
     expose:
       - "8080"
     networks:

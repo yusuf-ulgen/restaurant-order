@@ -19,6 +19,7 @@ export * from './billing';
 export * from './printing';
 export * from './staff';
 export * from './reporting';
+export * from './platform';
 export * from './order-pricing';
 export * from './customization';
 export * from './events';

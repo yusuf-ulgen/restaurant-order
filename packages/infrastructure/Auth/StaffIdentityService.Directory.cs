@@ -67,7 +67,8 @@ public sealed partial class StaffIdentityService
         try
         {
             var membership = await FindMembershipAsync(tenantId, userId, branchId, ct);
-            EnsureCanManage(actor, tenantId, membership);
+            // Süper Admin yalnızca işletme yöneticisinin davetini yeniler.
+            if (actor.Role != AuthRole.SuperAdmin || membership.Role != AuthRole.RestaurantAdmin) EnsureCanManage(actor, tenantId, membership);
             if (!membership.IsActive) throw new DomainException("A suspended or disabled staff member cannot be invited. Reactivate the membership first.");
             var user = await _bootstrapGateway.LookupUserByIdAsync(userId, ct);
             if (user?.Status != (int)UserStatus.Pending) throw new DomainException("The staff member has already accepted the invitation.");

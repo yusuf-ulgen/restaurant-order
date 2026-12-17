@@ -40,6 +40,8 @@ Dijital ağ geçidinden geçen ödemelerde:
 Platform ücreti = (İşlem tutarı × Komisyon oranı %) + Sipariş başına sabit ücret
 ```
 
+Oran ve sabit ücret işletmenin planından gelir (Faz 15, SPAD-03). Nakit ve POS ödemesinden komisyon alınmaz; hesaplama çevrim içi ödemeyle (Faz 16) başlar.
+
 ### 5.1. Muhasebe ve Mutabakat
 
 - Kesinleşen dijital ödeme için mevcut taslak iki alacak kaydı tanımlar:

@@ -4,6 +4,7 @@ import { parseArgs, logStep } from './lib/common.mjs';
 import { defaultCommandRunner } from './lib/command-runner.mjs';
 import { setRedisKey, REDIS_ACTIVE_SLOT_KEY } from './lib/redis-state.mjs';
 import { resolveActiveSlot } from './lib/active-slot-resolver.mjs';
+import { hasPlatformContainer, platformIngress } from './lib/platform-ingress.mjs';
 
 const DEFAULT_STATE_FILE = path.join(process.cwd(), '.blue-green-state.json');
 const DEFAULT_JOURNAL_FILE = path.join(process.cwd(), '.deployment-journal.jsonl');
@@ -45,7 +46,7 @@ function appendRollbackJournal(entry, customJournalFile = null) {
  * Builds rollback upstream config using container DNS names on the shared
  * restaurant_order_ingress Docker network. Internal ports: API=5000, Web=8080.
  */
-export function buildRollbackUpstreamConfig(safeSlot, timestamp) {
+export function buildRollbackUpstreamConfig(safeSlot, timestamp, hasPlatform = true) {
   const apiContainer = `restaurant-order-api-${safeSlot}`;
   const custContainer = `restaurant-order-customer-web-${safeSlot}`;
   const opsContainer = `restaurant-order-operations-web-${safeSlot}`;
@@ -78,6 +79,7 @@ export function buildRollbackUpstreamConfig(safeSlot, timestamp) {
     '    keepalive 32;',
     '}',
     '',
+    ...(hasPlatform ? platformIngress(safeSlot) : []),
   ].join('\n');
 }
 
@@ -181,7 +183,7 @@ export async function runRollback(options = {}) {
   }
 
   const originalContent = fs.readFileSync(upstreamConfPath, 'utf8');
-  const candidateContent = buildRollbackUpstreamConfig(safeSlot, rollbackPlan.timestamp);
+  const candidateContent = buildRollbackUpstreamConfig(safeSlot, rollbackPlan.timestamp, await hasPlatformContainer(runner, safeSlot));
 
   try {
     fs.mkdirSync(confD, { recursive: true });

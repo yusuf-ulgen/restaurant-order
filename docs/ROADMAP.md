@@ -56,7 +56,7 @@ Faz 11: Mutfak/Bar KDS            [Tamamlandı — birleştirme koşulu tam yeş
 Faz 12: Yazıcı sistemi            [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 13: Hesap, bölüşme ve bahşiş  [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 14: Admin ve analitik         [Tamamlandı — birleştirme koşulu tam yeşil CI]
-Faz 15: Süper Admin               [Planlandı — kod yok]
+Faz 15: Süper Admin               [Tamamlandı — birleştirme koşulu tam yeşil CI]
 Faz 16: Ödeme entegrasyonları     [Planlandı — kod yok, ADR-0006 gerekli]
 Faz 17: Production yayını         [Planlandı — Blue/Green motoru hazır]
 ```
@@ -225,13 +225,14 @@ Ayrıntı, kanıt ve bilinen sınırlar: [Faz 14 takibi](./PHASE-14-TRACKER.md).
 - [x] Termal yazıcı IP yapılandırması ve yönlendirme yönetimi (ADM-07).
 - [ ] Menü kataloğunda sürükle-bırak; sıralama şu an düğmelerle yapılıyor.
 
-### Aşama 15: Platform Süper Yönetici (Durum: Planlandı — kod yok)
-- Mevcut temel: `SuperAdmin` rolü, `PlatformSession` / `PlatformRefreshToken`, `platform.tenants.manage` / `platform.fees.manage` / `platform.audit.view` yetki anahtarları, `SecurityAuditEvent`, komisyon hesabı yardımcısı. Bu anahtarları kullanan uç ve SPAD-01–SPAD-05 için uygulama yok.
-- Ön koşul: Panelin ayrı uygulama mı `admin-web` içinde bölüm mü olacağı — [ADR Gerekli]. ADR-0003 (çok işletmeli yalıtım) hâlâ `PROPOSED` ve dosyası yok; RLS Faz 2'den beri uygulamada olduğundan kayıt kabul edilerek kapatılmalı.
-- [ ] Arayüz 5: Platform Süper Yönetici Paneli'nin tam uygulaması.
-- [ ] İşletme organizasyonu yaşam döngüsü (yerleşik, özel etki alanlarını yapılandırma, askıya alma).
-- [ ] Abonelik katmanı yönetimi ve platform komisyon takibi.
-- [ ] Küresel denetim günlüğü, durum izleme ve sistem ölçümleri.
+### Aşama 15: Platform Süper Yönetici (Durum: Tamamlandı — birleştirme yalnızca tam yeşil CI ile yapılır)
+Ayrıntı, kanıt ve bilinen sınırlar: [Faz 15 takibi](./PHASE-15-TRACKER.md). Yerleşim kararı: ayrı uygulama ([ADR-0015](./adr/0015-platform-admin-application-and-cross-tenant-access.md)).
+- [x] Arayüz 5: Platform Süper Yönetici uygulaması (`platform-web`, SPAD-01..05).
+- [x] İşletme açma, ilk yönetici daveti, askıya alma ve yeniden açma.
+- [x] Abonelik planları, komisyon oranı ve aylık hacim takibi.
+- [x] İşletmeler arası denetim günlüğü, durum izleme ve sistem ölçümleri.
+- [ ] Özel etki alanları; DNS ve sertifika yönetimi gerektirir.
+- [ ] Plan ücreti faturalaması ve komisyon tahsilatı; çevrim içi ödemeyle birlikte ele alınır (Aşama 16).
 
 ### Aşama 16: Ödemeler (Durum: Planlandı — kod yok)
 - Mevcut temel: `OnlinePayments` özellik bayrağı (varsayılan kapalı), `billing.payment.cash` / `billing.payment.pos_card` / `billing.refund.authorize` anahtarları, Idempotency-Key deseni (sipariş çekirdeği).
@@ -273,7 +274,8 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 | 11 | Tamamlandı (Issue #29) | KDS, servis teslimi ve testleri; birleştirme tam yeşil CI ile yapılır. |
 | 13 | Tamamlandı (Issue #31) | Hesap motoru, tahsilat, gün sonu ve testleri; birleştirme tam yeşil CI ile yapılır. |
 | 12 | Tamamlandı (Issue #33) | Yazıcılar, şube köprüsü, kuyruk ve testleri; gerçek yazıcıyla deneme açık. |
-| 15–16 | Başlanmadı | Yalnızca yetki anahtarları, özellik bayrakları, tasarım belgeleri ve yukarıda listelenen temel parçalar var. |
+| 15 | Tamamlandı (Issue #38) | Ayrı Süper Admin uygulaması ve testleri; birleştirme tam yeşil CI ile yapılır. |
+| 16 | Başlanmadı | Yalnızca özellik bayrakları, plan komisyon oranı ve tasarım belgeleri var. |
 | 14 | Tamamlandı (Issue #36) | Personel dizini, kontrol paneli, raporlar ve testleri; birleştirme tam yeşil CI ile yapılır. |
 | 17 | Başlanmadı | Dağıtım motoru ve compose dosyaları hazır; gerçek ortam yok. |
 
@@ -299,6 +301,7 @@ Bu bölüm 2026-12-16 tarihli depo denetiminin sonucudur. Kaynaklar: Git/GitHub 
 3. **Faz 11 KDS:** Tamamlandı ([takip](./PHASE-11-TRACKER.md)).
 4. **Faz 13 hesap motoru** ([takip](./PHASE-13-TRACKER.md)) ve **Faz 12 yazdırma** ([takip](./PHASE-12-TRACKER.md)): Tamamlandı.
 5. **Faz 14 kalan ekranlar:** Tamamlandı ([takip](./PHASE-14-TRACKER.md)).
-6. **Faz 15 Süper Admin**, **Faz 16 ödeme entegrasyonları**, **Faz 17 production yayını**.
+6. **Faz 15 Süper Admin:** Tamamlandı ([takip](./PHASE-15-TRACKER.md)).
+7. **Faz 16 ödeme entegrasyonları**, **Faz 17 production yayını**.
 
 Fazlar arası devreden açıklar: R06 (TypeScript sözleşmelerinin OpenAPI'den üretimi ve CI sapma denetimi), R07, R09, R10, R11 ve R13 — ayrıntı [inceleme listesinde](./REVIEW-BACKLOG.md).

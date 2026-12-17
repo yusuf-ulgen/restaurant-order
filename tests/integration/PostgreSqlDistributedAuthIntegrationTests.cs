@@ -40,7 +40,7 @@ public class PostgreSqlDistributedAuthIntegrationTests : IClassFixture<Testconta
         return new RestaurantOrderDbContext(options, TenantContext.Empty);
     }
 
-    private async Task<TestApiInstance> CreateInstanceAsync(string instanceName)
+    private async Task<TestApiInstance> CreateInstanceAsync(string instanceName, params string[] superAdminEmails)
     {
         var connStr = await _fixture.ProvisionTemporaryRuntimeRoleAsync();
         var options = new DbContextOptionsBuilder<RestaurantOrderDbContext>()
@@ -78,7 +78,7 @@ public class PostgreSqlDistributedAuthIntegrationTests : IClassFixture<Testconta
         });
         var jwtGen = new JwtTokenService(jwtSettings);
         var refreshSvc = new RefreshTokenService();
-        var authSettings = Options.Create(new AuthSettings());
+        var authSettings = Options.Create(new AuthSettings { SuperAdminEmails = [.. superAdminEmails] });
 
         var loginRateLimiter = new RedisLoginRateLimiter(redisProvider, env);
         var terminalEnrollmentStore = new RedisTerminalEnrollmentStore(redisProvider, env);
@@ -375,11 +375,12 @@ public class PostgreSqlDistributedAuthIntegrationTests : IClassFixture<Testconta
         var tenantId = TenantId.New();
         var tenantSlug = $"rst-{Guid.NewGuid():N}"[..12];
         var tenantEmail = $"restart.{Guid.NewGuid():N}@example.com";
+        var superAdminEmail = $"super.{Guid.NewGuid():N}@example.com";
         var passwordHasher = new AspNetCorePasswordHasher();
 
         await using (var adminCtx = CreateAdminDbContext())
         {
-            var superAdmin = User.Create($"super.{Guid.NewGuid():N}@example.com", passwordHasher.HashPassword("AdminPass123!").Hash, now, id: superAdminId);
+            var superAdmin = User.Create(superAdminEmail, passwordHasher.HashPassword("AdminPass123!").Hash, now, id: superAdminId);
             var tenantUser = User.Create(tenantEmail, passwordHasher.HashPassword("TenantPass123!").Hash, now);
             adminCtx.Users.AddRange(superAdmin, tenantUser);
 
@@ -418,7 +419,7 @@ public class PostgreSqlDistributedAuthIntegrationTests : IClassFixture<Testconta
         }
 
         // Instance 2 boots up fresh from PostgreSQL
-        await using (var instance2 = await CreateInstanceAsync("Instance2"))
+        await using (var instance2 = await CreateInstanceAsync("Instance2", superAdminEmail))
         {
             // Platform session persists in iam.platform_sessions and can rotate
             var platformRefresh = await instance2.AuthService.RefreshSessionAsync(rawPlatformRefreshToken, "127.0.0.1", "FreshInstance");

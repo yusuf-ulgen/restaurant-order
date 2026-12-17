@@ -8,6 +8,7 @@
     "dev:customer": "pnpm --filter customer-web dev",
     "dev:operations": "pnpm --filter operations-web dev",
     "dev:admin": "pnpm --filter admin-web dev",
+    "dev:platform": "pnpm --filter platform-web dev",
     "dev": "pnpm --filter \"./apps/*-web\" --parallel dev",
     "lint": "eslint \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.{ts,tsx}\"",
     "typecheck": "pnpm -r --parallel typecheck",

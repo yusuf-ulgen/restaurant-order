@@ -86,7 +86,14 @@ public static class DependencyInjection
             }
         });
 
-        services.Configure<RestaurantOrder.Application.Auth.AuthSettings>(configuration.GetSection(RestaurantOrder.Application.Auth.AuthSettings.SectionName));
+        services.Configure<RestaurantOrder.Application.Auth.AuthSettings>(options =>
+        {
+            configuration.GetSection(RestaurantOrder.Application.Auth.AuthSettings.SectionName).Bind(options);
+            options.SuperAdminEmails.AddRange((configuration["SUPER_ADMIN_EMAILS"] ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        });
+        services.AddScoped<RestaurantOrder.Application.Platform.IPlatformService, RestaurantOrder.Infrastructure.Platform.PlatformService>();
+        services.AddScoped<RestaurantOrder.Infrastructure.Platform.SuperAdminProvisioner>();
 
         // Distributed Redis Infrastructure
         services.AddSingleton<RestaurantOrder.Infrastructure.Redis.IRedisDatabaseProvider, RestaurantOrder.Infrastructure.Redis.StackExchangeRedisDatabaseProvider>();

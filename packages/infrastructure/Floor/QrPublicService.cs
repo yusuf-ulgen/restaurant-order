@@ -4,7 +4,9 @@ using Npgsql;
 using RestaurantOrder.Application.Auth;
 using RestaurantOrder.Application.Floor;
 using RestaurantOrder.Domain.Auth;
+using RestaurantOrder.Domain.Branches;
 using RestaurantOrder.Domain.Floor;
+using RestaurantOrder.Domain.Tenants;
 using RestaurantOrder.Infrastructure.Persistence;
 
 namespace RestaurantOrder.Infrastructure.Floor;
@@ -54,6 +56,8 @@ public sealed class QrPublicService : IQrPublicService
                                           t.BranchId == payload.BranchId &&
                                           t.PublicCode == payload.PublicTableCode, ct)
                 ?? throw new QrTableInactiveException($"Table with code '{payload.PublicTableCode}' was not found.");
+
+            await EnsureRestaurantOpenAsync(payload.TenantId, payload.BranchId, ct);
 
             if (!table.IsActive)
             {
@@ -120,6 +124,14 @@ public sealed class QrPublicService : IQrPublicService
         }
     }
 
+    /// <summary>İşletmesi veya şubesi askıda olan masanın QR kodu çalışmaz.</summary>
+    private async Task EnsureRestaurantOpenAsync(TenantId tenantId, BranchId branchId, CancellationToken ct)
+    {
+        var isOpen = await _dbContext.Tenants.AnyAsync(t => t.Id == tenantId && t.Status == TenantStatus.Active, ct)
+            && await _dbContext.Branches.AnyAsync(b => b.TenantId == tenantId && b.Id == branchId && b.Status == BranchStatus.Active, ct);
+        if (!isOpen) throw new QrTableInactiveException("The restaurant is not accepting guests.");
+    }
+
     public async Task<QrExchangeResult> ExchangeQrAsync(string token, string clientIp, CancellationToken ct = default)
     {
         await _rateLimiter.EnsureNotRateLimitedAsync(clientIp, "exchange", ct);
@@ -148,6 +160,8 @@ public sealed class QrPublicService : IQrPublicService
                         $"SELECT id FROM tenancy.restaurant_tables WHERE id = {table.Id.Value} AND tenant_id = {payload.TenantId.Value} FOR UPDATE", ct);
                     await _dbContext.Entry(table).ReloadAsync(ct);
                 }
+
+                await EnsureRestaurantOpenAsync(payload.TenantId, payload.BranchId, ct);
 
                 if (!table.IsActive)
                 {

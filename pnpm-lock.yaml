@@ -157,6 +157,40 @@ importers:
         specifier: ^6.2.0
         version: 6.4.3(@types/node@22.20.3)
 
+  apps/platform-web:
+    dependencies:
+      '@restaurant-order/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@restaurant-order/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      react:
+        specifier: ^19.0.0
+        version: 19.3.0
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.3.0(react@19.3.0)
+    devDependencies:
+      '@restaurant-order/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@types/react':
+        specifier: ^19.0.10
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: ^19.0.4
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-react':
+        specifier: ^4.3.4
+        version: 4.7.0(vite@6.4.3(@types/node@22.20.3))
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vite:
+        specifier: ^6.2.0
+        version: 6.4.3(@types/node@22.20.3)
+
   packages/config: {}
 
   packages/contracts:

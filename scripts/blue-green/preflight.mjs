@@ -57,13 +57,14 @@ export async function runPreflight(options = {}) {
     }
   }
 
-  // 3. Image Digest & Manifest Parity Verification (all 5 images)
+  // 3. Image Digest & Manifest Parity Verification (all 6 images)
   const digestResult = resolveDigests({
     apiImageDigest: flags.apiImageDigest,
     workerImageDigest: flags.workerImageDigest,
     customerWebImageDigest: flags.customerWebImageDigest || options.customerWebImageDigest,
     operationsWebImageDigest: flags.operationsWebImageDigest || options.operationsWebImageDigest,
     adminWebImageDigest: flags.adminWebImageDigest || options.adminWebImageDigest,
+    platformWebImageDigest: flags.platformWebImageDigest || options.platformWebImageDigest,
     imageDigest: flags.imageDigest,
     manifestPath: flags.manifestPath,
     execute: flags.execute,

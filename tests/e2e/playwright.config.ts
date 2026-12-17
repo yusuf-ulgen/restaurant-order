@@ -37,6 +37,7 @@ export default defineConfig({
         REDIS_URL: REDIS_URL,
         QrSecurity__CurrentKeyId: 'k1',
         QrSecurity__Keys__k1: SHARED_QR_KEY,
+        SUPER_ADMIN_EMAILS: 'platform-e2e@example.test',
       },
     },
     {
@@ -69,6 +70,12 @@ export default defineConfig({
     {
       command: 'pnpm --filter admin-web dev',
       url: 'http://127.0.0.1:3003',
+      reuseExistingServer: !process.env.CI,
+      timeout: 60 * 1000,
+    },
+    {
+      command: 'pnpm --filter platform-web dev',
+      url: 'http://127.0.0.1:3004',
       reuseExistingServer: !process.env.CI,
       timeout: 60 * 1000,
     },

@@ -6,7 +6,6 @@ import { App } from '../App';
 import { AccountLinkView, readAccountLink } from '../auth/AccountLinkView';
 import { AuthProvider } from '../auth/AuthContext';
 import { AdminConfigProvider } from '../config/AdminConfigContext';
-import { BarChart, niceCeiling } from '../reports/BarChart';
 import { DashboardView } from '../reports/DashboardView';
 import { PRESETS, rangeError, toCsv } from '../reports/reportData';
 import { ReportsView } from '../reports/ReportsView';
@@ -332,17 +331,5 @@ describe('ADM-08 reports', () => {
     expect(rangeError({ from: '', to: '2026-01-01' })).toContain('seçin');
     expect(rangeError({ from: '2026-01-02', to: '2026-01-01' })).toContain('önce');
     expect(rangeError({ from: '2026-01-01', to: '2026-04-02' })).toBeNull();
-    expect([0, 1, 130, 700, 1000].map(niceCeiling)).toEqual([1, 1, 200, 1000, 1000]);
-  });
-
-  it('shows the exact value of the hovered bar and a table view', () => {
-    render(<BarChart title="Satış" valueHeader="Tutar" formatTick={String} formatValue={(v) => `${v} TL`} points={[{ key: 'a', label: 'A', title: 'Birinci', value: 5, detail: '1 hesap' }, { key: 'b', label: 'B', title: 'İkinci', value: 0 }]} />);
-    const [first] = screen.getAllByTestId('chart-band');
-    fireEvent.mouseEnter(first!);
-    const tooltip = document.querySelector('[role="tooltip"]');
-    expect(tooltip?.textContent).toBe('Birinci5 TL1 hesap');
-    fireEvent.mouseLeave(first!.parentElement!.parentElement!);
-    expect(document.querySelector('[role="tooltip"]')).toBeNull();
-    expect(screen.getByText('İkinci').closest('tr')?.textContent).toContain('0 TL');
   });
 });

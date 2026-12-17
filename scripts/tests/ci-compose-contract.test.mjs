@@ -32,6 +32,7 @@ test('Eksik worker URL reddedilir; sağlandığında dört Compose ortamı çöz
     CUSTOMER_WEB_IMAGE_DIGEST: `sha256:${'3'.repeat(64)}`,
     OPERATIONS_WEB_IMAGE_DIGEST: `sha256:${'4'.repeat(64)}`,
     ADMIN_WEB_IMAGE_DIGEST: `sha256:${'5'.repeat(64)}`,
+    PLATFORM_WEB_IMAGE_DIGEST: `sha256:${'6'.repeat(64)}`,
   };
   delete baseEnv.WORKER_DATABASE_URL;
   const compose = (file, env) => execFileSync('docker',

@@ -101,6 +101,7 @@ export async function runDeployInactive(options = {}) {
       'customer-web': { envKey: 'CUSTOMER_WEB_IMAGE', digest: digestResolution.customerWebDigest },
       'operations-web': { envKey: 'OPERATIONS_WEB_IMAGE', digest: digestResolution.operationsWebDigest },
       'admin-web': { envKey: 'ADMIN_WEB_IMAGE', digest: digestResolution.adminWebDigest },
+      'platform-web': { envKey: 'PLATFORM_WEB_IMAGE', digest: digestResolution.platformWebDigest },
     };
 
     for (const [key, { envKey, digest }] of Object.entries(imageVerifyMap)) {

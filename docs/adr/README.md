@@ -40,6 +40,7 @@ Kararlar `PROPOSED` durumunda başlar. `ACCEPTED` olarak işaretlenmeden önce k
 | [ADR-0012](./0012-qr-security-and-customer-session-exchange.md) | Statik/Dinamik QR Güvenliği ve Müşteri Oturum Takası | `ACCEPTED` | Kurcalamaya karşı korumalı imzalı QR, anahtar rotasyonu, SVG çıktısı, fail-closed doğrulama |
 | [ADR-0013](./0013-kds-application-placement.md) | Mutfak/Bar KDS Arayüzünün Yerleşimi | `PROPOSED` | KDS'in `operations-web` içinde rol tabanlı görünüm olması |
 | [ADR-0014](./0014-bill-money-and-payment-model.md) | Hesap Para Modeli ve Ödeme/İade Kayıtları | `PROPOSED` | Tamsayı küçük birim, değiştirilemez ödeme/iade, kapanış ve gün sonu kuralları |
+| [ADR-0015](./0015-platform-admin-application-and-cross-tenant-access.md) | Süper Admin Uygulaması ve İşletmeler Arası Erişim | Yerleşim `ACCEPTED`, erişim modeli `PROPOSED` | Ayrı `platform-web`, oturum denetleyen dar veritabanı işlevleri |
 
 ---
 
