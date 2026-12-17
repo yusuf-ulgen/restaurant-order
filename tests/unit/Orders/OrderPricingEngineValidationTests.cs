@@ -121,6 +121,33 @@ public class OrderPricingEngineValidationTests
     }
 
     [Fact]
+    public async Task PriceOrderAsync_WhenItemHasVariantsButNoneIsChosen_IsRejectedInsteadOfSoldAtTheBasePrice()
+    {
+        var (db, tenantId, branchId, sessionId) = OrderPricingTestHelper.CreateTestEnvironment();
+        var menu = Menu.Create(tenantId, branchId, "Main Menu", "main-menu", sortOrder: 1, status: MenuStatus.Active);
+        var cat = MenuCategory.Create(tenantId, branchId, menu.Id, "Burgers", "burgers", sortOrder: 1, isActive: true);
+        var item = MenuItem.Create(tenantId, branchId, menu.Id, cat.Id, "Burger", "burger", PriceAmount.FromMinorUnits(0), sortOrder: 1, isActive: true);
+        var plain = MenuItem.Create(tenantId, branchId, menu.Id, cat.Id, "Bread", "bread", PriceAmount.FromMinorUnits(100), sortOrder: 2, isActive: true);
+        db.Menus.Add(menu);
+        db.MenuCategories.Add(cat);
+        db.MenuItems.AddRange(item, plain);
+        db.ItemVariants.Add(ItemVariant.Create(tenantId, branchId, menu.Id, item.Id, "Large", "L", PriceAmount.FromMinorUnits(25000), sortOrder: 1, isActive: true));
+        await db.SaveChangesAsync();
+        var engine = new OrderPricingEngine(db);
+        ClientOrderItemDraft Line(MenuItem of, int quantity) => new(of.Id, null, quantity, null, new List<ClientSelectedModifierDraft>(), of.BasePriceMinorUnits.MinorUnits);
+        Task<PricedOrderResult> Price(long total, params ClientOrderItemDraft[] lines) =>
+            engine.PriceAndValidateOrderAsync(tenantId, branchId, sessionId, lines, OrderPricingTestHelper.DefaultTestPolicyFingerprint, total);
+
+        var ex = await Assert.ThrowsAsync<OrderPricingException>(() => Price(0, Line(item, 1)));
+        Assert.Equal(OrderPricingException.CodeInvalidVariant, ex.ErrorCode);
+
+        // Bir siparişin satır ve adet sınırı da aynı yerde uygulanır.
+        await Assert.ThrowsAsync<DomainException>(() => Price(100L * 51, Enumerable.Repeat(Line(plain, 1), 51).ToArray()));
+        await Assert.ThrowsAsync<DomainException>(() => Price(100L * 396, Enumerable.Repeat(Line(plain, 99), 4).ToArray()));
+        await Price(100L * 297, Enumerable.Repeat(Line(plain, 99), 3).ToArray());
+    }
+
+    [Fact]
     public async Task PriceOrderAsync_WhenDuplicateModifierSelected_ThrowsDuplicateModifier()
     {
         var (db, tenantId, branchId, sessionId) = OrderPricingTestHelper.CreateTestEnvironment();

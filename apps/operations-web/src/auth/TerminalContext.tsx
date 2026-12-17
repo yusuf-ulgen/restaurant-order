@@ -68,19 +68,32 @@ export const TerminalProvider: React.FC<{
     if (initialTerminal !== undefined) return;
 
     // Probe backend for active terminal credentials via HttpOnly cookie
-    fetchWithCsrf('/api/v1/terminals/current')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: TerminalContextDto | null) => {
-        if (data && data.isActive) {
-          setTerminal(data);
-        } else {
-          setTerminal(null);
-          setStaffUser(null);
-        }
-      })
-      .catch(() => {
+    let isCancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const probe = async () => {
+      const res = await fetchWithCsrf('/api/v1/terminals/current').catch(() => null);
+      if (isCancelled) return;
+      // Sunucuya ulaşılamaması cihazın kaydını silmez; personel yeniden aktivasyona yönlendirilmez.
+      if (!res || res.status >= 500 || res.status === 429) {
+        setError('Sunucuya ulaşılamıyor. Bağlantı gelince cihaz kendiliğinden açılır.');
+        timer = setTimeout(() => void probe(), 5000);
+        return;
+      }
+      setError(null);
+      const data = res.ok ? ((await res.json()) as TerminalContextDto) : null;
+      if (isCancelled) return;
+      if (data?.isActive) {
+        setTerminal(data);
+      } else {
         setTerminal(null);
-      });
+        setStaffUser(null);
+      }
+    };
+    void probe();
+    return () => {
+      isCancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [initialTerminal]);
 
   const activateTerminal = useCallback(async (
@@ -152,7 +165,7 @@ export const TerminalProvider: React.FC<{
         if (response.status === 401) {
           // Check if terminal itself was revoked
           const verifyRes = await fetchWithCsrf('/api/v1/terminals/current').catch(() => null);
-          if (verifyRes && !verifyRes.ok) {
+          if (verifyRes && (verifyRes.status === 401 || verifyRes.status === 403)) {
             setTerminal(null);
             setStaffUser(null);
             setError('Terminal yetkisi sonlandırılmış. Yeniden aktivasyon gerekli.');

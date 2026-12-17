@@ -99,6 +99,14 @@ public sealed class OrderPricingException : DomainException
             itemVariantId);
     }
 
+    public static OrderPricingException VariantRequired(MenuItemId menuItemId)
+    {
+        return new OrderPricingException(
+            CodeInvalidVariant,
+            $"Menü öğesi ({menuItemId.Value}) porsiyon/seçenek belirlenmeden sipariş edilemez.",
+            menuItemId);
+    }
+
     public static OrderPricingException SessionNotActive(Guid sessionId)
     {
         return new OrderPricingException(

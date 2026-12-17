@@ -9,6 +9,7 @@ export interface HealthStatusResponse {
 }
 export * from './auth';
 export * from './api-client';
+export * from './session-refresh';
 export * from './restaurant-config';
 export * from './catalog';
 export * from './floor';

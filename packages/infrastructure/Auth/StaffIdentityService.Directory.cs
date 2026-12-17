@@ -100,7 +100,24 @@ public sealed partial class StaffIdentityService
 
         var membership = await FindMembershipAsync(tenantId, userId, branchId, ct);
         if (!membership.IsActive) throw new DomainException("A PIN can only be set for an active staff member.");
-        if (actor.SubjectId != userId) EnsureCanManage(actor, tenantId, membership);
+        if (actor.SubjectId == userId) return;
+        EnsureCanManage(actor, tenantId, membership);
+        await EnsureNotSuperiorElsewhereAsync(actor, tenantId, membership.UserId, ct);
+    }
+
+    /// <summary>
+    /// Kişi işletmenin başka bir yerinde aynı veya üst düzeydeyse, ona düşük bir rol verip PIN'ini belirleyerek adına
+    /// oturum açılamaz. Böyle bir kişiyi yalnızca onu yönetebilen rol ekler.
+    /// </summary>
+    private async Task EnsureNotSuperiorElsewhereAsync(AuthenticatedPrincipal actor, TenantId tenantId, UserId userId, CancellationToken ct)
+    {
+        if (actor.Role == AuthRole.SuperAdmin) return;
+        var roles = await _dbContext.Memberships.AsNoTracking()
+            .Where(m => m.TenantId == tenantId && m.UserId == userId && m.IsActive).Select(m => m.Role).ToListAsync(ct);
+        if (roles.Any(role => !CanAssign(actor.Role, role)))
+        {
+            throw new InvalidAuthorizationScopeException("This person holds an equal or higher role in the organization. A restaurant administrator must do this.");
+        }
     }
 
     public async Task<IReadOnlyList<SupervisorDto>> ListSupervisorsAsync(TenantId tenantId, Guid branchId, AuthenticatedPrincipal actor, CancellationToken ct = default)

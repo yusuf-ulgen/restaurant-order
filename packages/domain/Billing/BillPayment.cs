@@ -106,6 +106,8 @@ public sealed partial class BillPayment
     {
         if (amountMinorUnits <= 0) throw new DomainException("The payment amount must be greater than zero.");
         if (tipMinorUnits < 0) throw new DomainException("The tip cannot be negative.");
+        // Sınırsız bahşiş, yanlış yazılan bir tutarı sessizce kabul eder ve gün sonu toplamını taşırabilirdi; ödeme kaydı sonradan değiştirilemez.
+        if (tipMinorUnits > amountMinorUnits) throw new DomainException("The tip cannot exceed the payment amount.");
         if (tipMinorUnits > 0 && tipDestination is null) throw new DomainException("A tip requires a destination.");
         if (tipMinorUnits > 0 && tipDestination == Billing.TipDestination.Waiter && assignedWaiterId is null)
         {

@@ -221,6 +221,10 @@ public sealed partial class OnlinePaymentService
                 return (replay, online, (GatewayCredentials?)null);
             }
 
+            // Anahtar başka bir iadede kullanıldıysa karta para gitmeden önce durulur; sonra hesaba yazılamazdı.
+            var used = await db.BillRefunds.AsNoTracking().FirstOrDefaultAsync(r => r.TenantId == tenantId && r.IdempotencyKey == idempotencyKey, ct);
+            if (used != null) BillingAccess.EnsureSameRequest(used.RequestFingerprint, fingerprint);
+
             if (await db.OnlineRefunds.AnyAsync(r => r.TenantId == tenantId && r.OnlinePaymentId == online.Id && r.Status == OnlineRefundStatus.Pending, ct)) throw Uncertain();
             var record = await db.BillPayments.AsNoTracking().FirstAsync(p => p.TenantId == tenantId && p.Id == billPaymentId, ct);
             var previous = await db.BillRefunds.AsNoTracking().Where(r => r.TenantId == tenantId && r.PaymentId == billPaymentId).ToListAsync(ct);

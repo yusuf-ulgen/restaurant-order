@@ -150,13 +150,11 @@ public static class EventSyncEndpoints
                 httpContext.Response.Headers.Append("X-Resync-Required", "true");
             }
 
-            // SHARE lock waits for every in-flight writer, independent of XID allocation order.
-            // New inserts wait until this short scan transaction ends. Never fall back to an unsafe cursor.
-            if (dbContext.Database.IsNpgsql())
-            {
-                await dbContext.Database.ExecuteSqlRawAsync("LOCK TABLE tenancy.operational_outbox IN SHARE MODE", ct);
-            }
-            long safeWatermark = long.MaxValue;
+            // The watermark waits for this tenant's in-flight writers only; other tenants are never blocked, and new
+            // inserts wait for microseconds instead of the whole scan. Never fall back to an unsafe cursor.
+            var safeWatermark = dbContext.Database.IsNpgsql()
+                ? (await dbContext.Database.SqlQuery<long>($"SELECT tenancy.operational_outbox_watermark({tenantId}) AS \"Value\"").ToListAsync(ct))[0]
+                : long.MaxValue;
 
             // Query outbox records bounded by safe watermark
             var query = dbContext.OperationalOutbox

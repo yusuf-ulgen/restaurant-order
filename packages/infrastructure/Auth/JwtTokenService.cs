@@ -47,7 +47,8 @@ public sealed class JwtTokenService : IJwtTokenGenerator
         DateTimeOffset nowUtc)
     {
         var jti = Guid.NewGuid().ToString("N");
-        var lifetimeMinutes = _settings.AccessTokenLifetimeMinutes <= 0 ? 10 : _settings.AccessTokenLifetimeMinutes;
+        var lifetimeMinutes = principalType == PrincipalType.Customer ? _settings.CustomerAccessTokenLifetimeMinutes : _settings.AccessTokenLifetimeMinutes;
+        if (lifetimeMinutes <= 0) lifetimeMinutes = 10;
         var expiresAtUtc = nowUtc.AddMinutes(lifetimeMinutes);
 
         var claims = new List<Claim>

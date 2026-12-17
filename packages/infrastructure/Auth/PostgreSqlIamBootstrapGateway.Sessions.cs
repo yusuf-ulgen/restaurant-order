@@ -121,33 +121,7 @@ public sealed partial class PostgreSqlIamBootstrapGateway
         DateTimeOffset nowUtc,
         CancellationToken ct = default)
     {
-        // 1. Revoke matching refresh tokens
-        await using (var cmdRt = connection.CreateCommand())
-        {
-            cmdRt.Transaction = transaction;
-            cmdRt.CommandText = @"
-                UPDATE iam.refresh_tokens rt
-                SET is_revoked = true,
-                    revoked_at_utc = @nowUtc
-                FROM iam.sessions s
-                WHERE rt.session_id = s.id
-                  AND s.user_id = @userId
-                  AND rt.is_revoked = false;";
-
-            var pUser = cmdRt.CreateParameter();
-            pUser.ParameterName = "userId";
-            pUser.Value = userId;
-            cmdRt.Parameters.Add(pUser);
-
-            var pNow = cmdRt.CreateParameter();
-            pNow.ParameterName = "nowUtc";
-            pNow.Value = nowUtc;
-            cmdRt.Parameters.Add(pNow);
-
-            await cmdRt.ExecuteNonQueryAsync(ct);
-        }
-
-        // 2. Revoke platform sessions for user in the same transaction
+        // 1. Revoke platform sessions for user in the same transaction
         await using (var cmdPlatform = connection.CreateCommand())
         {
             cmdPlatform.Transaction = transaction;
@@ -166,19 +140,12 @@ public sealed partial class PostgreSqlIamBootstrapGateway
             await cmdPlatform.ExecuteNonQueryAsync(ct);
         }
 
-        // 3. Revoke matching sessions and return their IDs
+        // 2. Revoke refresh tokens and sessions in every tenant and return the session IDs
         var revokedSessionIds = new List<Guid>();
         await using (var cmdSessions = connection.CreateCommand())
         {
             cmdSessions.Transaction = transaction;
-            cmdSessions.CommandText = @"
-                UPDATE iam.sessions
-                SET is_revoked = true,
-                    revocation_reason = 'password_reset',
-                    revoked_at_utc = @nowUtc
-                WHERE user_id = @userId
-                  AND is_revoked = false
-                RETURNING id;";
+            cmdSessions.CommandText = "SELECT session_id FROM iam.revoke_all_user_sessions(@userId, 'password_reset', @nowUtc);";
 
             var pUser = cmdSessions.CreateParameter();
             pUser.ParameterName = "userId";

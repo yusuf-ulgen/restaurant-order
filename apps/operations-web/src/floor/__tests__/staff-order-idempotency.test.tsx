@@ -252,4 +252,58 @@ describe('WAIT-04 Staff Order Idempotency, Freezing & Reload Recovery', () => {
       expect(submittedIdempotencyKey).toBe('frozen-idempotency-key-12345');
     });
   });
+
+  const openDrawer = async (respond: (body: CreateStaffOrderRequest, key: string) => Response) => {
+    let menu = mockMenu;
+    vi.spyOn(global, 'fetch').mockImplementation(async (input, init) => {
+      const url = typeof input === 'string' ? input : (input as Request).url;
+      if (url.includes('/runtime-menu')) return new Response(JSON.stringify(menu), { status: 200 });
+      return respond(JSON.parse(init?.body as string), new Headers(init?.headers).get('idempotency-key') ?? '');
+    });
+    const onOrderCreated = vi.fn();
+    render(
+      <StaffOrderDrawer isOpen branchId="branch-1" session={mockSession} tableNumber="T-1" terminalContext={mockTerminalContextWaiter} onClose={vi.fn()} onOrderCreated={onOrderCreated} />
+    );
+    fireEvent.click(await screen.findByText('Klasik Burger'));
+    fireEvent.click(screen.getByText(/Sepete Ekle/));
+    return { onOrderCreated, setMenu: (next: RuntimeMenuReadModel) => { menu = next; } };
+  };
+  const send = () => fireEvent.click(screen.getByText(/Siparişi Onayla ve Gönder/));
+
+  it('does not let the cart change while the last order may already be in the kitchen, then replays it unchanged', async () => {
+    const sent: { key: string; body: string }[] = [];
+    const { onOrderCreated } = await openDrawer((body, key) => {
+      sent.push({ key, body: JSON.stringify(body) });
+      if (sent.length === 1) throw new TypeError('Failed to fetch');
+      return new Response(JSON.stringify({ id: 'order-1', items: [] }), { status: 201 });
+    });
+    send();
+    await screen.findByRole('alert');
+    fireEvent.click(screen.getAllByText('Klasik Burger')[0]!);
+    expect(screen.queryByText(/Sepete Ekle/)).toBeNull();
+    expect(screen.getByRole('alert').textContent).toContain('ulaşıp ulaşmadığı bilinmiyor');
+    send();
+    await waitFor(() => expect(onOrderCreated).toHaveBeenCalled());
+    expect(sent[1]).toEqual(sent[0]);
+  });
+
+  it('reprices the cart after a price change so that the second attempt succeeds with a new key', async () => {
+    const sent: { key: string; unit: number | null | undefined }[] = [];
+    const world = await openDrawer((body, key) => {
+      sent.push({ key, unit: body.items[0]!.clientExpectedUnitPriceMinorUnits });
+      return sent.length === 1
+        ? new Response(JSON.stringify({ status: 409, detail: 'Fiyat değişti.', errorCode: 'ORDER_PRICE_CHANGED' }), { status: 409 })
+        : new Response(JSON.stringify({ id: 'order-1', items: [] }), { status: 201 });
+    });
+    const dearer = structuredClone(mockMenu);
+    dearer.menus[0]!.categories[0]!.items[0]!.basePriceMinorUnits = 30000;
+    world.setMenu(dearer);
+    send();
+    // 300,00 + %20 vergi + %10 servis
+    await screen.findByText(/Siparişi Onayla ve Gönder \(₺396.00\)/);
+    send();
+    await waitFor(() => expect(world.onOrderCreated).toHaveBeenCalled());
+    expect(sent.map((s) => s.unit)).toEqual([25000, 30000]);
+    expect(sent[1]!.key).not.toBe(sent[0]!.key);
+  });
 });

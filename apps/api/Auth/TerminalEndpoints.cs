@@ -130,7 +130,9 @@ public static class TerminalEndpoints
             var subStr = httpContext.User.FindFirst(JwtClaimNames.Subject)?.Value;
             var actorUserId = Guid.TryParse(subStr, out var userGuid) ? new UserId(userGuid) : UserId.New();
 
-            var revoked = await terminalService.RevokeTerminalAsync(new TenantId(tenantContext.TenantId.Value), id, actorUserId, ct);
+            // Restoran yöneticisinin belirteci şube taşımaz; müdür yalnızca kendi şubesinin cihazını iptal eder.
+            var actorBranchId = Guid.TryParse(httpContext.User.FindFirst(JwtClaimNames.BranchId)?.Value, out var branchGuid) ? branchGuid : (Guid?)null;
+            var revoked = await terminalService.RevokeTerminalAsync(new TenantId(tenantContext.TenantId.Value), id, actorUserId, actorBranchId, ct);
             return revoked ? Results.NoContent() : Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: "Terminal not found or already revoked.", type: "https://httpstatuses.com/404");
         })
         .RequireAuthorization(policy => policy.RequireAuthenticatedUser())

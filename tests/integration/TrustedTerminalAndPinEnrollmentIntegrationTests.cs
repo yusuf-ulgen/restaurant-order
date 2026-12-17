@@ -135,6 +135,7 @@ public class TrustedTerminalAndPinEnrollmentIntegrationTests : IClassFixture<Tes
                 It.IsAny<TenantId>(),
                 terminalId,
                 It.IsAny<UserId>(),
+                It.IsAny<Guid?>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
@@ -159,6 +160,7 @@ public class TrustedTerminalAndPinEnrollmentIntegrationTests : IClassFixture<Tes
                 It.IsAny<TenantId>(),
                 terminalId,
                 It.IsAny<UserId>(),
+                It.IsAny<Guid?>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 

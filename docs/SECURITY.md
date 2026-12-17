@@ -46,13 +46,15 @@ Rol/yetki atama, fiyat müdahalesi, hesap indirimi/iadesi, hazırlıktaki ürün
 
 - Dört haneli PIN, tek başına internet kimlik bilgisi değildir; yalnızca kayıtlı `TrustedTerminal` içinde kullanılabilir.
 - `PIN_PEPPER_SECRET` ile HMAC-SHA256, ardından yavaş PBKDF2 uygulanır. Pepper olmadan veritabanı dökümü üzerinden dört haneli alanın denenmesi engellenir.
-- Terminal bazlı sınır: üç hatadan sonra 1 saniye, dört hatadan sonra 2 saniye gecikme; beş ardışık hatada 15 dakika kilit.
+- Terminal bazlı sınır: üç hatadan sonra 1 saniye, dört hatadan sonra 2 saniye gecikme; beş ardışık hatada 15 dakika kilit. Başarılı giriş cihaz sayacını sıfırlar.
 - Terminal sırrı yalnızca `HttpOnly`, `SameSite=Lax` çerezinde taşınır: `restaurant_terminal_cred`, Base64 `terminalId:secret`. API yanıtına yazılmaz; gövde/başlıktan kabul edilmez.
 - Terminal çerezi ortam kimlik bilgisidir; PIN girişi ve terminal kapatma dâhil tüm değişikliklerde CSRF gerekir.
 
 ### 5.3. Token ve Yenileme Oturumu
 
-- Doğrulanmış işletme/rol claim'leri içeren, imzalı, 15 dakikalık erişim JWT'si.
+- Doğrulanmış işletme/rol claim'leri içeren, imzalı erişim JWT'si: personelde 10 dakika, süresi dolunca kendiliğinden yenilenir; müşteride 4 saat, masa kapanınca hemen geçersiz.
+- Yenilenen oturum, açıldığı üyeliğin rolünü ve şubesini korur; kişinin başka şubedeki rolüne geçmez.
+- Oturum açan uçlar istekle gelen başka bir belirteci yok sayar (`AnonymousEntryPaths`).
 - 256 bit güvenli rastgele opak yenileme tokenı; `iam.refresh_tokens` içinde yalnızca SHA-256 hash'i saklanır.
 - Yenileme tokenı yalnızca `HttpOnly`, `Secure`, `SameSite=Strict` çerezle taşınır.
 - Her yenilemede token döner; tüketilmiş token yeniden kullanılırsa bütün oturum ailesi iptal olur.
@@ -66,6 +68,8 @@ Rol/yetki atama, fiyat müdahalesi, hesap indirimi/iadesi, hazırlıktaki ürün
 ### 5.5. Dağıtılmış Güvenlik
 
 - SuperAdmin oturumları global `iam.platform_sessions` ve `iam.platform_refresh_tokens` tablolarındadır; işletme tablolarına `Guid.Empty` eklenmez.
+- Süper Admin girişi ve uçları yalnızca `PLATFORM_HOST` adresinde çalışır; HTTPS ucu bu adresi izin verilen IP'lerle sınırlar.
+- Parola kilidi (5 yanlış, 15 dakika) yalnızca parolayla girişi durdurur; açık oturumlar ve PIN sürer, parola sıfırlama kilidi kaldırır.
 - Süper Admin listesi `SUPER_ADMIN_EMAILS` ile verilir, varsayılanı boştur. Hesap yalnızca [sunucu komutuyla](./runbooks/super-admin.md) açılır. Listeden çıkarılan kişi oturumunu yenileyemez.
 - İşletmeler arası okuma yalnızca `platform` şemasındaki işlevlerle yapılır; her işlev etkin platform oturumunu veritabanında denetler ([ADR-0015](./adr/0015-platform-admin-application-and-cross-tenant-access.md)).
 - Askıya alınan işletmede parola ve PIN girişi, oturum yenileme, açık personel oturumları, QR kodu ve müşteri oturumları durur.

@@ -39,6 +39,11 @@ public sealed class OrderPricingEngine : IOrderPricingEngine
             throw new DomainException("Cannot price an empty order. An order must contain at least one item.");
         }
 
+        if (items.Count > Order.MaxLines || items.Sum(i => (long)i.Quantity) > Order.MaxUnits)
+        {
+            throw new DomainException($"An order can contain at most {Order.MaxLines} lines and {Order.MaxUnits} units. Split it into several orders.");
+        }
+
         // 1. Verify Dining Session
         var session = await _dbContext.DiningSessions
             .AsNoTracking()
@@ -186,6 +191,9 @@ public sealed class OrderPricingEngine : IOrderPricingEngine
             }
             else
             {
+                // Taban fiyat yalnızca porsiyonsuz ürünün fiyatıdır. Porsiyon seçilmeden gelen istek, pahalı ürünü
+                // taban fiyattan (çoğu zaman sıfır) ve porsiyonların "tükendi" bilgisini atlayarak satardı.
+                if (menuItem.Variants.Any(v => v.IsActive)) throw OrderPricingException.VariantRequired(menuItem.Id);
                 itemBasePriceMinorUnits = menuItem.BasePriceMinorUnits.MinorUnits;
             }
 
@@ -328,6 +336,11 @@ public sealed class OrderPricingEngine : IOrderPricingEngine
             totalTax,
             effectivePolicy.IsServiceChargeEnabled,
             effectivePolicy.ServiceChargeRateBps);
+
+        if (grandTotal > Order.MaxTotalMinorUnits)
+        {
+            throw new DomainException("The order total exceeds the limit of a single order.");
+        }
 
         if (!clientExpectedTotalMinorUnits.HasValue)
         {

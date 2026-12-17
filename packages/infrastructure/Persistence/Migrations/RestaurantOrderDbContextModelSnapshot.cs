@@ -828,6 +828,13 @@ namespace RestaurantOrder.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId", "BranchId")
                         .HasDatabaseName("ix_memberships_tenant_branch");
 
+                    b.HasIndex("TenantId", "UserId", "BranchId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_memberships_active_scope")
+                        .HasFilter("is_active");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("TenantId", "UserId", "BranchId"), false);
+
                     b.ToTable("memberships", "iam");
                 });
 

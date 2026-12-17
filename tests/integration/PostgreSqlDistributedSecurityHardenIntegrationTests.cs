@@ -303,7 +303,7 @@ public class PostgreSqlDistributedSecurityHardenIntegrationTests : IClassFixture
             var user = await adminCtx.Users.FirstOrDefaultAsync(u => u.Id == UserId.From(userId));
             Assert.NotNull(user);
             Assert.True(user.FailedLoginAttempts >= 5);
-            Assert.Equal(UserStatus.Locked, user.Status);
+            Assert.Equal(UserStatus.Active, user.Status); // Kilit yalnızca parolayla girişi durdurur.
             Assert.NotNull(user.LockoutEndUtc);
 
             // Simulate lockout expiry by winding back lockout_end_utc

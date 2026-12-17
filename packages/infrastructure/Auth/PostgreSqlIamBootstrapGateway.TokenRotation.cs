@@ -240,17 +240,7 @@ public sealed partial class PostgreSqlIamBootstrapGateway
                 concurrency_token = gen_random_uuid()
             WHERE id = @userId;
 
-            UPDATE iam.sessions
-            SET is_revoked = true,
-                revocation_reason = 'logout_all',
-                revoked_at_utc = @nowUtc
-            WHERE user_id = @userId AND is_revoked = false;
-
-            UPDATE iam.refresh_tokens rt
-            SET is_revoked = true,
-                revoked_at_utc = @nowUtc
-            FROM iam.sessions s
-            WHERE rt.session_id = s.id AND s.user_id = @userId AND rt.is_revoked = false;");
+            SELECT iam.revoke_all_user_sessions(@userId, 'logout_all', @nowUtc);");
 
         var pUser = cmd.CreateParameter(); pUser.ParameterName = "userId"; pUser.Value = userId; cmd.Parameters.Add(pUser);
         var pNow = cmd.CreateParameter(); pNow.ParameterName = "nowUtc"; pNow.Value = nowUtc; cmd.Parameters.Add(pNow);

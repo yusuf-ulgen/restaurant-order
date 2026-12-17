@@ -48,6 +48,30 @@ export interface StaffOrderDraft {
   updatedAt: number;
 }
 
+/**
+ * Sepeti güncel menü fiyatlarıyla yeniler. Yenilenmezse "fiyat değişti" yanıtından sonra aynı eski fiyat yeniden
+ * gönderilir ve sipariş hiç verilemezdi. Menüde artık bulunmayan satıra dokunulmaz; onu sunucu nedeniyle reddeder.
+ */
+export function repriceStaffDraftLines(lines: StaffDraftLine[], menu: RuntimeMenuReadModel): StaffDraftLine[] {
+  const items = new Map(menu.menus.flatMap((m) => m.categories).flatMap((c) => c.items).map((item) => [item.id, item]));
+  let hasChanged = false;
+  const repriced = lines.map((line) => {
+    const item = items.get(line.menuItemId);
+    const base = line.variantId ? item?.variants.find((v) => v.id === line.variantId)?.absolutePriceMinorUnits : item?.basePriceMinorUnits;
+    if (!item || base === undefined) return line;
+
+    const selectedModifiers = line.selectedModifiers.map((m) => {
+      const option = item.modifierGroups.find((g) => g.id === m.modifierGroupId)?.options.find((o) => o.id === m.modifierOptionId);
+      return option ? { ...m, priceDeltaMinorUnits: option.priceDeltaMinorUnits } : m;
+    });
+    const unitPriceMinorUnits = base + selectedModifiers.reduce((sum, m) => sum + m.priceDeltaMinorUnits, 0);
+    if (unitPriceMinorUnits === line.unitPriceMinorUnits) return line;
+    hasChanged = true;
+    return { ...line, selectedModifiers, unitPriceMinorUnits, lineTotalMinorUnits: unitPriceMinorUnits * line.quantity };
+  });
+  return hasChanged ? repriced : lines;
+}
+
 export function calculateStaffOrderFinancials(
   items: StaffDraftLine[],
   runtimeMenu: RuntimeMenuReadModel
@@ -190,16 +214,9 @@ export function resolveStaffOrderIdempotencyKey(
   existingDraft: StaffOrderDraft | null,
   newSignature: string
 ): { idempotencyKey: string; isReplayAttempt: boolean } {
-  if (existingDraft && existingDraft.idempotencyKey) {
-    if (
-      existingDraft.lastPayloadSignature === newSignature ||
-      existingDraft.isPendingSubmission
-    ) {
-      return {
-        idempotencyKey: existingDraft.idempotencyKey,
-        isReplayAttempt: true,
-      };
-    }
+  // Değişen içerik her zaman yeni anahtar alır; sunucu aynı anahtarla farklı siparişi reddeder.
+  if (existingDraft?.idempotencyKey && existingDraft.lastPayloadSignature === newSignature) {
+    return { idempotencyKey: existingDraft.idempotencyKey, isReplayAttempt: true };
   }
 
   return {

@@ -59,6 +59,8 @@ Depo içi denetimdir; **bağımsız sızma testi yapılmadı**.
 - Web uygulamalarına içerik güvenliği politikası eklendi; dört uygulama gerçek tarayıcıda ihlalsiz açıldı.
 - .NET paketlerinde ve canlıya giden npm paketlerinde bilinen açık yok. Geliştirme araçlarında 9 uyarı kaldı (2 kritik, Vitest 3'ün `tinypool` bağımlılığı); çözümü Vitest ana sürüm yükseltmesidir.
 
+Faz 17'den sonra yapılan geniş denetim ve düzeltmeleri: [canlı öncesi denetim](./PRE-LAUNCH-AUDIT.md).
+
 ## 5. Canlıya Çıkış Listesi
 
 Proje sahibinin sağlaması veya karar vermesi gerekenler:

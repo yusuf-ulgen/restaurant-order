@@ -29,6 +29,8 @@ public sealed class AuthService : IAuthService
     private readonly AuthSettings _authSettings;
     private readonly ILogger<AuthService> _logger;
 
+    private static string? _unknownUserHash;
+
     public AuthService(
         RestaurantOrderDbContext dbContext,
         IIamUserLookupGateway userLookupGateway,
@@ -70,11 +72,12 @@ public sealed class AuthService : IAuthService
         if (lookupUser == null)
         {
             await _rateLimiter.RecordFailedAttemptAsync(ip, normalizedEmail, command.TenantSlug, ct);
-            _passwordHasher.VerifyPassword(command.Password, "AQAAAAIAAYagAAAAEO5dummyhashdummyhashdummyhashdummyhash==");
+            // Geçerli bir özetle aynı iş yapılır; yanıt süresi hesabın var olmadığını belli etmez.
+            _passwordHasher.VerifyPassword(command.Password, _unknownUserHash ??= _passwordHasher.HashPassword(Guid.NewGuid().ToString("N")).Hash);
             throw new AuthFailureException("Invalid credentials.");
         }
 
-        if (lookupUser.Status == (int)UserStatus.Locked && lookupUser.LockoutEndUtc.HasValue && now < lookupUser.LockoutEndUtc.Value)
+        if (lookupUser.LockoutEndUtc.HasValue && now < lookupUser.LockoutEndUtc.Value)
         {
             await _rateLimiter.RecordFailedAttemptAsync(ip, normalizedEmail, command.TenantSlug, ct);
             throw new AuthFailureException("Invalid credentials.");
@@ -335,7 +338,9 @@ public sealed class AuthService : IAuthService
             throw new AuthFailureException("User is inactive.");
         }
 
-        var membership = await _bootstrapGateway.LookupMembershipForLoginAsync(lookup.TenantId, lookup.UserId, ct);
+        // Rol ve şube, kişinin herhangi bir üyeliğinden değil oturumun açıldığı üyelikten gelir: birden çok şubede
+        // çalışan kişinin garson oturumu yenilenince müdür oturumuna dönüşemez.
+        var membership = await _bootstrapGateway.LookupMembershipForSessionAsync(lookup.SessionId, ct);
         if (membership == null || !membership.IsActive)
         {
             throw new AuthFailureException("Membership is inactive.");

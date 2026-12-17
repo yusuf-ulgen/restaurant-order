@@ -147,6 +147,8 @@ public class BillingDomainTests
         var first = Pay(bill, 400);
         Assert.Equal((BillStatus.PartiallyPaid, 600L), (bill.Status, bill.BalanceMinorUnits));
         Assert.Equal(BillingConflictException.CodeBalanceExceeded, Assert.Throws<BillingConflictException>(() => Pay(bill, 601)).Code);
+        Assert.Throws<DomainException>(() => Pay(bill, 100, tip: 101, destination: TipDestination.Pool));
+        Assert.Throws<DomainException>(() => Pay(bill, 100, tip: long.MaxValue, destination: TipDestination.Pool));
         Assert.Equal(BillingConflictException.CodeUnpaidBalance, Assert.Throws<BillingConflictException>(() => bill.FinalizeOnClose(Now)).Code);
 
         Pay(bill, 600);

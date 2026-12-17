@@ -21,6 +21,8 @@ export interface RealtimeEventsOptions {
   sessionId?: string;
   onEvent?: (event: EventEnvelope<unknown>, meta?: EventMeta) => void;
   onSessionClosed?: () => void;
+  /** Personel uygulamalarında erişim süresi dolunca çağrılır. `true` dönerse bağlantı yeniden kurulur, oturum kapanmaz. */
+  refreshSession?: () => Promise<boolean>;
   onResyncRequired?: () => void | Promise<void>;
 }
 

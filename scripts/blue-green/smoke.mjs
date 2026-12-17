@@ -32,7 +32,8 @@ const API_CHECKS = [
   { id: 'kds-display', name: 'Mutfak ekranı oturumsuz açılmaz', path: `/api/v1/kds/branches/${NIL_ID}/tickets`, expect: [401] },
   { id: 'printer-queue', name: 'Yazdırma kuyruğu geçersiz köprüyü reddeder', method: 'POST', path: '/api/v1/print-bridge/claim', headers: { Authorization: 'Bearer smoke-check' }, body: {}, expect: [401] },
   { id: 'tenant-boundary', name: 'Uydurma işletme başlığı erişim sağlamaz', path: '/api/v1/restaurant-config/brands', headers: { 'X-Tenant-Id': NIL_ID }, expect: [401] },
-  { id: 'platform-boundary', name: 'Süper Admin uçları oturumsuz açılmaz', path: '/api/v1/platform/tenants', expect: [401] },
+  { id: 'platform-boundary', name: 'Süper Admin uçları oturumsuz açılmaz', path: '/api/v1/platform/tenants', platformHost: true, expect: [401] },
+  { id: 'platform-host', name: 'Süper Admin uçları başka adresten görünmez', path: '/api/v1/platform/tenants', expect: [404] },
   { id: 'realtime-hub', name: 'Canlı bağlantı oturumsuz kurulmaz', method: 'POST', path: '/hubs/events/negotiate?negotiateVersion=1', expect: [401] },
 ];
 
@@ -56,7 +57,8 @@ export async function runSmoke(options = {}) {
   const failures = [];
 
   for (const check of API_CHECKS) {
-    const response = await send({ ...check, url: `${baseUrl}${check.path}` });
+    const host = check.platformHost && process.env.BASE_DOMAIN ? { Host: `platform.${process.env.BASE_DOMAIN}` } : {};
+    const response = await send({ ...check, headers: { ...check.headers, ...host }, url: `${baseUrl}${check.path}` });
     if (check.expect.includes(response.status)) logStep('SMOKE', 'PASS', `${check.name} (${response.status})`);
     else failures.push(`${check.id}: expected ${check.expect.join('/')}, got ${response.status}${response.error ? ` (${response.error})` : ''}`);
   }

@@ -79,6 +79,11 @@ public class UserMembershipConfiguration : IEntityTypeConfiguration<UserMembersh
         builder.HasIndex(m => new { m.TenantId, m.BranchId })
             .HasDatabaseName("ix_memberships_tenant_branch");
 
+        // Bir kişinin aynı kapsamda tek etkin üyeliği olur; ikincisi, kapatıldı sanılan erişimi açık bırakırdı.
+        builder.HasIndex(m => new { m.TenantId, m.UserId, m.BranchId })
+            .IsUnique().HasFilter("is_active").AreNullsDistinct(false)
+            .HasDatabaseName("ux_memberships_active_scope");
+
         // Foreign key to Tenant
         builder.HasOne<Tenant>()
             .WithMany()

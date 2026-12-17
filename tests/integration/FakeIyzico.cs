@@ -36,6 +36,9 @@ internal sealed class FakeIyzico : HttpMessageHandler
 
     public List<string> Calls { get; } = [];
 
+    /// <summary>Geçerli API anahtarı. Değişince eskisi artık kabul edilmez.</summary>
+    public string ActiveKey { get; set; } = ApiKey;
+
     /// <summary>Yol → davranış: "reject", "lose-request" (işlenmez, yanıt yok) veya "lose-response" (işlenir, yanıt yok).</summary>
     public Dictionary<string, string> Faults { get; } = [];
 
@@ -130,12 +133,12 @@ internal sealed class FakeIyzico : HttpMessageHandler
         };
     }
 
-    private static bool IsAuthorized(HttpRequestMessage request, string path, string body)
+    private bool IsAuthorized(HttpRequestMessage request, string path, string body)
     {
         var header = request.Headers.GetValues("Authorization").Single();
         if (!header.StartsWith("IYZWSv2 ", StringComparison.Ordinal)) return false;
         var parts = Encoding.UTF8.GetString(Convert.FromBase64String(header["IYZWSv2 ".Length..])).Split('&').Select(p => p.Split(':', 2)).ToDictionary(p => p[0], p => p[1]);
-        return parts["apiKey"] == ApiKey && parts["signature"] == Hash(parts["randomKey"] + path + body);
+        return parts["apiKey"] == ActiveKey && parts["signature"] == Hash(parts["randomKey"] + path + body);
     }
 
     private static string Sign(params string[] values) => Hash(string.Join(":", values));

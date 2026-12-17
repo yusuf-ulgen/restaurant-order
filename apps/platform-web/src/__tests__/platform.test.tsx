@@ -31,7 +31,7 @@ const health: PlatformHealthDto = {
 
 function mockApi(respond: Responder = () => undefined): Call[] {
   const calls: Call[] = [];
-  vi.spyOn(contracts, 'fetchWithCsrf').mockImplementation(async (input, init) => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const call = { method: init?.method ?? 'GET', url: String(input).replace('/api/v1', ''), body: init?.body ? JSON.parse(String(init.body)) : undefined, headers: new Headers(init?.headers) };
     calls.push(call);
     const custom = respond(call);
@@ -50,7 +50,10 @@ const openView = async (name: string) => fireEvent.click((await screen.findAllBy
 const change = (label: string | RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 describe('Platform Web', () => {
-  beforeEach(() => vi.restoreAllMocks());
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    contracts.enableSessionRefresh();
+  });
   afterEach(cleanup);
 
   describe('session', () => {

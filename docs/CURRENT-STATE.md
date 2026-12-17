@@ -1,22 +1,23 @@
 # Güncel Durum ve Devir Notu
 
-Güncelleme: 2026-12-17 (Faz 17 üretime çıkış hazırlığı). Devam ederken Git/GitHub üzerinden yenileyin; eski faz takiplerini silmeyin veya yeniden yazmayın.
+Güncelleme: 2026-12-17 (canlı öncesi denetim düzeltmeleri). Devam ederken Git/GitHub üzerinden yenileyin; eski faz takiplerini silmeyin veya yeniden yazmayın.
 
 ## Ürün Tabanı ve Birleşen Çalışmalar
 
 - Faz 0–16 `main` dalındadır; tümü PR ile birleşti (son: [PR #41](https://github.com/yusuf-ulgen/restaurant-order/pull/41), `95ab677`). Takip belgeleri: [Faz 6](./PHASE-6-TRACKER.md), [Faz 7](./PHASE-7-TRACKER.md), [Faz 8](./PHASE-8-TRACKER.md), [Faz 9](./PHASE-9-TRACKER.md), [Faz 10](./PHASE-10-TRACKER.md), [Faz 11](./PHASE-11-TRACKER.md), [Faz 12](./PHASE-12-TRACKER.md), [Faz 13](./PHASE-13-TRACKER.md), [Faz 14](./PHASE-14-TRACKER.md), [Faz 15](./PHASE-15-TRACKER.md), [Faz 16](./PHASE-16-TRACKER.md).
-- Faz 17 (Üretime çıkış hazırlığı): [Issue #42](https://github.com/yusuf-ulgen/restaurant-order/issues/42), dal `feat/phase-17-production-readiness`, [takip belgesi](./PHASE-17-TRACKER.md).
-- Bu belge Faz 17 PR'ı ile birlikte birleşir. `main` üzerinde okunuyorsa Faz 17 tam yeşil CI ile birleşmiştir; dal üzerinde okunuyorsa birleştirme henüz yapılmamış olabilir.
+- Faz 17 (Üretime çıkış hazırlığı): [PR #43](https://github.com/yusuf-ulgen/restaurant-order/pull/43) ile birleşti (`bc2e38e`), [takip belgesi](./PHASE-17-TRACKER.md).
+- Canlı öncesi denetim düzeltmeleri: dal `fix/pre-launch-security`, [denetim kaydı](./PRE-LAUNCH-AUDIT.md).
+- `main` üzerinde okunuyorsa denetim düzeltmeleri birleşmiştir; dal üzerinde okunuyorsa birleştirme henüz yapılmamış olabilir.
 - **Sistem henüz canlıda değildir.** Planlı fazların kodu tamamdır; kalanlar [canlıya çıkış listesindedir](./PHASE-17-TRACKER.md#5-canlıya-çıkış-listesi).
 
-## Ortam ve Doğrulama Kanıtları (yerel, 2026-12-17, Faz 17)
+## Ortam ve Doğrulama Kanıtları (yerel, 2026-12-17, canlı öncesi denetim)
 
 Windows 11; entegrasyon için Testcontainers, E2E için geçici PostgreSQL 16 ve Redis 7 kapsayıcıları.
 
-- `pnpm test:unit:backend`: 1954 / 1954. `pnpm test:integration`: 483 / 483. `pnpm test:architecture`: 10 / 10.
-- `pnpm test:unit:frontend`: 797 / 797 (UI 209, operations-web 129, customer-web 265, admin-web 172, platform-web 22).
+- `pnpm test:unit:backend`: 1955 / 1955. `pnpm test:integration`: 494 / 494. `pnpm test:architecture`: 10 / 10.
+- `pnpm test:unit:frontend`: 808 / 808 (UI 217, operations-web 131, customer-web 266, admin-web 172, platform-web 22).
 - `pnpm test:e2e`: 42 / 42 (`--workers=1`, sistemdeki Edge kanalı).
-- `pnpm test:coverage`: `RestaurantOrder.Api` satır %90,64 / dal %81,59 / metot %93,54; frontend beş paket eşiklerin üstünde.
+- `pnpm test:coverage`: `RestaurantOrder.Api` satır %90,70 / dal %81,87 / metot %93,60; frontend beş paket eşiklerin üstünde.
 - `pnpm lint`: 0 hata, 16 uyarı. `pnpm typecheck` ve `pnpm build:frontend`: başarılı. Migrasyon, dosya boyutu, belge ve gizli bilgi denetimleri geçti.
 - `pnpm rehearsal`: üretim kurulumu, trafik altında yayın, geri alma, yedekten dönüş ve yük ölçümü geçti.
 - **Denenmeyenler:** gerçek sunucu, gerçek alan adı ve Let's Encrypt, gerçek e-posta sağlayıcısı, imaj yayınlama iş akışı, gerçek iyzico, gerçek termal yazıcı.

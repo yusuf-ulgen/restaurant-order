@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRealtimeEvents } from '../useRealtimeEvents.js';
 
-const hub = vi.hoisted(() => ({ handlers: new Map<string, (value: string) => void>() }));
+const hub = vi.hoisted(() => ({ handlers: new Map<string, (value: string) => void>(), starts: 0 }));
 vi.mock('@microsoft/signalr', () => ({
   LogLevel: { None: 0 }, HubConnectionState: { Disconnected: 'Disconnected' },
   NullLogger: { instance: {} }, DefaultHttpClient: class { send = vi.fn(); },
@@ -13,7 +13,7 @@ vi.mock('@microsoft/signalr', () => ({
     build() { return {
       on: (key: string, handler: (value: string) => void) => hub.handlers.set(key, handler),
       onreconnecting: vi.fn(), onreconnected: vi.fn(), onclose: vi.fn(),
-      start: async () => {}, stop: async () => {},
+      start: async () => { hub.starts++; }, stop: async () => {},
     }; }
   },
 }));
@@ -66,5 +66,30 @@ describe('HTTP cursor recovery', () => {
     expect(onEvent).not.toHaveBeenCalled();
     await act(async () => { await result.current.catchUpSync(); });
     expect(fetchMock.mock.calls.at(-1)?.[0]).toContain('since_sequence=0');
+  });
+});
+
+describe('expired access', () => {
+  beforeEach(() => { hub.handlers.clear(); hub.starts = 0; vi.restoreAllMocks(); vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(0))); });
+
+  it('reconnects with the renewed session instead of locking the screen', async () => {
+    const onSessionClosed = vi.fn();
+    const refreshSession = vi.fn().mockResolvedValue(true);
+    const { result } = renderHook(() => useRealtimeEvents({ onSessionClosed, refreshSession }));
+    await act(async () => {});
+    await act(async () => { hub.handlers.get('TokenExpired')!(''); });
+    expect(refreshSession).toHaveBeenCalledOnce();
+    expect(onSessionClosed).not.toHaveBeenCalled();
+    expect(hub.starts).toBe(2);
+    expect(result.current.status).toBe('connected');
+  });
+
+  it.each([['cannot be renewed', vi.fn().mockResolvedValue(false)], ['has no renewal (customer)', undefined]])('closes when the session %s', async (_name, refreshSession) => {
+    const onSessionClosed = vi.fn();
+    const { result } = renderHook(() => useRealtimeEvents({ onSessionClosed, refreshSession }));
+    await act(async () => {});
+    await act(async () => { hub.handlers.get('TokenExpired')!(''); });
+    expect(onSessionClosed).toHaveBeenCalledOnce();
+    expect(result.current.status).toBe('session_closed');
   });
 });

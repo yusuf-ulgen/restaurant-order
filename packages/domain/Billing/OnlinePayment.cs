@@ -84,6 +84,9 @@ public sealed class OnlinePayment
     /// <summary>Para çekilmiş veya çekilebilir durumda mı?</summary>
     public bool IsAwaitingResult => Status is OnlinePaymentStatus.Pending or OnlinePaymentStatus.Abandoned or OnlinePaymentStatus.Failed && NextCheckAtUtc.HasValue;
 
+    /// <summary>Para çekilmiş olabilir ama sonuç kesinleşmedi: yönetici listesinde sorun olarak görünür ve izlenmeye devam eder.</summary>
+    public bool HasChargeEvidence => IsAwaitingResult && FailureCode is ("SIGNATURE_INVALID" or "RESULT_MISMATCH" or "FRAUD_REVIEW");
+
     private OnlinePayment()
     {
     }
@@ -140,6 +143,15 @@ public sealed class OnlinePayment
     {
         if (!IsAwaitingResult) return;
         CheckCount++;
+
+        // Para çekildiğine dair iz varsa belirsiz bir yanıt denemeyi kapatamaz; yalnızca ödeme veya kesin ret kapatır.
+        if (HasChargeEvidence && !isDeclined)
+        {
+            NextCheckAtUtc = nowUtc + TimeSpan.FromHours(1);
+            Touch();
+            return;
+        }
+
         FailureCode = Truncate(code);
         if (isDeclined && Status == OnlinePaymentStatus.Pending) Status = OnlinePaymentStatus.Failed;
         NextCheckAtUtc = nowUtc + (nowUtc - CreatedAtUtc < TimeSpan.FromMinutes(10) ? TimeSpan.FromSeconds(30) : TimeSpan.FromMinutes(2));
@@ -148,7 +160,7 @@ public sealed class OnlinePayment
     }
 
     /// <summary>
-    /// Sağlayıcı yanıtı doğrulanamadı (imza veya tutar). Para çekilmiş olabileceği için deneme hiçbir zaman
+    /// Sağlayıcı yanıtı doğrulanamadı (imza veya tutar) ya da ödeme incelemede. Para çekilmiş olabileceği için deneme hiçbir zaman
     /// kendiliğinden kapanmaz; yönetici listesinde sorun olarak görünür.
     /// </summary>
     public void RecordUnverifiable(string code, DateTimeOffset nowUtc)

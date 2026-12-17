@@ -82,7 +82,6 @@ public sealed class StaffPinAuthService : IStaffPinAuthService
         string userEmail = string.Empty;
         int userSecurityVersion = 1;
         int userStatus = (int)UserStatus.Active;
-        DateTimeOffset? lockoutEnd = null;
 
         if (command.UserId.HasValue)
         {
@@ -93,7 +92,6 @@ public sealed class StaffPinAuthService : IStaffPinAuthService
                 userEmail = userSummary.Email;
                 userSecurityVersion = userSummary.SecurityVersion;
                 userStatus = userSummary.Status;
-                lockoutEnd = userSummary.LockoutEndUtc;
             }
         }
         else if (!string.IsNullOrWhiteSpace(command.Email))
@@ -106,7 +104,6 @@ public sealed class StaffPinAuthService : IStaffPinAuthService
                 userEmail = lookup.NormalizedEmail;
                 userSecurityVersion = lookup.SecurityVersion;
                 userStatus = lookup.Status;
-                lockoutEnd = lookup.LockoutEndUtc;
             }
         }
 
@@ -119,7 +116,8 @@ public sealed class StaffPinAuthService : IStaffPinAuthService
             }
         }
 
-        if (effectiveUserId == Guid.Empty || userStatus != (int)UserStatus.Active || (lockoutEnd.HasValue && lockoutEnd.Value > now))
+        // Parola kilidi PIN'i durdurmaz: e-postayı bilen biri yanlış parola deneyerek personeli işten alıkoyamaz. PIN'in kendi sınırı vardır.
+        if (effectiveUserId == Guid.Empty || userStatus != (int)UserStatus.Active)
         {
             await _rateLimiter.RecordFailedAttemptAsync(command.TerminalId, null, ct);
             if (effectiveUserId != Guid.Empty)
@@ -196,6 +194,8 @@ public sealed class StaffPinAuthService : IStaffPinAuthService
         // Success: Reset rate limiter and pin attempts
         pinCred.RecordSuccessfulAttempt(now);
         await _rateLimiter.ResetAttemptsAsync(command.TerminalId, effectiveUserId, ct);
+        // Cihaz sayacı art arda hataları ölçer; farklı kişilerin arada yaptığı yazım hataları bütün şubeyi kilitlememelidir.
+        await _rateLimiter.ResetAttemptsAsync(command.TerminalId, null, ct);
 
         // Step 7: Create session
         var sessionLifetime = TimeSpan.FromHours(8);

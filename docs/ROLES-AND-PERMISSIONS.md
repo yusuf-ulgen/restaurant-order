@@ -92,3 +92,5 @@ Kimlik doğrulama sütunu başlangıç önerisini korur; uygulanmış güvenilir
 8. **Özellik bayrağı yetki değildir:** `order_acceptance`, `service_charge` gibi bayraklar işlevi değiştirir; RBAC vermez veya aşmaz. `branch.configuration.manage` olmadan bayrak değeri ne olursa olsun yapılandırma değiştirilemez.
 9. **Şube kapsamı:** BranchManager'ın `O` yönetim yetkileri atanmış şubeyle sınırlıdır. Başka şubenin yapılandırması, alanları, istasyonları veya saatleri için okuma/değiştirme `403 Forbidden` döndürür.
 10. **Müşteri servis talepleri:** Müşteri servis çağrısı oluşturma (`service.request.create`) ve iptal etme (`service.request.cancel`) hakları yalnızca müşterinin kendi etkin masa oturumuyla (`O`) sınırlıdır. Personel servis çağrısı kabul ve tamamlama yetkileri sonraki operasyon fazında etkinleştirilecektir.
+11. **Üst düzeydeki kişi:** Kimse, işletmenin başka bir yerinde kendi düzeyinde veya üstünde rolü olan kişiyi davet edemez ve PIN'ini belirleyemez. Başka şubenin müdürünü yalnızca restoran yöneticisi ekler.
+12. **Masa QR anahtarı:** Kalıcı anahtarı yalnızca `branch.tables.manage` yetkisi okur.
