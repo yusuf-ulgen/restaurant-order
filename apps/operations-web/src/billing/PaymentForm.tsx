@@ -129,7 +129,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ bill, methods, isBusy,
       )}
 
       {bill.tipsEnabled && (
-        <fieldset style={{ border: '1px solid #d1d5db', borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <fieldset style={{ border: '1px solid var(--ro-color-border-strong)', borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <legend>Bahşiş</legend>
           <div style={row}>
             {[0, ...TIP_PERCENTAGES].map((p) => {
@@ -175,7 +175,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ bill, methods, isBusy,
       )}
       {tenderedAmount != null && tenderedAmount >= due && <p style={{ margin: 0 }}>Para üstü: <strong>{money(tenderedAmount - due)}</strong></p>}
 
-      {error && <p role="alert" style={{ margin: 0, color: '#b91c1c' }}>{error}</p>}
+      {error && <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>{error}</p>}
       <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy || !method} style={{ minHeight: '48px' }}>
         {money(due)} tahsil edildi olarak kaydet
       </Button>

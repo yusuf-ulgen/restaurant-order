@@ -263,7 +263,7 @@ export const FeatureFlagsView: React.FC<FeatureFlagsViewProps> = ({ onCancel }) 
 
       {successMessage && (
         <Card padding="sm">
-          <div data-testid="feature-success" style={{ color: 'var(--ro-color-success, #10b981)', fontSize: 'var(--ro-font-size-sm)' }}>
+          <div data-testid="feature-success" style={{ color: 'var(--ro-color-success)', fontSize: 'var(--ro-font-size-sm)' }}>
             {successMessage}
           </div>
         </Card>

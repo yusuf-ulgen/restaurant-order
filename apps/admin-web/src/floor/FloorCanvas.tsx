@@ -208,7 +208,7 @@ export const FloorCanvas: React.FC<FloorCanvasProps> = ({
               size="sm"
               onClick={handleDiscardChanges}
               disabled={isSaving}
-              style={{ color: '#ffffff', borderColor: '#757575' }}
+              style={{ color: '#ffffff', borderColor: '#ffffff' }}
             >
               Geri Al
             </Button>
@@ -239,10 +239,10 @@ export const FloorCanvas: React.FC<FloorCanvasProps> = ({
           aria-label="Masa yerleşim planı"
           data-testid="floor-canvas-svg"
         >
-          {/* Subtle Grid Lines */}
+          {/* Izgara */}
           <defs>
             <pattern id="floor-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e0e0e0" strokeWidth="0.8" />
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#efd3ac" strokeWidth="0.8" />
             </pattern>
           </defs>
           <rect width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="url(#floor-grid)" />
@@ -254,19 +254,19 @@ export const FloorCanvas: React.FC<FloorCanvasProps> = ({
             const activeSession = statusEntry?.activeSession;
             const sessionStatus = activeSession?.status;
 
-            let badgeFill = '#e0e0e0';
+            let badgeFill = '#bfe5c8';
             let badgeText = 'Boş';
             if (!table.isActive) {
-              badgeFill = '#9e9e9e';
+              badgeFill = '#cfc6ba';
               badgeText = 'Pasif';
             } else if (sessionStatus === 'Open') {
-              badgeFill = '#b0bec5';
+              badgeFill = '#b9e1ea';
               badgeText = 'Açık';
             } else if (sessionStatus === 'Active') {
-              badgeFill = '#212121';
+              badgeFill = '#1f6f4a';
               badgeText = 'Aktif';
             } else if (sessionStatus === 'BillRequested') {
-              badgeFill = '#616161';
+              badgeFill = '#ffcf6b';
               badgeText = 'Hesap';
             }
 
@@ -331,7 +331,7 @@ export const FloorCanvas: React.FC<FloorCanvasProps> = ({
                 <text
                   x={cx}
                   y={cy + 26}
-                  fill={sessionStatus === 'Active' ? '#ffffff' : '#111111'}
+                  fill={sessionStatus === 'Active' ? '#ffffff' : '#2e1710'}
                   className="table-badge-text"
                 >
                   {badgeText}

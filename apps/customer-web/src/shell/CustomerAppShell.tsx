@@ -4,6 +4,7 @@ import {
   Badge,
   EmptyState,
   AppShell,
+  Storefront,
 } from '@restaurant-order/ui';
 import type { QrExchangeResponse, RuntimeMenuReadModel } from '@restaurant-order/contracts';
 import { useCustomerSession } from '../session/CustomerSessionContext';
@@ -95,9 +96,61 @@ export const CustomerAppShell: React.FC<CustomerAppShellProps> = ({
 
   const isSessionActive = !isArrivingByQr && (status === 'active' || Boolean(welcomeSession));
 
+  const content = isResolvingSession ? (
+    <SessionLoadingView message="Masa oturumu hazırlanıyor..." />
+  ) : exchangeError ? (
+    <SessionErrorView
+      message={exchangeError.message}
+      retryAfterSeconds={exchangeError.retryAfterSeconds}
+      onRetry={() => {
+        setExchangeError(null);
+        refreshSession();
+      }}
+    />
+  ) : isQrRoute ? (
+    <TableWelcomeView
+      initialToken={token}
+      onSessionReady={handleSessionReady}
+    />
+  ) : status === 'bootstrapping' ? (
+    <SessionLoadingView message="Mevcut oturum doğrulanıyor..." />
+  ) : status === 'loading' ? (
+    <SessionLoadingView message="Yükleniyor..." />
+  ) : status === 'error' ? (
+    <SessionErrorView
+      message={error?.message}
+      retryAfterSeconds={error?.retryAfterSeconds}
+      onRetry={retry}
+    />
+  ) : status === 'expired' ? (
+    <ExpiredSessionView onScanNewQr={resetToUnauthenticated} />
+  ) : status === 'unauthenticated' ? (
+    !hasActiveSession ? (
+      <Card padding="md">
+        <EmptyState
+          title="Aktif Sipariş Bulunmuyor"
+          description="Masada henüz aktif bir siparişiniz bulunmamaktadır. Menü ve sipariş özellikleri Faz 7 ve Faz 8 kapsamında etkinleşecektir."
+        />
+      </Card>
+    ) : (
+      <UnauthenticatedQrView />
+    )
+  ) : status === 'active' && session ? (
+    <ActiveSessionView
+      session={session}
+      onLeaveSession={clearSession}
+      initialTab={initialTab}
+      initialMenuData={initialMenuData}
+    />
+  ) : (
+    <UnauthenticatedQrView />
+  );
+
   return (
     <AppShell
       variant="customer"
+      maxWidth={isSessionActive ? 'md' : 'full'}
+      contentPadding={isSessionActive ? 'md' : 'none'}
       header={{
         title: <h1 className="title">Restoran Sipariş</h1>,
         subtitle: <p className="subtitle">{headerSubtitle}</p>,
@@ -113,55 +166,7 @@ export const CustomerAppShell: React.FC<CustomerAppShellProps> = ({
       }}
     >
       {children}
-      {isResolvingSession ? (
-        <SessionLoadingView message="Masa oturumu hazırlanıyor..." />
-      ) : exchangeError ? (
-        <SessionErrorView
-          message={exchangeError.message}
-          retryAfterSeconds={exchangeError.retryAfterSeconds}
-          onRetry={() => {
-            setExchangeError(null);
-            refreshSession();
-          }}
-        />
-      ) : isQrRoute ? (
-        <TableWelcomeView
-          initialToken={token}
-          onSessionReady={handleSessionReady}
-        />
-      ) : status === 'bootstrapping' ? (
-        <SessionLoadingView message="Mevcut oturum doğrulanıyor..." />
-      ) : status === 'loading' ? (
-        <SessionLoadingView message="Yükleniyor..." />
-      ) : status === 'error' ? (
-        <SessionErrorView
-          message={error?.message}
-          retryAfterSeconds={error?.retryAfterSeconds}
-          onRetry={retry}
-        />
-      ) : status === 'expired' ? (
-        <ExpiredSessionView onScanNewQr={resetToUnauthenticated} />
-      ) : status === 'unauthenticated' ? (
-        !hasActiveSession ? (
-          <Card padding="md">
-            <EmptyState
-              title="Aktif Sipariş Bulunmuyor"
-              description="Masada henüz aktif bir siparişiniz bulunmamaktadır. Menü ve sipariş özellikleri Faz 7 ve Faz 8 kapsamında etkinleşecektir."
-            />
-          </Card>
-        ) : (
-          <UnauthenticatedQrView />
-        )
-      ) : status === 'active' && session ? (
-        <ActiveSessionView
-          session={session}
-          onLeaveSession={clearSession}
-          initialTab={initialTab}
-          initialMenuData={initialMenuData}
-        />
-      ) : (
-        <UnauthenticatedQrView />
-      )}
+      {isSessionActive ? content : <Storefront isFullScreen={false}>{content}</Storefront>}
     </AppShell>
   );
 };

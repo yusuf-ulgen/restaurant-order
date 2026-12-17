@@ -78,13 +78,13 @@ export const KdsView: React.FC<KdsViewProps> = ({ onExit }) => {
         </div>
 
         {board.isStale && (
-          <div role="status" style={{ padding: '10px 14px', backgroundColor: '#fffbeb', border: '2px solid #f59e0b', borderRadius: '8px', color: '#78350f' }}>
+          <div role="status" style={{ padding: '10px 14px', backgroundColor: 'var(--ro-color-warning-subtle)', border: '2px solid var(--ro-color-warning)', borderRadius: '8px', color: 'var(--ro-color-warning-text)' }}>
             ⚠️ Sunucuya ulaşılamıyor. Fişler güncel olmayabilir.{' '}
             <Button variant="outline" size="sm" onClick={() => void board.reload()}>Yenile</Button>
           </div>
         )}
         {board.error && (
-          <div role="alert" style={{ padding: '10px 14px', backgroundColor: '#fee2e2', border: '1px solid #f87171', borderRadius: '8px', color: '#7f1d1d' }}>
+          <div role="alert" style={{ padding: '10px 14px', backgroundColor: 'var(--ro-color-error-subtle)', border: '1px solid var(--ro-color-error-border)', borderRadius: '8px', color: 'var(--ro-color-error-text)' }}>
             {board.error}{' '}
             <Button variant="outline" size="sm" onClick={board.clearError}>Kapat</Button>
           </div>

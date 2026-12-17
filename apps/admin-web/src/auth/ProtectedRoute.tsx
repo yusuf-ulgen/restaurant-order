@@ -1,5 +1,5 @@
 import React from 'react';
-import { Spinner } from '@restaurant-order/ui';
+import { ShopCard, Spinner, Storefront } from '@restaurant-order/ui';
 import { useAuth } from './AuthContext';
 import { LoginForm } from './LoginForm';
 
@@ -25,12 +25,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
 
   if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', padding: '1rem' }}>
-        <div role="alert" style={{ textAlign: 'center', maxWidth: '400px' }}>
-          <h2>Yetkisiz Erişim</h2>
-          <p>Bu sayfayı görüntülemek için gerekli yetkilere sahip değilsiniz.</p>
-        </div>
-      </div>
+      <Storefront>
+        <ShopCard sign="⛔">
+          <div role="alert" style={{ textAlign: 'center' }}>
+            <h2 style={{ marginTop: 0 }}>Yetkisiz Erişim</h2>
+            <p style={{ marginBottom: 0 }}>Bu sayfayı görüntülemek için gerekli yetkilere sahip değilsiniz.</p>
+          </div>
+        </ShopCard>
+      </Storefront>
     );
   }
 

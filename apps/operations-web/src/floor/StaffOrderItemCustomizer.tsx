@@ -177,8 +177,8 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
     >
       <div
         style={{
-          backgroundColor: 'var(--ro-color-surface, #ffffff)',
-          color: 'var(--ro-color-text, #111827)',
+          backgroundColor: 'var(--ro-color-surface)',
+          color: 'var(--ro-color-text)',
           width: '100%',
           maxWidth: '560px',
           maxHeight: '90vh',
@@ -190,12 +190,12 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
           overflow: 'hidden',
         }}
       >
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--ro-color-border, #e5e7eb)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--ro-color-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
             <h3 id="item-customizer-title" style={{ margin: 0, fontSize: '18px', fontWeight: 600 }}>{item.name}</h3>
-            <span style={{ fontSize: '14px', color: 'var(--ro-color-text-muted, #6b7280)' }}>₺{(priceResult.unitPriceMinorUnits / 100).toFixed(2)}</span>
+            <span style={{ fontSize: '14px', color: 'var(--ro-color-text-muted)' }}>₺{(priceResult.unitPriceMinorUnits / 100).toFixed(2)}</span>
           </div>
-          <button type="button" onClick={onCancel} aria-label="Kapat" style={{ background: 'transparent', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--ro-color-text-muted, #6b7280)', padding: '4px 8px' }}>✕</button>
+          <button type="button" onClick={onCancel} aria-label="Kapat" style={{ background: 'transparent', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--ro-color-text-muted)', padding: '4px 8px' }}>✕</button>
         </div>
 
         <div style={{ padding: '20px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -219,9 +219,9 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
                       style={{
                         padding: '8px 14px',
                         borderRadius: '8px',
-                        border: isSelected ? '2px solid var(--ro-color-primary, #2563eb)' : '1px solid var(--ro-color-border, #e5e7eb)',
-                        backgroundColor: isSelected ? 'var(--ro-color-primary-subtle, #eff6ff)' : 'transparent',
-                        color: isSelected ? 'var(--ro-color-primary, #2563eb)' : 'inherit',
+                        border: isSelected ? '2px solid var(--ro-color-primary)' : '1px solid var(--ro-color-border)',
+                        backgroundColor: isSelected ? 'var(--ro-color-primary-subtle)' : 'transparent',
+                        color: isSelected ? 'var(--ro-color-primary)' : 'inherit',
                         opacity: isAvailable ? 1 : 0.4,
                         cursor: isAvailable ? 'pointer' : 'not-allowed',
                         fontWeight: isSelected ? 600 : 400,
@@ -235,7 +235,7 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
                 })}
               </div>
               {validationErrors.variant && (
-                <div style={{ color: 'var(--ro-color-error, #dc2626)', fontSize: '12px', marginTop: '4px' }}>{validationErrors.variant}</div>
+                <div style={{ color: 'var(--ro-color-error)', fontSize: '12px', marginTop: '4px' }}>{validationErrors.variant}</div>
               )}
             </div>
           )}
@@ -247,10 +247,10 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
             const error = validationErrors[group.id];
 
             return (
-              <div key={group.id} style={{ borderTop: '1px solid var(--ro-color-border, #e5e7eb)', paddingTop: '12px' }}>
+              <div key={group.id} style={{ borderTop: '1px solid var(--ro-color-border)', paddingTop: '12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                   <span style={{ fontWeight: 600, fontSize: '14px' }}>{group.name}</span>
-                  <span style={{ fontSize: '12px', color: 'var(--ro-color-text-muted, #6b7280)' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--ro-color-text-muted)' }}>
                     {group.minSelections > 0 ? `Zorunlu (Min: ${group.minSelections}, Max: ${group.maxSelections})` : `İsteğe bağlı (Max: ${group.maxSelections})`}
                   </span>
                 </div>
@@ -266,7 +266,7 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
                           justifyContent: 'space-between',
                           padding: '8px 12px',
                           borderRadius: '6px',
-                          backgroundColor: isChecked ? 'var(--ro-color-primary-subtle, #eff6ff)' : 'transparent',
+                          backgroundColor: isChecked ? 'var(--ro-color-primary-subtle)' : 'transparent',
                           cursor: 'pointer',
                           fontSize: '13px',
                         }}
@@ -281,7 +281,7 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
                           <span>{opt.name}</span>
                         </div>
                         {opt.priceDeltaMinorUnits > 0 && (
-                          <span style={{ color: 'var(--ro-color-text-muted, #6b7280)', fontSize: '12px' }}>
+                          <span style={{ color: 'var(--ro-color-text-muted)', fontSize: '12px' }}>
                             +₺{(opt.priceDeltaMinorUnits / 100).toFixed(2)}
                           </span>
                         )}
@@ -290,7 +290,7 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
                   })}
                 </div>
                 {error && (
-                  <div style={{ color: 'var(--ro-color-error, #dc2626)', fontSize: '12px', marginTop: '4px' }}>
+                  <div style={{ color: 'var(--ro-color-error)', fontSize: '12px', marginTop: '4px' }}>
                     {error}
                   </div>
                 )}
@@ -299,7 +299,7 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
           })}
 
           {/* Customer Note */}
-          <div style={{ borderTop: '1px solid var(--ro-color-border, #e5e7eb)', paddingTop: '12px' }}>
+          <div style={{ borderTop: '1px solid var(--ro-color-border)', paddingTop: '12px' }}>
             <label htmlFor="customer-note-input" style={{ display: 'block', fontWeight: 600, marginBottom: '6px', fontSize: '14px' }}>
               Müşteri / Garson Notu (isteğe bağlı):
             </label>
@@ -314,7 +314,7 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
                 width: '100%',
                 padding: '8px 12px',
                 borderRadius: '8px',
-                border: '1px solid var(--ro-color-border, #e5e7eb)',
+                border: '1px solid var(--ro-color-border)',
                 fontSize: '13px',
                 boxSizing: 'border-box',
               }}
@@ -327,7 +327,7 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              borderTop: '1px solid var(--ro-color-border, #e5e7eb)',
+              borderTop: '1px solid var(--ro-color-border)',
               paddingTop: '14px',
             }}
           >
@@ -342,7 +342,7 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
                   width: '36px',
                   height: '36px',
                   borderRadius: '50%',
-                  border: '1px solid var(--ro-color-border, #e5e7eb)',
+                  border: '1px solid var(--ro-color-border)',
                   backgroundColor: 'transparent',
                   cursor: quantity > 1 ? 'pointer' : 'not-allowed',
                   fontSize: '18px',
@@ -363,7 +363,7 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
                   width: '36px',
                   height: '36px',
                   borderRadius: '50%',
-                  border: '1px solid var(--ro-color-border, #e5e7eb)',
+                  border: '1px solid var(--ro-color-border)',
                   backgroundColor: 'transparent',
                   cursor: quantity < 99 ? 'pointer' : 'not-allowed',
                   fontSize: '18px',
@@ -380,7 +380,7 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
         <div
           style={{
             padding: '16px 20px',
-            borderTop: '1px solid var(--ro-color-border, #e5e7eb)',
+            borderTop: '1px solid var(--ro-color-border)',
             display: 'flex',
             gap: '12px',
           }}
@@ -392,7 +392,7 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
               flex: 1,
               padding: '10px',
               borderRadius: '8px',
-              border: '1px solid var(--ro-color-border, #e5e7eb)',
+              border: '1px solid var(--ro-color-border)',
               backgroundColor: 'transparent',
               fontWeight: 500,
               cursor: 'pointer',
@@ -408,7 +408,7 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
               padding: '10px',
               borderRadius: '8px',
               border: 'none',
-              backgroundColor: 'var(--ro-color-primary, #2563eb)',
+              backgroundColor: 'var(--ro-color-primary)',
               color: '#ffffff',
               fontWeight: 600,
               cursor: 'pointer',

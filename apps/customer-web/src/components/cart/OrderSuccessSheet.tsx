@@ -47,7 +47,7 @@ export const OrderSuccessSheet: React.FC<OrderSuccessSheetProps> = ({
         <div
           style={{
             padding: 'var(--ro-space-4)',
-            backgroundColor: 'var(--ro-color-surface-subtle, #f9fafb)',
+            backgroundColor: 'var(--ro-color-surface-subtle)',
             borderRadius: 'var(--ro-radius-md)',
             border: '1px solid var(--ro-color-border)',
             display: 'flex',
@@ -64,8 +64,8 @@ export const OrderSuccessSheet: React.FC<OrderSuccessSheetProps> = ({
               alignItems: 'center',
               padding: '4px 12px',
               borderRadius: 'var(--ro-radius-full)',
-              backgroundColor: '#dbeafe',
-              color: '#1e40af',
+              backgroundColor: 'var(--ro-color-info-subtle)',
+              color: 'var(--ro-color-info-text)',
               fontSize: 'var(--ro-font-size-xs)',
               fontWeight: 'var(--ro-font-weight-bold)',
             }}
@@ -121,7 +121,7 @@ export const OrderSuccessSheet: React.FC<OrderSuccessSheetProps> = ({
                 justifyContent: 'space-between',
                 fontSize: 'var(--ro-font-size-sm)',
                 padding: 'var(--ro-space-2) 0',
-                borderBottom: '1px solid var(--ro-color-border-subtle, #f3f4f6)',
+                borderBottom: '1px solid var(--ro-color-border-subtle)',
               }}
             >
               <div>

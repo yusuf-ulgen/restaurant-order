@@ -158,8 +158,8 @@ export const FloorPlanView: React.FC<FloorPlanViewProps> = ({
                   gap: '4px',
                   padding: '2px 8px',
                   borderRadius: '12px',
-                  backgroundColor: 'var(--ro-color-surface-hover, #f3f4f6)',
-                  border: `1px solid ${visual.color}40`,
+                  backgroundColor: `color-mix(in srgb, ${visual.color} 16%, #ffffff)`,
+                  border: `1px solid ${visual.color}`,
                 }}
               >
                 <span aria-hidden="true">{visual.icon}</span>
@@ -175,7 +175,7 @@ export const FloorPlanView: React.FC<FloorPlanViewProps> = ({
       {filteredTables.length === 0 ? (
         <Card padding="md" style={{ textAlign: 'center', minHeight: '180px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
           <p style={{ margin: 0, fontWeight: 600, fontSize: '1.1rem' }}>Eşleşen Masa Bulunamadı</p>
-          <p style={{ margin: '0.25rem 0 0', color: 'var(--ro-color-text-secondary, #6b7280)' }}>
+          <p style={{ margin: '0.25rem 0 0', color: 'var(--ro-color-text-secondary)' }}>
             Seçili alan veya arama filtresine uygun masa mevcut değil.
           </p>
         </Card>
@@ -186,7 +186,7 @@ export const FloorPlanView: React.FC<FloorPlanViewProps> = ({
           aria-label="Masa Listesi"
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(168px, 1fr))',
             gap: '0.75rem',
           }}
         >
@@ -202,6 +202,7 @@ export const FloorPlanView: React.FC<FloorPlanViewProps> = ({
                 onClick={() => onSelectTable(tableDto)}
                 disabled={isLoading}
                 aria-label={`${tableDto.table.tableNumber} - ${tableDto.table.name}, Durum: ${visual.label}, Kapasite: ${tableDto.table.capacity} kişi`}
+                className="ro-lift"
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
@@ -210,32 +211,29 @@ export const FloorPlanView: React.FC<FloorPlanViewProps> = ({
                   minHeight: '120px',
                   borderRadius: '10px',
                   border: isSelected
-                    ? '3px solid var(--ro-color-primary, #2563eb)'
+                    ? '3px solid var(--ro-color-primary)'
                     : `2px solid ${visual.color}`,
-                  backgroundColor: isSelected
-                    ? 'var(--ro-color-primary-subtle)'
-                    : 'var(--ro-color-surface)',
+                  backgroundColor: isSelected ? 'var(--ro-color-primary-subtle)' : `color-mix(in srgb, ${visual.color} 16%, #ffffff)`,
                   cursor: 'pointer',
                   textAlign: 'left',
                   boxShadow: isSelected
-                    ? '0 0 0 2px rgba(37, 99, 235, 0.2)'
-                    : '0 1px 3px rgba(0,0,0,0.05)',
+                    ? '0 0 0 3px var(--ro-color-primary-subtle)'
+                    : 'var(--ro-shadow-sm)',
                   transition: 'transform 0.1s ease, box-shadow 0.1s ease',
-                  outline: 'none',
                   minWidth: '44px',
                 }}
               >
                 {/* Üst Kısım: Masa No ve Rozetler */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%' }}>
                   <div>
-                    <span style={{ fontSize: '1.25rem', fontWeight: 700, lineHeight: 1.1 }}>
+                    <span style={{ fontSize: '1.5rem', fontWeight: 800, lineHeight: 1.1, fontFamily: 'var(--ro-font-display)' }}>
                       {tableDto.table.tableNumber}
                     </span>
                     <span
                       style={{
                         display: 'block',
                         fontSize: '0.75rem',
-                        color: 'var(--ro-color-text-secondary, #6b7280)',
+                        color: 'var(--ro-color-text-secondary)',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap',
@@ -252,7 +250,7 @@ export const FloorPlanView: React.FC<FloorPlanViewProps> = ({
                       <span
                         title={`${tableDto.activeServiceRequestsCount} bekleyen servis çağrısı`}
                         style={{
-                          backgroundColor: '#ef4444',
+                          backgroundColor: 'var(--ro-color-error)',
                           color: '#ffffff',
                           borderRadius: '10px',
                           padding: '1px 5px',
@@ -267,7 +265,7 @@ export const FloorPlanView: React.FC<FloorPlanViewProps> = ({
                       <span
                         title={`${tableDto.readyItemsCount} servise hazır ürün`}
                         style={{
-                          backgroundColor: '#8b5cf6',
+                          backgroundColor: '#8b4bc9',
                           color: '#ffffff',
                           borderRadius: '10px',
                           padding: '1px 5px',
@@ -282,12 +280,12 @@ export const FloorPlanView: React.FC<FloorPlanViewProps> = ({
                 </div>
 
                 {/* Alt Kısım: Durum Rozeti ve Kapasite */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-                  <Badge variant={visual.badgeVariant}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
+                  <Badge variant={visual.badgeVariant} style={{ whiteSpace: 'nowrap' }}>
                     <span aria-hidden="true" style={{ marginRight: '3px' }}>{visual.icon}</span>
                     {visual.label}
                   </Badge>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--ro-color-text-secondary, #6b7280)' }}>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--ro-color-text-secondary)' }}>
                     👥 {tableDto.table.capacity}
                   </span>
                 </div>
@@ -306,8 +304,8 @@ export const FloorPlanView: React.FC<FloorPlanViewProps> = ({
             height: '480px',
             overflow: 'auto',
             borderRadius: '8px',
-            border: '1px solid var(--ro-color-border, #e5e7eb)',
-            backgroundColor: '#f9fafb',
+            border: '1px solid var(--ro-color-border)',
+            backgroundColor: 'var(--ro-color-surface-subtle)',
             padding: '16px',
           }}
         >
@@ -336,30 +334,30 @@ export const FloorPlanView: React.FC<FloorPlanViewProps> = ({
                   height: `${height}px`,
                   borderRadius: isRound ? '50%' : '8px',
                   border: isSelected
-                    ? '3px solid var(--ro-color-primary, #2563eb)'
+                    ? '3px solid var(--ro-color-primary)'
                     : `2px solid ${visual.color}`,
-                  backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
+                  backgroundColor: isSelected ? 'var(--ro-color-primary-subtle)' : `color-mix(in srgb, ${visual.color} 18%, #ffffff)`,
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
                   padding: '4px',
-                  boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                  boxShadow: 'var(--ro-shadow-md)',
                   zIndex: isSelected ? 10 : 1,
                   minWidth: '44px',
                   minHeight: '44px',
                 }}
               >
                 <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{tableDto.table.tableNumber}</div>
-                <div style={{ fontSize: '0.7rem', color: visual.color, fontWeight: 600 }}>{visual.label}</div>
+                <div style={{ fontSize: '0.7rem', fontWeight: 700 }}>{visual.label}</div>
                 {(tableDto.activeServiceRequestsCount ?? 0) > 0 && (
-                  <span style={{ fontSize: '0.7rem', color: '#ef4444' }}>
+                  <span style={{ fontSize: '0.7rem', color: 'var(--ro-color-error)' }}>
                     🔔 {tableDto.activeServiceRequestsCount}
                   </span>
                 )}
                 {(tableDto.readyItemsCount ?? 0) > 0 && (
-                  <span style={{ fontSize: '0.7rem', color: '#8b5cf6' }}>
+                  <span style={{ fontSize: '0.7rem', color: '#8b4bc9' }}>
                     🍽️ {tableDto.readyItemsCount}
                   </span>
                 )}

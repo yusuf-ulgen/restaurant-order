@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { clearClientCookies, UserPrincipalDto } from '@restaurant-order/contracts';
-import { Button, Card, FormField, Input } from '@restaurant-order/ui';
+import { Button, FormField, Input, ShopCard, Storefront } from '@restaurant-order/ui';
 import { api, ApiError, SESSION_ENDED } from './api';
 import { ErrorText } from './Feedback';
 
@@ -61,16 +61,16 @@ export const SignInForm: React.FC<{ onSignIn: (email: string, password: string) 
   };
 
   return (
-    <main style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', padding: 'var(--ro-space-4)', boxSizing: 'border-box' }}>
-      <Card padding="lg" style={{ width: '100%', maxWidth: '420px' }}>
-        <h1 style={{ marginTop: 0, fontSize: '1.5rem' }}>Platform Yönetimi</h1>
+    <Storefront as="main">
+      <ShopCard sign="🏪">
+        <h1 style={{ margin: '0 0 var(--ro-space-5)', fontSize: '1.625rem', textAlign: 'center' }}>Platform Yönetimi</h1>
         <form onSubmit={handleSubmit}>
           <FormField id="email" label="E-posta" required><Input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></FormField>
           <FormField id="password" label="Parola" required><Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></FormField>
           {error && <ErrorText>{error}</ErrorText>}
           <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy} style={{ width: '100%', minHeight: '44px' }}>Giriş Yap</Button>
         </form>
-      </Card>
-    </main>
+      </ShopCard>
+    </Storefront>
   );
 };

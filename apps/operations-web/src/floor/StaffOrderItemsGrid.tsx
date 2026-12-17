@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { RuntimeMenuItem, RuntimeMenuCategory } from '@restaurant-order/contracts';
+import { getMenuVisual } from '@restaurant-order/ui';
 
 export interface StaffOrderItemsGridProps {
   categories: RuntimeMenuCategory[];
@@ -41,7 +42,7 @@ export const StaffOrderItemsGrid: React.FC<StaffOrderItemsGridProps> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
       {/* Search & Categories Bar */}
-      <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--ro-color-border, #e5e7eb)' }}>
+      <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--ro-color-border)' }}>
         <input
           type="search"
           value={searchQuery}
@@ -51,7 +52,7 @@ export const StaffOrderItemsGrid: React.FC<StaffOrderItemsGridProps> = ({
             width: '100%',
             padding: '8px 12px',
             borderRadius: '8px',
-            border: '1px solid var(--ro-color-border, #e5e7eb)',
+            border: '1px solid var(--ro-color-border)',
             fontSize: '14px',
             boxSizing: 'border-box',
             marginBottom: '10px',
@@ -65,8 +66,8 @@ export const StaffOrderItemsGrid: React.FC<StaffOrderItemsGridProps> = ({
             style={{
               padding: '6px 12px',
               borderRadius: '20px',
-              border: '1px solid var(--ro-color-border, #e5e7eb)',
-              backgroundColor: selectedCategoryId === null ? 'var(--ro-color-primary, #2563eb)' : 'transparent',
+              border: '1px solid var(--ro-color-border)',
+              backgroundColor: selectedCategoryId === null ? 'var(--ro-color-primary)' : 'transparent',
               color: selectedCategoryId === null ? '#ffffff' : 'inherit',
               fontSize: '12px',
               fontWeight: 500,
@@ -86,8 +87,8 @@ export const StaffOrderItemsGrid: React.FC<StaffOrderItemsGridProps> = ({
                 style={{
                   padding: '6px 12px',
                   borderRadius: '20px',
-                  border: '1px solid var(--ro-color-border, #e5e7eb)',
-                  backgroundColor: isSelected ? 'var(--ro-color-primary, #2563eb)' : 'transparent',
+                  border: '1px solid var(--ro-color-border)',
+                  backgroundColor: isSelected ? 'var(--ro-color-primary)' : 'transparent',
                   color: isSelected ? '#ffffff' : 'inherit',
                   fontSize: '12px',
                   fontWeight: 500,
@@ -105,12 +106,12 @@ export const StaffOrderItemsGrid: React.FC<StaffOrderItemsGridProps> = ({
       {/* Grid */}
       <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
         {loading && (
-          <div style={{ textAlign: 'center', padding: '40px', color: 'var(--ro-color-text-muted, #6b7280)' }}>
+          <div style={{ textAlign: 'center', padding: '40px', color: 'var(--ro-color-text-muted)' }}>
             Menü yükleniyor...
           </div>
         )}
         {error && (
-          <div style={{ textAlign: 'center', padding: '24px', color: 'var(--ro-color-error, #dc2626)' }}>
+          <div style={{ textAlign: 'center', padding: '24px', color: 'var(--ro-color-error)' }}>
             <p>{error}</p>
             <button
               type="button"
@@ -118,7 +119,7 @@ export const StaffOrderItemsGrid: React.FC<StaffOrderItemsGridProps> = ({
               style={{
                 padding: '8px 16px',
                 borderRadius: '6px',
-                backgroundColor: 'var(--ro-color-primary, #2563eb)',
+                backgroundColor: 'var(--ro-color-primary)',
                 color: '#ffffff',
                 border: 'none',
                 cursor: 'pointer',
@@ -139,6 +140,7 @@ export const StaffOrderItemsGrid: React.FC<StaffOrderItemsGridProps> = ({
           >
             {displayedItems.map((item) => {
               const isAvailable = item.isAvailable;
+              const visual = getMenuVisual(item.name);
               return (
                 <button
                   key={item.id}
@@ -149,8 +151,8 @@ export const StaffOrderItemsGrid: React.FC<StaffOrderItemsGridProps> = ({
                     textAlign: 'left',
                     padding: '12px',
                     borderRadius: '8px',
-                    border: '1px solid var(--ro-color-border, #e5e7eb)',
-                    backgroundColor: 'var(--ro-color-surface, #ffffff)',
+                    border: '1px solid var(--ro-color-border)',
+                    backgroundColor: `color-mix(in srgb, ${visual.background} 55%, #ffffff)`,
                     opacity: isAvailable ? 1 : 0.45,
                     cursor: isAvailable ? 'pointer' : 'not-allowed',
                     display: 'flex',
@@ -166,7 +168,7 @@ export const StaffOrderItemsGrid: React.FC<StaffOrderItemsGridProps> = ({
                       <div
                         style={{
                           fontSize: '11px',
-                          color: 'var(--ro-color-text-muted, #6b7280)',
+                          color: 'var(--ro-color-text-muted)',
                           marginTop: '4px',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -178,11 +180,13 @@ export const StaffOrderItemsGrid: React.FC<StaffOrderItemsGridProps> = ({
                     )}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-                    <span style={{ fontWeight: 700, fontSize: '13px', color: 'var(--ro-color-primary, #2563eb)' }}>
+                    <span style={{ fontWeight: 700, fontSize: '15px', color: 'var(--ro-color-primary)' }}>
                       ₺{(item.basePriceMinorUnits / 100).toFixed(2)}
                     </span>
-                    {!isAvailable && (
-                      <span style={{ fontSize: '10px', backgroundColor: '#fee2e2', color: '#b91c1c', padding: '2px 4px', borderRadius: '4px' }}>
+                    {isAvailable ? (
+                      <span aria-hidden="true" style={{ fontSize: '26px', lineHeight: 1 }}>{visual.emoji}</span>
+                    ) : (
+                      <span style={{ fontSize: '10px', backgroundColor: 'var(--ro-color-error-subtle)', color: 'var(--ro-color-error-text)', padding: '2px 4px', borderRadius: '4px' }}>
                         Tükendi
                       </span>
                     )}

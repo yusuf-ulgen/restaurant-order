@@ -101,7 +101,7 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
   const closeForm = () => setOpenForm(null);
 
   return (
-    <section aria-label="Hesap" style={{ display: 'flex', flexDirection: 'column', gap: '12px', border: '1px solid #d1d5db', borderRadius: '8px', padding: '12px' }}>
+    <section aria-label="Hesap" style={{ display: 'flex', flexDirection: 'column', gap: '12px', border: '1px solid var(--ro-color-border-strong)', borderRadius: '8px', padding: '12px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ margin: 0 }}>Hesap</h3>
         <Badge variant={STATUS[bill.status].variant}>{STATUS[bill.status].label}</Badge>
@@ -115,7 +115,7 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
           />
         ))}
       </div>
-      <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '8px' }}>
+      <div style={{ borderTop: '1px solid var(--ro-color-border)', paddingTop: '8px' }}>
         {bill.discount && <Line label={`İndirim (${bill.discount.reason})`} value={`−${money(bill.discountMinorUnits)}`} />}
         <Line label="Vergisiz tutar" value={money(bill.netMinorUnits)} />
         {bill.taxBreakdown.filter((t) => t.taxMinorUnits > 0).map((t) => (
@@ -152,7 +152,7 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
         </ul>
       )}
 
-      {error && <p role="alert" style={{ margin: 0, color: '#b91c1c' }}>{error}</p>}
+      {error && <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>{error}</p>}
 
       {openForm === 'discount' ? (
         <ManagerActionForm

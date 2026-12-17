@@ -108,11 +108,11 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
             role="alert"
             style={{
               padding: '8px 12px',
-              backgroundColor: '#fffbeb',
-              border: '1px solid #fef08a',
+              backgroundColor: 'var(--ro-color-warning-subtle)',
+              border: '1px solid var(--ro-color-warning-border)',
               borderRadius: '6px',
               fontSize: '0.85rem',
-              color: '#92400e',
+              color: 'var(--ro-color-warning-text)',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
@@ -128,11 +128,11 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
             role="alert"
             style={{
               padding: '8px 12px',
-              backgroundColor: '#fef2f2',
-              border: '1px solid #fecaca',
+              backgroundColor: 'var(--ro-color-error-subtle)',
+              border: '1px solid var(--ro-color-error-border)',
               borderRadius: '6px',
               fontSize: '0.85rem',
-              color: '#991b1b',
+              color: 'var(--ro-color-error-text)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -148,7 +148,7 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
         )}
 
         {/* Sekme butonları */}
-        <div style={{ display: 'flex', borderBottom: '1px solid var(--ro-color-border, #e5e7eb)', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', borderBottom: '1px solid var(--ro-color-border)', gap: '0.5rem' }}>
           <button
             type="button"
             onClick={() => setActiveTab('calls')}
@@ -158,8 +158,8 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
               background: 'none',
               cursor: 'pointer',
               fontWeight: activeTab === 'calls' ? 600 : 400,
-              borderBottom: activeTab === 'calls' ? '2px solid var(--ro-color-primary, #2563eb)' : '2px solid transparent',
-              color: activeTab === 'calls' ? 'var(--ro-color-primary, #2563eb)' : '#6b7280',
+              borderBottom: activeTab === 'calls' ? '2px solid var(--ro-color-primary)' : '2px solid transparent',
+              color: activeTab === 'calls' ? 'var(--ro-color-primary)' : 'var(--ro-color-text-muted)',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
@@ -180,8 +180,8 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
               background: 'none',
               cursor: 'pointer',
               fontWeight: activeTab === 'ready' ? 600 : 400,
-              borderBottom: activeTab === 'ready' ? '2px solid var(--ro-color-primary, #2563eb)' : '2px solid transparent',
-              color: activeTab === 'ready' ? 'var(--ro-color-primary, #2563eb)' : '#6b7280',
+              borderBottom: activeTab === 'ready' ? '2px solid var(--ro-color-primary)' : '2px solid transparent',
+              color: activeTab === 'ready' ? 'var(--ro-color-primary)' : 'var(--ro-color-text-muted)',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
@@ -202,8 +202,8 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
               background: 'none',
               cursor: 'pointer',
               fontWeight: activeTab === 'stream' ? 600 : 400,
-              borderBottom: activeTab === 'stream' ? '2px solid var(--ro-color-primary, #2563eb)' : '2px solid transparent',
-              color: activeTab === 'stream' ? 'var(--ro-color-primary, #2563eb)' : '#6b7280',
+              borderBottom: activeTab === 'stream' ? '2px solid var(--ro-color-primary)' : '2px solid transparent',
+              color: activeTab === 'stream' ? 'var(--ro-color-primary)' : 'var(--ro-color-text-muted)',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
@@ -232,13 +232,13 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
                     alignItems: 'center',
                     padding: '10px 12px',
                     borderRadius: '6px',
-                    backgroundColor: 'var(--ro-color-surface-hover, #f3f4f6)',
-                    border: '1px solid var(--ro-color-border, #e5e7eb)',
+                    backgroundColor: 'var(--ro-color-surface-hover)',
+                    border: '1px solid var(--ro-color-border)',
                   }}
                 >
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '14px' }}>{notif.title}</div>
-                    <div style={{ fontSize: '12px', color: '#6b7280' }}>{notif.time}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--ro-color-text-muted)' }}>{notif.time}</div>
                   </div>
                   <Badge variant="primary">{notif.eventType}</Badge>
                 </div>
@@ -255,8 +255,8 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
                     style={{
                       padding: '12px 14px',
                       borderRadius: '8px',
-                      backgroundColor: 'var(--ro-color-surface-hover, #f9fafb)',
-                      border: '1px solid var(--ro-color-border, #e5e7eb)',
+                      backgroundColor: 'var(--ro-color-surface-hover)',
+                      border: '1px solid var(--ro-color-border)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '8px',
@@ -272,12 +272,12 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
                           </Badge>
                         </div>
                         {req.note && (
-                          <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: '#4b5563' }}>
+                          <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--ro-color-text-muted)' }}>
                             Not: "{req.note}"
                           </p>
                         )}
                       </div>
-                      <span style={{ fontSize: '0.8rem', color: '#6b7280', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--ro-color-text-muted)', whiteSpace: 'nowrap' }}>
                         {formatWaitingTime(req.createdAtUtc)}
                       </span>
                     </div>
@@ -335,8 +335,8 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
                   style={{
                     padding: '12px 14px',
                     borderRadius: '8px',
-                    backgroundColor: '#f0fdf4',
-                    border: '1px solid #bbf7d0',
+                    backgroundColor: 'var(--ro-color-success-subtle)',
+                    border: '1px solid var(--ro-color-success-border)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
@@ -346,9 +346,9 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>Masa {item.tableNumber}</span>
                       <Badge variant="success">Hazır</Badge>
-                      <span style={{ fontSize: '0.8rem', color: '#166534' }}>Tur #{item.roundNumber}</span>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--ro-color-success-text)' }}>Tur #{item.roundNumber}</span>
                     </div>
-                    <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#1e293b', marginTop: '2px' }}>
+                    <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--ro-color-text-primary)', marginTop: '2px' }}>
                       {item.quantity}x {item.itemName} {item.variantName ? `(${item.variantName})` : ''}
                     </div>
                   </div>
@@ -382,7 +382,7 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
         {activeTab === 'stream' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.85rem', color: '#6b7280' }}>
+              <span style={{ fontSize: '0.85rem', color: 'var(--ro-color-text-muted)' }}>
                 Canlı olay akışı (kapatılan bildirim çağrıyı sonlandırmaz)
               </span>
               {notifications.length > 0 && (
@@ -408,16 +408,16 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
                       alignItems: 'center',
                       padding: '8px 12px',
                       borderRadius: '6px',
-                      backgroundColor: 'var(--ro-color-surface-hover, #f3f4f6)',
-                      border: '1px solid var(--ro-color-border, #e5e7eb)',
+                      backgroundColor: 'var(--ro-color-surface-hover)',
+                      border: '1px solid var(--ro-color-border)',
                     }}
                   >
                     <div>
                       <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{notif.title}</div>
                       {notif.subtitle && (
-                        <div style={{ fontSize: '0.8rem', color: '#4b5563' }}>{notif.subtitle}</div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--ro-color-text-muted)' }}>{notif.subtitle}</div>
                       )}
-                      <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{notif.time}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--ro-color-text-muted)' }}>{notif.time}</div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <Badge variant="neutral">{notif.eventType}</Badge>
@@ -429,7 +429,7 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
                           background: 'none',
                           border: 'none',
                           cursor: 'pointer',
-                          color: '#9ca3af',
+                          color: 'var(--ro-color-text-muted)',
                           padding: '2px 4px',
                         }}
                       >

@@ -19,7 +19,7 @@ export function getKdsTimer(createdAtUtc: string, nowMs: number): KdsTimer {
 }
 
 export const KDS_TIMER_COLORS: Record<KdsTimerLevel, { border: string; background: string; text: string }> = {
-  fresh: { border: '#16a34a', background: '#dcfce7', text: '#14532d' },
-  warning: { border: '#d97706', background: '#fef3c7', text: '#78350f' },
-  late: { border: '#dc2626', background: '#fee2e2', text: '#7f1d1d' },
+  fresh: { border: '#16a34a', background: '#c9f0d2', text: '#14532d' },
+  warning: { border: '#d97706', background: '#ffe3a3', text: '#78350f' },
+  late: { border: '#dc2626', background: '#ffc9c0', text: '#7f1d1d' },
 };

@@ -49,17 +49,17 @@ export const OrderHistorySheet: React.FC<OrderHistorySheetProps> = ({
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'Submitted':
-        return { label: 'Mutfak Onayı Bekliyor', bg: '#dbeafe', color: '#1e40af' };
+        return { label: 'Mutfak Onayı Bekliyor', bg: 'var(--ro-color-info-subtle)', color: 'var(--ro-color-info-text)' };
       case 'InPreparation':
-        return { label: 'Hazırlanıyor', bg: '#fef3c7', color: '#92400e' };
+        return { label: 'Hazırlanıyor', bg: 'var(--ro-color-warning-subtle)', color: 'var(--ro-color-warning-text)' };
       case 'Ready':
-        return { label: 'Hazır', bg: '#dcfce7', color: '#166534' };
+        return { label: 'Hazır', bg: 'var(--ro-color-success-subtle)', color: 'var(--ro-color-success-text)' };
       case 'Served':
-        return { label: 'Servis Edildi', bg: '#f3f4f6', color: '#374151' };
+        return { label: 'Servis Edildi', bg: 'var(--ro-color-surface-hover)', color: 'var(--ro-color-text-primary)' };
       case 'Cancelled':
-        return { label: 'İptal Edildi', bg: '#fee2e2', color: '#991b1b' };
+        return { label: 'İptal Edildi', bg: 'var(--ro-color-error-subtle)', color: 'var(--ro-color-error-text)' };
       default:
-        return { label: status, bg: '#f3f4f6', color: '#374151' };
+        return { label: status, bg: 'var(--ro-color-surface-hover)', color: 'var(--ro-color-text-primary)' };
     }
   };
 
@@ -130,8 +130,8 @@ export const OrderHistorySheet: React.FC<OrderHistorySheetProps> = ({
             role="alert"
             style={{
               padding: 'var(--ro-space-2) var(--ro-space-3)',
-              backgroundColor: 'var(--ro-color-error-subtle, #fef2f2)',
-              color: 'var(--ro-color-error-text, #991b1b)',
+              backgroundColor: 'var(--ro-color-error-subtle)',
+              color: 'var(--ro-color-error-text)',
               borderRadius: 'var(--ro-radius-md)',
               fontSize: 'var(--ro-font-size-xs)',
             }}
@@ -177,7 +177,7 @@ export const OrderHistorySheet: React.FC<OrderHistorySheetProps> = ({
                 <div
                   key={order.id}
                   style={{
-                    backgroundColor: 'var(--ro-color-surface-subtle, #f9fafb)',
+                    backgroundColor: 'var(--ro-color-surface-subtle)',
                     borderRadius: 'var(--ro-radius-md)',
                     border: '1px solid var(--ro-color-border)',
                     padding: 'var(--ro-space-3)',
@@ -230,7 +230,7 @@ export const OrderHistorySheet: React.FC<OrderHistorySheetProps> = ({
                   {/* Order items list */}
                   <div
                     style={{
-                      borderTop: '1px solid var(--ro-color-border-subtle, #f3f4f6)',
+                      borderTop: '1px solid var(--ro-color-border-subtle)',
                       paddingTop: 'var(--ro-space-2)',
                       display: 'flex',
                       flexDirection: 'column',

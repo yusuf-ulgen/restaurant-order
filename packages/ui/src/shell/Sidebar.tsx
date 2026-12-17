@@ -59,7 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             justifyContent: isCollapsed ? 'center' : 'space-between',
             padding: 'var(--ro-space-4)',
             borderBottom: '1px solid var(--ro-color-border)',
-            minHeight: '56px',
+            minHeight: '64px',
             boxSizing: 'border-box',
           }}
         >
@@ -147,12 +147,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         aria-label={ariaLabel}
         data-testid="desktop-sidebar"
         data-collapsed={isCollapsed ? 'true' : undefined}
-        className={`ro-desktop-sidebar ${className || ''}`}
+        className={`ro-desktop-sidebar ro-on-chrome ${className || ''}`}
         style={{
           width: isCollapsed ? '72px' : '260px',
           height: '100dvh',
-          backgroundColor: 'var(--ro-color-surface)',
-          borderRight: '1px solid var(--ro-color-border)',
           flexShrink: 0,
           position: 'sticky',
           top: 0,

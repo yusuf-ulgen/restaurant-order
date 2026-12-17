@@ -34,8 +34,8 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
         style={{
           padding: '24px 16px',
           textAlign: 'center',
-          color: 'var(--ro-color-text-muted, #6b7280)',
-          borderTop: '1px solid var(--ro-color-border, #e5e7eb)',
+          color: 'var(--ro-color-text-muted)',
+          borderTop: '1px solid var(--ro-color-border)',
           fontSize: '14px',
         }}
       >
@@ -47,8 +47,8 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
   return (
     <div
       style={{
-        borderTop: '2px solid var(--ro-color-border, #e5e7eb)',
-        backgroundColor: 'var(--ro-color-surface, #ffffff)',
+        borderTop: '2px solid var(--ro-color-border)',
+        backgroundColor: 'var(--ro-color-surface)',
         padding: '16px',
         display: 'flex',
         flexDirection: 'column',
@@ -66,7 +66,7 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
           style={{
             background: 'transparent',
             border: 'none',
-            color: 'var(--ro-color-error, #dc2626)',
+            color: 'var(--ro-color-error)',
             fontSize: '12px',
             cursor: 'pointer',
             padding: '2px 6px',
@@ -84,7 +84,7 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
             style={{
               padding: '8px 10px',
               borderRadius: '6px',
-              backgroundColor: 'var(--ro-color-surface-subtle, #f9fafb)',
+              backgroundColor: 'var(--ro-color-surface-subtle)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'flex-start',
@@ -97,12 +97,12 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
                 {line.variantName && ` (${line.variantName})`}
               </div>
               {line.selectedModifiers.length > 0 && (
-                <div style={{ fontSize: '11px', color: 'var(--ro-color-text-muted, #6b7280)' }}>
+                <div style={{ fontSize: '11px', color: 'var(--ro-color-text-muted)' }}>
                   {line.selectedModifiers.map((m) => m.name).join(', ')}
                 </div>
               )}
               {line.customerNote && (
-                <div style={{ fontSize: '11px', fontStyle: 'italic', color: 'var(--ro-color-primary, #2563eb)' }}>
+                <div style={{ fontSize: '11px', fontStyle: 'italic', color: 'var(--ro-color-primary)' }}>
                   Not: {line.customerNote}
                 </div>
               )}
@@ -117,7 +117,7 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    color: 'var(--ro-color-primary, #2563eb)',
+                    color: 'var(--ro-color-primary)',
                     fontSize: '11px',
                     cursor: 'pointer',
                     padding: '0 2px',
@@ -132,7 +132,7 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    color: 'var(--ro-color-error, #dc2626)',
+                    color: 'var(--ro-color-error)',
                     fontSize: '11px',
                     cursor: 'pointer',
                     padding: '0 2px',
@@ -149,13 +149,13 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
       {/* Financial breakdown */}
       <div
         style={{
-          borderTop: '1px solid var(--ro-color-border, #e5e7eb)',
+          borderTop: '1px solid var(--ro-color-border)',
           paddingTop: '10px',
           display: 'flex',
           flexDirection: 'column',
           gap: '4px',
           fontSize: '12px',
-          color: 'var(--ro-color-text-muted, #6b7280)',
+          color: 'var(--ro-color-text-muted)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -178,7 +178,7 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
             justifyContent: 'space-between',
             fontSize: '15px',
             fontWeight: 700,
-            color: 'var(--ro-color-text, #111827)',
+            color: 'var(--ro-color-text)',
             marginTop: '4px',
           }}
         >
@@ -193,8 +193,8 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
           style={{
             padding: '8px 12px',
             borderRadius: '6px',
-            backgroundColor: '#fef2f2',
-            color: 'var(--ro-color-error, #dc2626)',
+            backgroundColor: 'var(--ro-color-error-subtle)',
+            color: 'var(--ro-color-error)',
             fontSize: '12px',
             lineHeight: 1.4,
           }}
@@ -213,7 +213,7 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
           padding: '12px',
           borderRadius: '8px',
           border: 'none',
-          backgroundColor: 'var(--ro-color-primary, #2563eb)',
+          backgroundColor: 'var(--ro-color-primary)',
           color: '#ffffff',
           fontWeight: 700,
           fontSize: '15px',

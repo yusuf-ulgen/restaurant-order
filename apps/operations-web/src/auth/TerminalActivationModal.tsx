@@ -39,8 +39,8 @@ export const TerminalActivationModal: React.FC<TerminalActivationModalProps> = (
           style={{
             padding: '0.75rem',
             marginBottom: '1rem',
-            backgroundColor: '#fee2e2',
-            color: '#991b1b',
+            backgroundColor: 'var(--ro-color-error-subtle)',
+            color: 'var(--ro-color-error-text)',
             borderRadius: '0.375rem',
             fontSize: '0.875rem',
           }}

@@ -8,6 +8,7 @@ Güncelleme: 2026-12-17 (canlı öncesi denetim düzeltmeleri). Devam ederken Gi
 - Faz 17 (Üretime çıkış hazırlığı): [PR #43](https://github.com/yusuf-ulgen/restaurant-order/pull/43) ile birleşti (`bc2e38e`), [takip belgesi](./PHASE-17-TRACKER.md).
 - Canlı öncesi denetim düzeltmeleri: [PR #44](https://github.com/yusuf-ulgen/restaurant-order/pull/44) ile birleşti (`c508337`), [denetim kaydı](./PRE-LAUNCH-AUDIT.md). Bu hâl `yayina-hazir` dalında saklanır.
 - Sunucusuz demo: dal `feat/browser-demo`, [rehber](./runbooks/demo.md). `main` üzerinde okunuyorsa birleşmiştir.
+- Renkli restoran teması (dört uygulama): dal `feat/restaurant-theme`, [tasarım sistemi](./DESIGN-SYSTEM.md#21-uygulama-renkleri). `main` üzerinde okunuyorsa birleşmiştir.
 - **Sistem henüz canlıda değildir.** Planlı fazların kodu tamamdır; kalanlar [canlıya çıkış listesindedir](./PHASE-17-TRACKER.md#5-canlıya-çıkış-listesi).
 
 ## Ortam ve Doğrulama Kanıtları (yerel, 2026-12-17, canlı öncesi denetim)

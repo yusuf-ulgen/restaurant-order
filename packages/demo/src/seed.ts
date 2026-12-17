@@ -100,8 +100,8 @@ export function createSeed(): DemoState {
   const state: DemoState = {
     version: STATE_VERSION, tenantId, brandId, branches: [], settings: [], hours: [],
     theme: {
-      displayName: 'Demo Lezzet', logoUrl: null, faviconUrl: null, primaryColor: '#111827', primaryHoverColor: '#1f2937', secondaryColor: '#4b5563', accentColor: '#2563eb', surfaceColor: '#ffffff',
-      backgroundColor: '#f9fafb', shellTitle: 'Yönetim Paneli', shellSubtitle: 'Demo Lezzet', footerText: 'Demo sürümü', footerBranchInfo: null, navigationOverrides: [], concurrencyToken: newId(),
+      displayName: 'Demo Lezzet', logoUrl: null, faviconUrl: null, primaryColor: '#c2410c', primaryHoverColor: '#9a3412', secondaryColor: '#2f6b4a', accentColor: '#f2a71b', surfaceColor: '#ffffff',
+      backgroundColor: '#fdeee0', shellTitle: 'Yönetim Paneli', shellSubtitle: 'Demo Lezzet', footerText: 'Demo sürümü', footerBranchInfo: null, navigationOverrides: [], concurrencyToken: newId(),
     },
     tenantFlags: { flags: { ...FLAGS }, concurrencyToken: newId() }, branchFlags: [],
     areas: [], stations: [], tables: [], menus: [], categories: [], items: [], groups: [], availability: [], staff: [], sessions: [], requests: [], orders: [], tickets: [], bills: [], closedBills: [],

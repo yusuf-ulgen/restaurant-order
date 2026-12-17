@@ -20,7 +20,7 @@ export interface BarChartProps {
 }
 
 const PLOT_HEIGHT = 180;
-const BAR_COLOR = '#257de0';
+const BAR_COLOR = 'var(--ro-color-primary)';
 
 /** Eksen tavanını 1, 2 veya 5'in katı olan yuvarlak bir sayıya çıkarır. */
 export function niceCeiling(max: number): number {

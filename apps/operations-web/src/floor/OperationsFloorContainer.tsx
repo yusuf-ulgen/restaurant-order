@@ -159,7 +159,7 @@ export const OperationsFloorContainer: React.FC<OperationsFloorContainerProps> =
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '320px', gap: '1rem' }}>
         <Spinner size="lg" />
-        <p style={{ color: 'var(--ro-color-text-secondary, #6b7280)', margin: 0 }}>Kat planı ve masalar yükleniyor...</p>
+        <p style={{ color: 'var(--ro-color-text-secondary)', margin: 0 }}>Kat planı ve masalar yükleniyor...</p>
       </div>
     );
   }
@@ -185,12 +185,12 @@ export const OperationsFloorContainer: React.FC<OperationsFloorContainerProps> =
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '10px 14px',
-            backgroundColor: readyItemsCount > 0 ? '#f0fdf4' : 'var(--ro-color-warning-subtle, #fef3c7)',
-            border: `1px solid ${readyItemsCount > 0 ? '#bbf7d0' : 'var(--ro-color-warning-border, #fcd34d)'}`,
+            backgroundColor: readyItemsCount > 0 ? 'var(--ro-color-success-subtle)' : 'var(--ro-color-warning-subtle)',
+            border: `1px solid ${readyItemsCount > 0 ? 'var(--ro-color-success-border)' : 'var(--ro-color-warning-border)'}`,
             borderRadius: 'var(--ro-radius-md, 8px)',
           }}
         >
-          <span style={{ fontSize: '0.9rem', fontWeight: 600, color: readyItemsCount > 0 ? '#166534' : '#92400e' }}>
+          <span style={{ fontSize: '0.9rem', fontWeight: 600, color: readyItemsCount > 0 ? 'var(--ro-color-success-text)' : 'var(--ro-color-warning-text)' }}>
             {readyItemsCount > 0 ? '🍽️' : '🔔'}{' '}
             {terminalName ? `${terminalName}: ` : ''}
             {liveEventCount > 0 && `Bekleyen ${liveEventCount} servis çağrısı`}
@@ -209,10 +209,10 @@ export const OperationsFloorContainer: React.FC<OperationsFloorContainerProps> =
           role="status"
           style={{
             padding: '8px 14px',
-            backgroundColor: '#fffbeb',
-            border: '1px solid #fef08a',
+            backgroundColor: 'var(--ro-color-warning-subtle)',
+            border: '1px solid var(--ro-color-warning-border)',
             borderRadius: '6px',
-            color: '#854d0e',
+            color: 'var(--ro-color-warning-text)',
             fontSize: '0.85rem',
             display: 'flex',
             justifyContent: 'space-between',

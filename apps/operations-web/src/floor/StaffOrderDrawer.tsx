@@ -320,8 +320,8 @@ export const StaffOrderDrawer: React.FC<StaffOrderDrawerProps> = ({
           width: '100%',
           maxWidth: '680px',
           height: '100%',
-          backgroundColor: 'var(--ro-color-surface, #ffffff)',
-          color: 'var(--ro-color-text, #111827)',
+          backgroundColor: 'var(--ro-color-surface)',
+          color: 'var(--ro-color-text)',
           display: 'flex',
           flexDirection: 'column',
           boxShadow: '-4px 0 24px rgba(0,0,0,0.15)',
@@ -331,7 +331,7 @@ export const StaffOrderDrawer: React.FC<StaffOrderDrawerProps> = ({
         <div
           style={{
             padding: '16px 20px',
-            borderBottom: '1px solid var(--ro-color-border, #e5e7eb)',
+            borderBottom: '1px solid var(--ro-color-border)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -341,7 +341,7 @@ export const StaffOrderDrawer: React.FC<StaffOrderDrawerProps> = ({
             <h2 id="staff-order-drawer-title" style={{ margin: 0, fontSize: '18px', fontWeight: 600 }}>
               Masa {tableNumber} — Hızlı Sipariş
             </h2>
-            <div style={{ fontSize: '12px', color: 'var(--ro-color-text-muted, #6b7280)' }}>
+            <div style={{ fontSize: '12px', color: 'var(--ro-color-text-muted)' }}>
               Oturum: {session.id.slice(0, 8)}... | Personel: {terminalContext.staffUser?.email || 'Personel'}
             </div>
           </div>
@@ -354,7 +354,7 @@ export const StaffOrderDrawer: React.FC<StaffOrderDrawerProps> = ({
               border: 'none',
               fontSize: '22px',
               cursor: 'pointer',
-              color: 'var(--ro-color-text-muted, #6b7280)',
+              color: 'var(--ro-color-text-muted)',
               padding: '4px 8px',
             }}
           >

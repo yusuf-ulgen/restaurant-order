@@ -45,6 +45,7 @@ export const SidebarSection: React.FC<SidebarSectionProps> = ({
             color: 'var(--ro-color-text-muted)',
             textTransform: 'uppercase',
             letterSpacing: '0.05em',
+            opacity: 0.85,
             padding: 'var(--ro-space-1) var(--ro-space-3)',
           }}
         >
@@ -70,7 +71,7 @@ export const SidebarSection: React.FC<SidebarSectionProps> = ({
           borderRadius: 'var(--ro-radius-md)',
           border: '1px solid transparent',
           backgroundColor: isActive
-            ? 'var(--ro-color-primary-subtle, rgba(37, 99, 235, 0.1))'
+            ? 'var(--ro-color-primary-subtle)'
             : 'transparent',
           color: isActive
             ? 'var(--ro-color-primary)'

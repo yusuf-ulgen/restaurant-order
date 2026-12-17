@@ -84,7 +84,7 @@ export const ModifierGroupSection: React.FC<ModifierGroupSectionProps> = ({
           data-testid={`modifier-error-${group.id}`}
           style={{
             fontSize: 'var(--ro-font-size-xs)',
-            color: 'var(--ro-color-danger, #ef4444)',
+            color: 'var(--ro-color-danger)',
             marginBottom: 'var(--ro-space-1)',
           }}
         >
@@ -116,7 +116,7 @@ export const ModifierGroupSection: React.FC<ModifierGroupSectionProps> = ({
                 borderRadius: 'var(--ro-radius-md)',
                 border: '1px solid',
                 borderColor: isSelected
-                  ? 'var(--ro-color-text-primary)'
+                  ? 'var(--ro-color-primary)'
                   : 'var(--ro-color-border)',
                 backgroundColor: isSelected
                   ? 'var(--ro-color-surface-hover)'
@@ -160,7 +160,7 @@ export const ModifierGroupSection: React.FC<ModifierGroupSectionProps> = ({
                     ? 'var(--ro-font-weight-bold)'
                     : 'var(--ro-font-weight-regular)',
                   color: priceDelta > 0
-                    ? 'var(--ro-color-text-primary)'
+                    ? 'var(--ro-color-primary)'
                     : 'var(--ro-color-text-muted)',
                 }}
               >

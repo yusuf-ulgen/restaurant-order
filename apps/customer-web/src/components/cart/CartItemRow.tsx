@@ -113,10 +113,10 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
         borderRadius: 'var(--ro-radius-md)',
         border: '1px solid',
         borderColor: isBlocking
-          ? 'var(--ro-color-error-border, #fecaca)'
+          ? 'var(--ro-color-error-border)'
           : 'var(--ro-color-border)',
         backgroundColor: isBlocking
-          ? 'var(--ro-color-error-subtle, #fef2f2)'
+          ? 'var(--ro-color-error-subtle)'
           : 'var(--ro-color-surface)',
         transition: 'all var(--ro-transition-fast)',
       }}
@@ -203,7 +203,7 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
           role="alert"
           style={{
             fontSize: 'var(--ro-font-size-xs)',
-            color: isBlocking ? 'var(--ro-color-error-text)' : 'var(--ro-color-warning-text, #92400e)',
+            color: isBlocking ? 'var(--ro-color-error-text)' : 'var(--ro-color-warning-text)',
             fontWeight: 'var(--ro-font-weight-medium)',
           }}
           data-testid={`cart-issue-${line.configurationSignature}`}
@@ -303,7 +303,7 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
               onClick={() => onRemoveLine(line.configurationSignature)}
               data-testid={`confirm-delete-${line.configurationSignature}`}
               style={{
-                backgroundColor: 'var(--ro-color-error, #dc2626)',
+                backgroundColor: 'var(--ro-color-error)',
                 color: 'var(--ro-color-white)',
                 border: 'none',
                 borderRadius: 'var(--ro-radius-sm)',

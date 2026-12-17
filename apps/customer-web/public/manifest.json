@@ -3,7 +3,7 @@
   "short_name": "QR Menu",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#e63946",
+  "background_color": "#fff0d9",
+  "theme_color": "#b8321a",
   "icons": []
 }

@@ -254,7 +254,7 @@ export const PreparationStationsView: React.FC<PreparationStationsViewProps> = (
 
       {successMessage && (
         <Card padding="sm">
-          <div data-testid="station-success" style={{ color: 'var(--ro-color-success, #10b981)', fontSize: 'var(--ro-font-size-sm)' }}>
+          <div data-testid="station-success" style={{ color: 'var(--ro-color-success)', fontSize: 'var(--ro-font-size-sm)' }}>
             {successMessage}
           </div>
         </Card>

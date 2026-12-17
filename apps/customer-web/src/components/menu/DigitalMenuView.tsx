@@ -278,7 +278,7 @@ export const DigitalMenuView: React.FC<DigitalMenuViewProps> = ({
                 style={{
                   textAlign: 'center',
                   fontSize: 'var(--ro-font-size-xs)',
-                  color: 'var(--ro-color-warning-text, #92400e)',
+                  color: 'var(--ro-color-warning-text)',
                   marginTop: 'var(--ro-space-2)',
                 }}
               >
@@ -351,8 +351,8 @@ export const DigitalMenuView: React.FC<DigitalMenuViewProps> = ({
               style={{
                 marginBottom: 'var(--ro-space-3)',
                 padding: 'var(--ro-space-3)',
-                backgroundColor: 'var(--ro-color-warning-subtle, #fef3c7)',
-                color: 'var(--ro-color-warning-text, #92400e)',
+                backgroundColor: 'var(--ro-color-warning-subtle)',
+                color: 'var(--ro-color-warning-text)',
                 borderRadius: 'var(--ro-radius-md)',
                 fontSize: 'var(--ro-font-size-xs)',
                 fontWeight: 'var(--ro-font-weight-medium)',

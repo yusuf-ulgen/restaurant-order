@@ -1,6 +1,6 @@
 /* ==========================================================================
    Floor & Table Layout & QR Generator Styles
-   Design Rules: White, black, gray palette; NO decorative gradients;
+   Ahşap zeminde masa örtüsü; renkler tasarım değişkenlerinden gelir.
    Minimum 44px touch targets; keyboard accessible; reduced motion; print styles.
    ========================================================================== */
 
@@ -47,19 +47,19 @@
 }
 
 .floor-tab-btn:hover {
-  background-color: var(--ro-color-surface-hover, #f5f5f5);
+  background-color: var(--ro-color-surface-hover);
   color: var(--ro-color-text-primary);
 }
 
 .floor-tab-btn:focus-visible {
-  outline: 2px solid var(--ro-color-text-primary);
+  outline: 2px solid var(--ro-color-primary);
   outline-offset: 2px;
 }
 
 .floor-tab-btn.active {
-  background-color: var(--ro-color-text-primary);
-  color: var(--ro-color-surface);
-  border-color: var(--ro-color-text-primary);
+  background-color: var(--ro-color-primary);
+  color: var(--ro-color-white);
+  border-color: var(--ro-color-primary);
 }
 
 .floor-actions-bar {
@@ -76,7 +76,7 @@
   justify-content: space-between;
   gap: var(--ro-space-3);
   padding: var(--ro-space-3) var(--ro-space-4);
-  background-color: #212121;
+  background-color: var(--ro-color-chrome);
   color: #ffffff;
   border-radius: var(--ro-radius-md);
   box-shadow: var(--ro-shadow-sm);
@@ -112,7 +112,7 @@
   min-width: 800px;
   height: 600px;
   user-select: none;
-  background-color: #fafafa;
+  background-color: #fbe7c8;
 }
 
 /* SVG Table Elements */
@@ -128,14 +128,14 @@
 
 .floor-table-node:focus-visible rect,
 .floor-table-node:focus-visible circle {
-  stroke: #000000;
+  stroke: var(--ro-color-primary);
   stroke-width: 3px;
   stroke-dasharray: 4 2;
 }
 
 .floor-table-node.selected rect,
 .floor-table-node.selected circle {
-  stroke: #000000;
+  stroke: var(--ro-color-primary);
   stroke-width: 2.5px;
 }
 
@@ -146,21 +146,21 @@
 /* Table Shape Styles */
 .table-shape-square,
 .table-shape-rectangle {
-  fill: #ffffff;
-  stroke: #424242;
-  stroke-width: 1.5px;
+  fill: #fffaf0;
+  stroke: #a8694a;
+  stroke-width: 2px;
 }
 
 .table-shape-round {
-  fill: #ffffff;
-  stroke: #424242;
-  stroke-width: 1.5px;
+  fill: #fffaf0;
+  stroke: #a8694a;
+  stroke-width: 2px;
 }
 
 .table-label-number {
   font-size: 13px;
   font-weight: 700;
-  fill: #111111;
+  fill: var(--ro-color-text-primary);
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
@@ -169,7 +169,7 @@
 .table-label-name {
   font-size: 10px;
   font-weight: 500;
-  fill: #616161;
+  fill: var(--ro-color-text-secondary);
   text-anchor: middle;
   pointer-events: none;
 }
@@ -210,7 +210,7 @@
 }
 
 .floor-input-control:focus-visible {
-  outline: 2px solid var(--ro-color-text-primary);
+  outline: 2px solid var(--ro-color-primary);
   outline-offset: 1px;
 }
 

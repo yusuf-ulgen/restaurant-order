@@ -71,16 +71,16 @@ export const PrintingIndicator: React.FC<PrintingIndicatorProps> = ({ branchId, 
           {status.isBridgeOnline ? (
             <p style={{ margin: 0 }}>Yazdırma köprüsü bağlı.</p>
           ) : (
-            <p role="alert" style={{ margin: 0, color: '#b91c1c' }}>
+            <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>
               Yazdırma köprüsü bağlı değil. Köprünün çalıştığı bilgisayarın açık ve internete bağlı olduğunu kontrol edin. Siparişler kaydedilmeye devam eder.
             </p>
           )}
           {status.waitingJobCount > 0 && <p role="status" style={{ margin: 0 }}>{status.waitingJobCount} fiş basılmayı bekliyor.</p>}
-          {error && <p role="alert" style={{ margin: 0, color: '#b91c1c' }}>{error}</p>}
+          {error && <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>{error}</p>}
           {jobs.length === 0 && <p style={{ margin: 0 }}>Basılamayan fiş yok.</p>}
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {jobs.map((job) => (
-              <li key={job.id} aria-label={job.title} style={{ padding: '10px 0', borderBottom: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <li key={job.id} aria-label={job.title} style={{ padding: '10px 0', borderBottom: '1px solid var(--ro-color-border)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
                   <strong style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{job.title}</strong>
                   <Badge variant={job.status === 'Uncertain' ? 'warning' : 'danger'}>{job.status === 'Uncertain' ? 'Belirsiz' : 'Basılamadı'}</Badge>

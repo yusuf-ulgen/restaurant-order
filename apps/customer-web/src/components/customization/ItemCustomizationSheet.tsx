@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { allergenTagLabel, dietaryTagLabel, type RuntimeMenuItem, type DraftCartLine } from '@restaurant-order/contracts';
-import { BottomSheet, Badge, Button } from '@restaurant-order/ui';
+import { BottomSheet, Badge, Button, getMenuVisual } from '@restaurant-order/ui';
 import { formatCurrency, sanitizeImageUrl } from '../../utils/menuUtils';
 import {
   normalizeCustomerNote,
@@ -249,7 +249,7 @@ export const ItemCustomizationSheet: React.FC<ItemCustomizationSheetProps> = ({
           style={{
             width: '100%',
             height: '180px',
-            backgroundColor: 'var(--ro-color-surface-hover)',
+            backgroundColor: getMenuVisual(item.name).background,
             borderRadius: 'var(--ro-radius-md)',
             overflow: 'hidden',
             display: 'flex',
@@ -265,18 +265,8 @@ export const ItemCustomizationSheet: React.FC<ItemCustomizationSheetProps> = ({
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           ) : (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                color: 'var(--ro-color-text-muted)',
-              }}
-            >
-              <span style={{ fontSize: '36px' }} role="img" aria-label="Görsel yok">
-                🍽️
-              </span>
-              <span style={{ fontSize: 'var(--ro-font-size-xs)' }}>Lezzet Görseli</span>
+            <div className="menu-item-plate">
+              <span role="img" aria-label="Görsel yok">{getMenuVisual(item.name).emoji}</span>
             </div>
           )}
         </div>

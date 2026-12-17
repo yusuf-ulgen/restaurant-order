@@ -1,0 +1,166 @@
+/* ==========================================================================
+   Restoran havası: renkli yüzeyler, tente, pötikare örtü (packages/ui/src/restaurant.css)
+   ========================================================================== */
+
+/* Dolgun renkli yüzey. Metin ve kenarlık değişkenleri burada çevrilir; içindeki bileşenler
+   (rozet, düğme, gezinti) ayrıca ayarlanmadan okunaklı kalır. */
+.ro-on-chrome {
+  --ro-color-text: var(--ro-color-chrome-text);
+  --ro-color-text-primary: var(--ro-color-chrome-text);
+  --ro-color-text-secondary: var(--ro-color-chrome-text);
+  --ro-color-text-muted: var(--ro-color-chrome-text);
+  --ro-color-border: rgba(255, 255, 255, 0.45);
+  --ro-color-border-subtle: rgba(0, 0, 0, 0.28);
+  --ro-color-surface: rgba(0, 0, 0, 0.22);
+  --ro-color-surface-hover: rgba(255, 255, 255, 0.16);
+  --ro-color-primary: var(--ro-color-chrome-accent-text);
+  --ro-color-primary-subtle: var(--ro-color-chrome-accent);
+  --ro-color-focus: var(--ro-color-chrome-accent);
+  background-color: var(--ro-color-chrome);
+  background-image: var(--ro-pattern-chrome);
+  background-size: 300px;
+  color: var(--ro-color-chrome-text);
+}
+
+.ro-on-chrome :focus-visible {
+  outline-color: var(--ro-color-chrome-accent);
+}
+
+.ro-on-chrome nav {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+}
+
+.ro-on-chrome option {
+  background-color: #ffffff;
+  color: #2e1710;
+}
+
+.ro-app-header h1,
+.ro-app-header p {
+  margin: 0;
+  font-size: inherit;
+}
+
+/* Çizgili tente: dar kartta da geniş başlıkta da dilimler tam sayıya yuvarlanır. */
+.ro-awning {
+  height: 52px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, var(--ro-color-awning) 50%, var(--ro-color-awning-alt) 50%) 0 0 / 76px 100% round;
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 17px) no-repeat,
+    radial-gradient(25% 17px at 25% calc(100% - 17px), #000 97%, transparent) 0 0 / 76px 100% round,
+    radial-gradient(25% 17px at 75% calc(100% - 17px), #000 97%, transparent) 0 0 / 76px 100% round;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 17px) no-repeat,
+    radial-gradient(25% 17px at 25% calc(100% - 17px), #000 97%, transparent) 0 0 / 76px 100% round,
+    radial-gradient(25% 17px at 75% calc(100% - 17px), #000 97%, transparent) 0 0 / 76px 100% round;
+}
+
+.ro-awning-strip {
+  margin-bottom: -18px;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 3px 3px rgba(74, 32, 12, 0.35));
+}
+
+.ro-awning-strip > .ro-awning {
+  height: 30px;
+}
+
+/* Kabuk içindeki karşılama ekranı kalan yüksekliği doldurur. */
+[data-testid='page-container']:has(> .ro-storefront) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Giriş ve karşılama ekranı: renkli duvar, desen ve altta pötikare masa örtüsü. */
+.ro-storefront {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ro-space-5) var(--ro-space-4) 116px;
+  background: var(--ro-pattern-chrome) center / 380px, var(--ro-color-chrome);
+}
+
+.ro-storefront--screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.ro-storefront::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 96px;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, var(--ro-color-gingham) 50%, transparent 50%) center top / 48px 48px,
+    linear-gradient(var(--ro-color-gingham) 50%, transparent 50%) center top / 48px 48px,
+    var(--ro-color-awning-alt);
+  border-top: 6px solid var(--ro-color-chrome-accent);
+}
+
+.ro-shop-card {
+  width: 100%;
+  filter: drop-shadow(0 14px 22px rgba(30, 8, 0, 0.3));
+}
+
+.ro-shop-card > .ro-awning {
+  position: relative;
+  z-index: 1;
+  width: calc(100% + 24px);
+  margin: 0 -12px -20px;
+  border-radius: 10px 10px 0 0;
+}
+
+.ro-shop-card__sign {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto var(--ro-space-4);
+  border-radius: 50%;
+  font-size: 30px;
+  line-height: 1;
+  background-color: var(--ro-color-chrome-accent);
+  box-shadow: 0 0 0 6px var(--ro-color-surface), 0 0 0 9px var(--ro-color-awning);
+}
+
+/* Gösterge kutuları sırayla renklenir */
+.ro-stat {
+  border-top: 5px solid var(--ro-stat-color, var(--ro-color-primary)) !important;
+  background-color: color-mix(in srgb, var(--ro-stat-color, var(--ro-color-primary)) 12%, #ffffff) !important;
+}
+
+.ro-stat:nth-child(5n + 2) { --ro-stat-color: #2f8f5b; }
+.ro-stat:nth-child(5n + 3) { --ro-stat-color: #e39a12; }
+.ro-stat:nth-child(5n + 4) { --ro-stat-color: #1c7fa8; }
+.ro-stat:nth-child(5n + 5) { --ro-stat-color: #a3213f; }
+
+/* Üzerine gelince canlanan kart ve düğmeler */
+button:not(:disabled):not([aria-disabled='true']):hover {
+  filter: brightness(1.06) saturate(1.08);
+}
+
+@media (hover: hover) {
+  .ro-lift {
+    transition: transform var(--ro-transition-fast), box-shadow var(--ro-transition-fast);
+  }
+
+  .ro-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--ro-shadow-lg) !important;
+  }
+}
+
+@media print {
+  .ro-awning,
+  .ro-storefront::after {
+    display: none;
+  }
+}

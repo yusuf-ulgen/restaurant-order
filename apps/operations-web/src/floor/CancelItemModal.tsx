@@ -142,8 +142,8 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
     >
       <div
         style={{
-          backgroundColor: 'var(--ro-color-surface, #ffffff)',
-          color: 'var(--ro-color-text, #111827)',
+          backgroundColor: 'var(--ro-color-surface)',
+          color: 'var(--ro-color-text)',
           width: '100%',
           maxWidth: '480px',
           borderRadius: '12px',
@@ -157,7 +157,7 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
         <div
           style={{
             padding: '16px 20px',
-            borderBottom: '1px solid var(--ro-color-border, #e5e7eb)',
+            borderBottom: '1px solid var(--ro-color-border)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -167,7 +167,7 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
             <h3 id="cancel-item-modal-title" style={{ margin: 0, fontSize: '17px', fontWeight: 600 }}>
               {isPrePrep ? 'Kalem İptali (Hazırlık Öncesi)' : 'Yönetici Kalem İptali (Supervisor Void)'}
             </h3>
-            <span style={{ fontSize: '13px', color: 'var(--ro-color-text-muted, #6b7280)' }}>
+            <span style={{ fontSize: '13px', color: 'var(--ro-color-text-muted)' }}>
               {item.quantity}x {item.itemName} (Durum: {item.status})
             </span>
           </div>
@@ -180,7 +180,7 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
               border: 'none',
               fontSize: '20px',
               cursor: 'pointer',
-              color: 'var(--ro-color-text-muted, #6b7280)',
+              color: 'var(--ro-color-text-muted)',
               padding: '4px 8px',
             }}
           >
@@ -203,7 +203,7 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
                 width: '100%',
                 padding: '8px 12px',
                 borderRadius: '6px',
-                border: '1px solid var(--ro-color-border, #e5e7eb)',
+                border: '1px solid var(--ro-color-border)',
                 fontSize: '13px',
                 marginBottom: '8px',
               }}
@@ -226,7 +226,7 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
                   width: '100%',
                   padding: '8px 12px',
                   borderRadius: '6px',
-                  border: '1px solid var(--ro-color-border, #e5e7eb)',
+                  border: '1px solid var(--ro-color-border)',
                   fontSize: '13px',
                   boxSizing: 'border-box',
                 }}
@@ -238,8 +238,8 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
           {requiresSupervisor && (
             <div
               style={{
-                backgroundColor: '#fffbeb',
-                border: '1px solid #fde68a',
+                backgroundColor: 'var(--ro-color-warning-subtle)',
+                border: '1px solid var(--ro-color-warning-border)',
                 borderRadius: '8px',
                 padding: '12px 14px',
                 display: 'flex',
@@ -247,19 +247,19 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
                 gap: '10px',
               }}
             >
-              <div style={{ fontSize: '13px', fontWeight: 600, color: '#92400e' }}>
+              <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ro-color-warning-text)' }}>
                 ⚠️ Kalem hazırlıkta veya hazır durumda olduğu için Yönetici Onayı gereklidir.
               </div>
 
               <div>
-                <label htmlFor="supervisor-user-id" style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#78350f', marginBottom: '4px' }}>
+                <label htmlFor="supervisor-user-id" style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--ro-color-warning-text)', marginBottom: '4px' }}>
                   Onay Verecek Müdür:
                 </label>
                 <SupervisorSelect id="supervisor-user-id" branchId={branchId} value={supervisorUserId} onChange={setSupervisorUserId} />
               </div>
 
               <div>
-                <label htmlFor="supervisor-pin-input" style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: '#78350f', marginBottom: '4px' }}>
+                <label htmlFor="supervisor-pin-input" style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--ro-color-warning-text)', marginBottom: '4px' }}>
                   Yönetici 4 Haneli PIN:
                 </label>
                 <input
@@ -274,7 +274,7 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
                     width: '120px',
                     padding: '8px 12px',
                     borderRadius: '6px',
-                    border: '1px solid #d97706',
+                    border: '1px solid var(--ro-color-warning)',
                     fontSize: '16px',
                     letterSpacing: '4px',
                     textAlign: 'center',
@@ -291,8 +291,8 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
               style={{
                 padding: '10px 12px',
                 borderRadius: '6px',
-                backgroundColor: '#fef2f2',
-                color: 'var(--ro-color-error, #dc2626)',
+                backgroundColor: 'var(--ro-color-error-subtle)',
+                color: 'var(--ro-color-error)',
                 fontSize: '13px',
                 lineHeight: 1.4,
               }}
@@ -306,7 +306,7 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
         <div
           style={{
             padding: '14px 20px',
-            borderTop: '1px solid var(--ro-color-border, #e5e7eb)',
+            borderTop: '1px solid var(--ro-color-border)',
             display: 'flex',
             justifyContent: 'flex-end',
             gap: '10px',
@@ -319,7 +319,7 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
             style={{
               padding: '8px 16px',
               borderRadius: '6px',
-              border: '1px solid var(--ro-color-border, #e5e7eb)',
+              border: '1px solid var(--ro-color-border)',
               backgroundColor: 'transparent',
               fontSize: '13px',
               cursor: 'pointer',
@@ -335,7 +335,7 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
               padding: '8px 18px',
               borderRadius: '6px',
               border: 'none',
-              backgroundColor: 'var(--ro-color-error, #dc2626)',
+              backgroundColor: 'var(--ro-color-error)',
               color: '#ffffff',
               fontSize: '13px',
               fontWeight: 600,

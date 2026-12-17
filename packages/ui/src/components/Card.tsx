@@ -22,7 +22,7 @@ export const Card: React.FC<CardProps> = ({
     backgroundColor: 'var(--ro-color-surface)',
     borderRadius: 'var(--ro-radius-lg)',
     border: '1px solid var(--ro-color-border)',
-    boxShadow: 'var(--ro-shadow-sm)',
+    boxShadow: 'var(--ro-shadow-md)',
     padding: paddingStyles[padding],
     ...style,
   };

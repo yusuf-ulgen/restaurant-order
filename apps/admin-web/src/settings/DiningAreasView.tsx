@@ -256,7 +256,7 @@ export const DiningAreasView: React.FC<DiningAreasViewProps> = ({ onCancel }) =>
 
       {successMessage && (
         <Card padding="sm">
-          <div data-testid="dining-area-success" style={{ color: 'var(--ro-color-success, #10b981)', fontSize: 'var(--ro-font-size-sm)' }}>
+          <div data-testid="dining-area-success" style={{ color: 'var(--ro-color-success)', fontSize: 'var(--ro-font-size-sm)' }}>
             {successMessage}
           </div>
         </Card>

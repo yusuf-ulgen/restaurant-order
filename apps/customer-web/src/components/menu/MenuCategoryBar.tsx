@@ -1,4 +1,5 @@
 import React from 'react';
+import { getMenuVisual } from '@restaurant-order/ui';
 
 export interface CategoryItem {
   id: string;
@@ -49,9 +50,9 @@ export const MenuCategoryBar: React.FC<MenuCategoryBarProps> = ({
           fontSize: 'var(--ro-font-size-sm)',
           fontWeight: activeCategoryId === null ? 'var(--ro-font-weight-semibold)' : 'var(--ro-font-weight-regular)',
           border: '1px solid',
-          borderColor: activeCategoryId === null ? 'var(--ro-color-text-primary)' : 'var(--ro-color-border)',
-          backgroundColor: activeCategoryId === null ? 'var(--ro-color-text-primary)' : 'var(--ro-color-surface)',
-          color: activeCategoryId === null ? 'var(--ro-color-surface)' : 'var(--ro-color-text-primary)',
+          borderColor: activeCategoryId === null ? 'var(--ro-color-primary)' : 'var(--ro-color-border)',
+          backgroundColor: activeCategoryId === null ? 'var(--ro-color-primary)' : 'var(--ro-color-surface)',
+          color: activeCategoryId === null ? 'var(--ro-color-white)' : 'var(--ro-color-text-primary)',
           cursor: 'pointer',
           whiteSpace: 'nowrap',
           minHeight: '44px',
@@ -88,15 +89,16 @@ export const MenuCategoryBar: React.FC<MenuCategoryBarProps> = ({
               fontSize: 'var(--ro-font-size-sm)',
               fontWeight: isSelected ? 'var(--ro-font-weight-semibold)' : 'var(--ro-font-weight-regular)',
               border: '1px solid',
-              borderColor: isSelected ? 'var(--ro-color-text-primary)' : 'var(--ro-color-border)',
-              backgroundColor: isSelected ? 'var(--ro-color-text-primary)' : 'var(--ro-color-surface)',
-              color: isSelected ? 'var(--ro-color-surface)' : 'var(--ro-color-text-primary)',
+              borderColor: isSelected ? 'var(--ro-color-primary)' : 'var(--ro-color-border)',
+              backgroundColor: isSelected ? 'var(--ro-color-primary)' : 'var(--ro-color-surface)',
+              color: isSelected ? 'var(--ro-color-white)' : 'var(--ro-color-text-primary)',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
               minHeight: '44px',
               transition: 'all var(--ro-transition-fast)',
             }}
           >
+            <span aria-hidden="true">{getMenuVisual(cat.name).emoji}</span>
             <span>{cat.name}</span>
             <span
               style={{

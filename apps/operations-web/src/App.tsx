@@ -156,13 +156,14 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
       }}
       mobileNav={{
         items: [
-          { id: 'tables', label: 'Masalar', isActive: true },
+          { id: 'tables', label: 'Masalar', icon: '🪑', isActive: true },
           {
             id: 'calls',
             label: 'Çağrılar',
+            icon: '🛎️',
             onClick: handleOpenCallsModal,
           },
-          { id: 'orders', label: 'Siparişler (Yakında)', disabled: true },
+          { id: 'orders', label: 'Siparişler (Yakında)', icon: '🧾', disabled: true },
         ],
       }}
     >
