@@ -39,7 +39,7 @@ function mockApi(respond: Responder = () => undefined): Call[] {
     if (call.url === '/auth/me') return ok({ role: 'SuperAdmin' });
     if (call.url.startsWith('/platform/tenants')) return ok(tenantPage);
     if (call.url === '/platform/plans') return ok([plan, closedPlan]);
-    if (call.url.startsWith('/platform/revenue')) return ok({ month: '2026-12', monthlyPlanFees: [{ currency: 'TRY', amountMinorUnits: 300_000 }], volumes: [{ tenantId: 't-1', tenantName: tenant.name, currency: 'TRY', billCount: 4, volumeMinorUnits: 123_450 }] });
+    if (call.url.startsWith('/platform/revenue')) return ok({ month: '2026-12', monthlyPlanFees: [{ currency: 'TRY', amountMinorUnits: 300_000 }], volumes: [{ tenantId: 't-1', tenantName: tenant.name, currency: 'TRY', billCount: 4, volumeMinorUnits: 123_450 }], commissions: [{ tenantId: 't-1', tenantName: 'Komisyonlu Yer', currency: 'TRY', paymentCount: 2, volumeMinorUnits: 20_000, commissionMinorUnits: 520 }] });
     if (call.url.startsWith('/platform/audit')) return ok({ items: [], hasMore: false });
     return call.url === '/platform/health' ? ok(health) : ok({});
   });
@@ -242,7 +242,8 @@ describe('Platform Web', () => {
       await openView('Planlar ve Gelir');
       expect((await screen.findByRole('article', { name: 'Standart' })).textContent).toMatch(/1\.500,00.*Komisyon %2,5 \+ .*2 etkin işletme/);
       expect((await screen.findByRole('row', { name: /Kadıköy/ })).textContent).toContain('1.234,50');
-      expect(screen.getByText(/Nakit ve POS ödemelerinden komisyon alınmaz/)).toBeDefined();
+      expect(screen.getByRole('row', { name: /Komisyonlu Yer/ }).textContent).toContain('5,20');
+      expect(screen.getByText(/komisyonu siz faturalarsınız/)).toBeDefined();
       change('Ay', '2026-03');
       await waitFor(() => expect(calls.some((c) => c.url === '/platform/revenue?year=2026&month=3')).toBe(true));
     });
@@ -279,7 +280,7 @@ describe('Platform Web', () => {
     });
 
     it('explains the empty state', async () => {
-      mockApi((c) => (c.url === '/platform/plans' ? ok([]) : c.url.startsWith('/platform/revenue') ? ok({ month: '2026-12', monthlyPlanFees: [], volumes: [] }) : undefined));
+      mockApi((c) => (c.url === '/platform/plans' ? ok([]) : c.url.startsWith('/platform/revenue') ? ok({ month: '2026-12', monthlyPlanFees: [], volumes: [], commissions: [] }) : undefined));
       render(<App />);
       await openView('Planlar ve Gelir');
       expect(await screen.findByText(/Henüz plan yok/)).toBeDefined();

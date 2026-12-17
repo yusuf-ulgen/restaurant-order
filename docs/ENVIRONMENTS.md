@@ -47,6 +47,9 @@ geliştirme: ortak entegrasyon; staging: üretim benzeri sentetik ortam;
 | `REDIS_URL` | Redis ana bilgisayarı:bağlantı noktası bağlantı dizesi | Hepsi | Evet (Üretim) | `localhost:6379` |
 | `JWT_SECRET` | JWT imzalama için simetrik anahtar | Staging, Production | Evet | `[Secured in Secret Manager]` |
 | `SUPER_ADMIN_EMAILS` | Platforma girebilen hesaplar, virgülle ayrılır. Boşsa kimse giremez ([rehber](./runbooks/super-admin.md)) | Staging, Production | Hayır | `yonetici@ornek.com` |
+| `PAYMENT_ENCRYPTION_KEY` | Restoranların iyzico anahtarlarını şifreleyen 256 bit anahtar. Yoksa çevrim içi ödeme kapalıdır ([rehber](./runbooks/online-payments.md)) | Staging, Production | Evet | `[Secured in Secret Manager]` |
+| `CUSTOMER_WEB_URL` | Müşterinin ödemeden sonra döneceği `https` adresi | Staging, Production | Hayır | `https://siparis.ornek.com` |
+| `ONLINE_PAYMENT_CHECK_SECONDS` | Bekleyen ödemelerin sorulma aralığı; `0` kapatır | İsteğe bağlı | Hayır | `15` |
 | `API_PORT` | Arka uç HTTP API dinleme portu | İsteğe bağlı | Hayır | `5000` |
 | `API_PORT_BLUE` | Slot Blue için giriş bağlantı noktası API | İsteğe bağlı | Hayır | `5001` |
 | `API_PORT_GREEN` | Slot Green için giriş bağlantı noktası API | İsteğe bağlı | Hayır | `5002` |

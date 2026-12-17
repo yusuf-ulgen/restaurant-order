@@ -32,7 +32,7 @@ Kararlar `PROPOSED` durumunda başlar. `ACCEPTED` olarak işaretlenmeden önce k
 | `ADR-0003` | Çok İşletmeli Veri Yalıtım Stratejisi | `PROPOSED` | PostgreSQL Satır Düzeyinde Güvenlik ve İşletme Başına Şema Karşılaştırması |
 | [ADR-0004](./0004-realtime-event-transmission-architecture.md) | Gerçek Zamanlı Olay Aktarım Mimarisi | `ACCEPTED` | SignalR Hub'ları, Redis Arka Panel, Transactional Outbox ve Sürekli Yetkilendirme |
 | [ADR-0005](./0005-branch-print-bridge.md) | ESC/POS Yazdırma için Şube Köprüsü | `ACCEPTED` | Yerel ağda çalışan, işleri sunucudan çeken köprü; kalıcı kuyruk ve belirsiz sonuç kuralı |
-| `ADR-0006` | Dijital Ödeme Ağ Geçidi Entegrasyon Stratejisi | `PROPOSED` | Çoklu ağ geçidi soyutlama katmanı |
+| [ADR-0006](./0006-online-payment-provider.md) | Çevrim İçi Ödeme Sağlayıcısı ve Para Akışı | Sağlayıcı `ACCEPTED`, komisyon kuralı `PROPOSED` | iyzico barındırılan sayfa, restoranın kendi hesabı, belirsiz sonuçta mutabakat |
 | [ADR-0007](./0007-health-checks-and-dependency-verification.md) | Altyapı Durum Denetimleri ve Bağımlılık Doğrulaması | `ACCEPTED` | Arıza kapalı canlılık/hazırlık ayrımı, sıfır sızıntılı durum kontrolleri |
 | [ADR-0008](./0008-blue-green-compose-project-isolation-and-container-dns-ingress.md) | Blue/Green Compose Projesi İzolasyon ve Konteyner DNS Giriş Yönlendirme | `ACCEPTED` | Ayrı `-p` yuva başına proje, paylaşılan harici ağ, konteyner içinden trafik geçişi |
 | [ADR-0009](./0009-authentication-and-session-strategy.md) | Kimlik Doğrulama, Oturum ve Çok İşletmeli Yetkilendirme Stratejisi | `ACCEPTED` | Personel ve Müşteri QR ayrımı, güvenilir terminaller, JWT/çerez rotasyonu, RBAC matris |

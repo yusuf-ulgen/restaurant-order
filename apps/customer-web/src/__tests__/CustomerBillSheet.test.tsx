@@ -9,6 +9,8 @@ const bill: CustomerBillDto = {
   lines: [{ itemName: 'Burger', variantName: 'Duble', quantity: 2, payableMinorUnits: 11000 }],
 };
 const respond = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const noOnlinePayment = { isEnabled: false, canPayNow: false, tipsEnabled: false, splitEnabled: false, availableMinorUnits: 0, pending: [] };
+const answerBill = (body: unknown) => async (input: RequestInfo | URL) => respond(String(input).endsWith('/online-payments') ? noOnlinePayment : body);
 
 describe('CustomerBillSheet', () => {
   beforeEach(() => {
@@ -16,7 +18,7 @@ describe('CustomerBillSheet', () => {
   });
 
   it('shows the running bill and refreshes when the revision changes', async () => {
-    const fetchMock = vi.spyOn(global, 'fetch').mockImplementation(async () => respond(bill));
+    const fetchMock = vi.spyOn(global, 'fetch').mockImplementation(answerBill(bill));
     const props = { isOpen: true, onClose: vi.fn(), onSessionExpired: vi.fn() };
     const view = render(<CustomerBillSheet {...props} revision={0} />);
     expect(await screen.findByText('2× Burger (Duble)')).toBeDefined();
@@ -24,7 +26,7 @@ describe('CustomerBillSheet', () => {
     for (const part of ['İndirim', 'KDV', 'Ödenen', '60,00']) expect(text).toContain(part);
     expect(text).not.toContain('Servis ücreti');
 
-    fetchMock.mockImplementation(async () => respond({ ...bill, paidMinorUnits: 0, balanceMinorUnits: 11000 }));
+    fetchMock.mockImplementation(answerBill({ ...bill, paidMinorUnits: 0, balanceMinorUnits: 11000 }));
     view.rerender(<CustomerBillSheet {...props} revision={1} />);
     await waitFor(() => expect(screen.getByTestId('customer-bill').textContent).not.toContain('Ödenen'));
   });

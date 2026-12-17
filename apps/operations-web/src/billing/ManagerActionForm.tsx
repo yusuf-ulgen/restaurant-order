@@ -67,6 +67,7 @@ export const ManagerActionForm: React.FC<ManagerActionFormProps> = (props) => {
       style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px', border: '1px solid #fde68a', backgroundColor: '#fffbeb', borderRadius: '8px' }}
     >
       <strong>{payment ? 'Ödemeyi İade Et' : 'İndirim Uygula'}</strong>
+      {payment?.method === 'Online' && <span>Tutar müşterinin kartına iyzico üzerinden iade edilir. Yansıması birkaç gün sürebilir.</span>}
       {!payment && (
         <FormField id="discount-type" label="İndirim türü">
           <Select value={type} onChange={(e) => setType(e.target.value as 'Percent' | 'Amount')} options={[{ value: 'Percent', label: 'Yüzde' }, { value: 'Amount', label: 'Tutar' }]} />

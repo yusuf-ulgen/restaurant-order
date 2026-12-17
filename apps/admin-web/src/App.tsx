@@ -20,6 +20,7 @@ import { BrandingSettingsView } from './settings/BrandingSettingsView';
 import { BranchSettingsView } from './settings/BranchSettingsView';
 import { DiningAreasView } from './settings/DiningAreasView';
 import { PreparationStationsView } from './settings/PreparationStationsView';
+import { OnlinePaymentsView } from './payments/OnlinePaymentsView';
 import { PrintersView } from './printing/PrintersView';
 import { StaffView } from './staff/StaffView';
 import { DashboardView } from './reports/DashboardView';
@@ -256,6 +257,8 @@ export const AdminContent: React.FC<AdminAppProps> = ({
         <StaffView />
       ) : currentView === 'reports' ? (
         <ReportsView />
+      ) : currentView === 'online-payments' ? (
+        <OnlinePaymentsView />
       ) : currentView === 'printers' ? (
         <PrintersView />
       ) : currentView === 'tables' ? (

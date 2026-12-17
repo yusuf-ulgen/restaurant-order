@@ -14,6 +14,8 @@ Runbook'lar, işletim prosedürlerini, tanılama denetim listelerini ve kurtarma
 | [INCIDENT-RESPONSE.md](../INCIDENT-RESPONSE.md) | Olay ciddiyet sınıflandırması, üst kademeye iletme yolları ve olay sonrası iş akışları. | Nöbetçi Mühendisler / Yöneticiler |
 | [database-migrations.md](./database-migrations.md) | Sıfır kesinti süreli Genişlet–Taşı–Daralt veritabanı geçişleri ve geri alma iş akışları. | DBA / Sürüm Sorumluları |
 | [`print-bridge.md`](./print-bridge.md) | Şube yazdırma köprüsünün kurulumu, doğrulaması ve sorun giderme. | Şube Teknik Sorumlusu |
+| [`super-admin.md`](./super-admin.md) | Süper Admin hesabı açma, yetki kaldırma, işletmeyi askıya alma. | Platform Sahibi |
+| [`online-payments.md`](./online-payments.md) | iyzico kurulumu, incelenmesi gereken ödemeler ve iadeler. | Platform Sahibi / Restoran Yöneticisi |
 
 ---
 

@@ -99,7 +99,7 @@ public sealed class ReportingService(RestaurantOrderDbContext db, IPermissionReg
             from refund in db.BillRefunds.AsNoTracking()
             join payment in db.BillPayments.AsNoTracking() on refund.PaymentId equals payment.Id
             where refund.TenantId == branch.TenantId && refund.BranchId == branch.Id && refund.CreatedAtUtc >= period.Start && refund.CreatedAtUtc < period.End
-            select new { refund.AmountMinorUnits, refund.TipMinorUnits, payment.Method }).ToListAsync(ct);
+            select new { refund.AmountMinorUnits, refund.TipMinorUnits, Method = payment.IsOnline ? PaymentMethod.Online : payment.RecordedMethod }).ToListAsync(ct);
 
         var items = await (
             from bill in FinalizedBills(branch, period).Where(b => b.Currency == branch.Currency)

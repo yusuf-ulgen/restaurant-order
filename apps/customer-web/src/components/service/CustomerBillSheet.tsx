@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { BottomSheet, Button, Spinner } from '@restaurant-order/ui';
 import type { CustomerBillDto } from '@restaurant-order/contracts';
 import { customerServiceApi, ServiceApiError } from '../../api/customerServiceApi';
 import { formatCurrency } from '../../utils/menuUtils';
+import { OnlinePaymentSection } from './OnlinePaymentSection';
 
 export interface CustomerBillSheetProps {
   isOpen: boolean;
@@ -10,10 +11,12 @@ export interface CustomerBillSheetProps {
   onSessionExpired: () => void;
   /** Sipariş veya ödeme değiştikçe artar; açık hesap yenilenir. */
   revision: number;
+  /** Ödeme sayfasından yeni dönen müşterinin ödemesi; sonucu gösterilir. */
+  returnedPaymentId?: string | null;
 }
 
-/** Masanın güncel hesabı. Ödeme personele yapılır; bu ekran yalnızca bilgi verir. */
-export const CustomerBillSheet: React.FC<CustomerBillSheetProps> = ({ isOpen, onClose, onSessionExpired, revision }) => {
+/** Masanın güncel hesabı ve açıksa telefondan ödeme. */
+export const CustomerBillSheet: React.FC<CustomerBillSheetProps> = ({ isOpen, onClose, onSessionExpired, revision, returnedPaymentId = null }) => {
   const [bill, setBill] = useState<CustomerBillDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -36,6 +39,8 @@ export const CustomerBillSheet: React.FC<CustomerBillSheetProps> = ({ isOpen, on
       isCurrent = false;
     };
   }, [isOpen, revision, attempt, onSessionExpired]);
+
+  const refresh = useCallback(() => setAttempt((a) => a + 1), []);
 
   const rows: [string, number][] = bill
     ? ([
@@ -74,9 +79,7 @@ export const CustomerBillSheet: React.FC<CustomerBillSheetProps> = ({ isOpen, on
             {line('Toplam', bill.totalMinorUnits, true)}
             {bill.paidMinorUnits > 0 && line('Ödenen', bill.paidMinorUnits)}
             {line('Kalan', bill.balanceMinorUnits, true)}
-            <p style={{ color: 'var(--ro-color-text-secondary)', fontSize: 'var(--ro-font-size-sm)' }}>
-              Ödemenizi görevli personele nakit veya kartla yapabilirsiniz.
-            </p>
+            <OnlinePaymentSection currency={bill.currency} revision={revision} returnedPaymentId={returnedPaymentId} onChanged={refresh} />
           </>
         )}
       </div>

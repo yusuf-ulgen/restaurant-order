@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Drawer, FormField, Input, Spinner } from '@restaurant-order/ui';
-import { CloseDayRequest, DayClosingDto, DayClosingPreviewDto, DayReportDto } from '@restaurant-order/contracts';
+import { CloseDayRequest, DayClosingDto, DayClosingPreviewDto, DayReportDto, PAYMENT_METHOD_LABELS } from '@restaurant-order/contracts';
 import { billingErrorMessage, closeDay, fetchBranchStaff, fetchDayClosings, fetchDayPreview, StaffMember } from './api';
 import { formatMoney, parseMoney } from './money';
 import { useIdempotentKey } from './useIdempotentKey';
@@ -23,7 +23,7 @@ const ReportTable: React.FC<{ report: DayReportDto; staffName: (id: string) => s
     ['Servis ücreti', money(report.serviceChargeMinorUnits)],
     ['Toplam satış', money(report.totalSalesMinorUnits)],
     ...report.payments.flatMap((p): [string, string][] => {
-      const name = p.method === 'Cash' ? 'Nakit' : 'Kart (POS)';
+      const name = PAYMENT_METHOD_LABELS[p.method];
       return [
         [`${name} tahsilat (${p.paymentCount})`, money(p.collectedMinorUnits)],
         [`${name} bahşiş`, money(p.tipsMinorUnits)],

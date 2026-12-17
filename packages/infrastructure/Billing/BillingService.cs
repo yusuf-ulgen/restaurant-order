@@ -23,7 +23,8 @@ public sealed partial class BillingService(
     IPermissionRegistry permissions,
     ISupervisorPinService supervisorPins,
     IRestaurantConfigService config,
-    IOperationalOutboxWriter outbox) : IBillingService
+    IOperationalOutboxWriter outbox,
+    IOnlinePaymentService onlinePayments) : IBillingService
 {
     public async Task<BillDto> ApplyDiscountAsync(
         TenantId tenantId, BranchId branchId, DiningSessionId sessionId, ApplyDiscountRequest request,
@@ -60,6 +61,7 @@ public sealed partial class BillingService(
         BillingAccess.EnsureBranchScope(actor, branchId);
         var key = BillingAccess.RequireKey(idempotencyKey);
         var method = BillingAccess.ParseName<PaymentMethod>(request.Method, nameof(request.Method));
+        if (method == PaymentMethod.Online) throw new DomainException("Online payments are recorded only after the provider confirms them.");
         TipDestination? tipDestination = request.TipDestination is null
             ? null
             : BillingAccess.ParseName<TipDestination>(request.TipDestination, nameof(request.TipDestination));
@@ -132,6 +134,12 @@ public sealed partial class BillingService(
         });
         var authorizedBy = await AuthorizeAsync(
             tenantId, branchId, Permissions.BillingRefundAuthorize, request.SupervisorUserId, request.SupervisorPin, actor, ct);
+        if (await db.BillPayments.AnyAsync(p => p.TenantId == tenantId && p.BranchId == branchId && p.Id == paymentId && p.IsOnline, ct))
+        {
+            // Para karttan döner; önce ödeme kuruluşuna gidilir, hesaba ancak onaylanınca yazılır.
+            await onlinePayments.RefundAsync(tenantId, sessionId, paymentId, request, actor.SubjectId, authorizedBy, key, fingerprint, ct);
+            return await GetBillAsync(tenantId, branchId, sessionId, actor, ct);
+        }
 
         return await ExecuteAsync(tenantId, branchId, sessionId, actor, async (_, _) =>
         {

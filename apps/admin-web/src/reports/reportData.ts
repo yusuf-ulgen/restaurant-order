@@ -1,4 +1,4 @@
-import { SalesReportDto } from '@restaurant-order/contracts';
+import { SalesReportDto, PAYMENT_METHOD_LABELS } from '@restaurant-order/contracts';
 
 export interface DateRange {
   from: string;
@@ -52,7 +52,7 @@ export function toCsv(report: SalesReportDto, branchName: string): string {
     [],
     ['Ödeme yöntemi', 'Adet', 'Tahsilat', 'Bahşiş', 'İade'],
     ...report.payments.map((p) => [
-      p.method === 'Cash' ? 'Nakit' : 'Kart (POS)', String(p.paymentCount), amount(p.collectedMinorUnits), amount(p.tipsMinorUnits), amount(p.refundedMinorUnits + p.refundedTipsMinorUnits),
+      PAYMENT_METHOD_LABELS[p.method], String(p.paymentCount), amount(p.collectedMinorUnits), amount(p.tipsMinorUnits), amount(p.refundedMinorUnits + p.refundedTipsMinorUnits),
     ]),
     [],
     ['Gün', 'Hesap', 'Satış'],

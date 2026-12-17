@@ -57,11 +57,22 @@ export interface TenantVolumeDto {
   volumeMinorUnits: number;
 }
 
+export interface TenantCommissionDto {
+  tenantId: string;
+  tenantName: string;
+  currency: string;
+  paymentCount: number;
+  volumeMinorUnits: number;
+  commissionMinorUnits: number;
+}
+
 export interface PlatformRevenueDto {
   month: string;
   /** Etkin işletmelerin bugünkü planlarına göre aylık toplam; fatura değildir. */
   monthlyPlanFees: { currency: string; amountMinorUnits: number }[];
   volumes: TenantVolumeDto[];
+  /** O ay alınan çevrim içi ödemelerin, iadeler düşülmüş komisyonu. */
+  commissions: TenantCommissionDto[];
 }
 
 export interface AuditEventDto {

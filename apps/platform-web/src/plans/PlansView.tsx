@@ -8,6 +8,23 @@ import { PlanForm } from './PlanForm';
 
 const numberCell: React.CSSProperties = { ...cellStyle, textAlign: 'right', whiteSpace: 'nowrap' };
 
+const AmountTable: React.FC<{ caption: string; head: string[]; rows: { key: string; cells: string[] }[] }> = ({ caption, head, rows }) => (
+  <div style={{ overflowX: 'auto' }}>
+    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+      <caption style={{ textAlign: 'left', fontWeight: 600 }}>{caption}</caption>
+      <thead><tr>{head.map((h, i) => <th key={h} scope="col" style={i === 0 ? cellStyle : numberCell}>{h}</th>)}</tr></thead>
+      <tbody>
+        {rows.map(({ key, cells: [name, ...amounts] }) => (
+          <tr key={key} style={{ borderTop: '1px solid var(--ro-color-border)' }}>
+            <th scope="row" style={{ ...cellStyle, fontWeight: 400, overflowWrap: 'anywhere' }}>{name}</th>
+            {amounts.map((a, i) => <td key={i} style={numberCell}>{a}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
+
 const Revenue: React.FC<{ revenue: PlatformRevenueDto }> = ({ revenue }) => (
   <>
     <div style={tileGrid}>
@@ -16,23 +33,22 @@ const Revenue: React.FC<{ revenue: PlatformRevenueDto }> = ({ revenue }) => (
       ))}
     </div>
     {revenue.volumes.length === 0 ? <p>Bu ay kapanan hesap yok.</p> : (
-      <div style={{ overflowX: 'auto', marginTop: 'var(--ro-space-4)' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <caption style={{ textAlign: 'left', fontWeight: 600 }}>İşletmelerin kapanan hesapları</caption>
-          <thead><tr><th scope="col" style={cellStyle}>İşletme</th><th scope="col" style={numberCell}>Hesap</th><th scope="col" style={numberCell}>Tutar</th></tr></thead>
-          <tbody>
-            {revenue.volumes.map((v) => (
-              <tr key={`${v.tenantId}-${v.currency}`} style={{ borderTop: '1px solid var(--ro-color-border)' }}>
-                <th scope="row" style={{ ...cellStyle, fontWeight: 400, overflowWrap: 'anywhere' }}>{v.tenantName}</th>
-                <td style={numberCell}>{v.billCount}</td>
-                <td style={numberCell}>{money(v.volumeMinorUnits, v.currency)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div style={{ marginTop: 'var(--ro-space-4)' }}>
+        <AmountTable
+          caption="İşletmelerin kapanan hesapları" head={['İşletme', 'Hesap', 'Tutar']}
+          rows={revenue.volumes.map((v) => ({ key: `${v.tenantId}-${v.currency}`, cells: [v.tenantName, String(v.billCount), money(v.volumeMinorUnits, v.currency)] }))}
+        />
       </div>
     )}
-    <p style={{ color: 'var(--ro-color-text-secondary)' }}>Nakit ve POS ödemelerinden komisyon alınmaz. Komisyon, çevrim içi ödeme açıldığında planın oranıyla hesaplanacak.</p>
+    {revenue.commissions.length > 0 && (
+      <div style={{ marginTop: 'var(--ro-space-4)' }}>
+        <AmountTable
+          caption="Çevrim içi ödeme komisyonları" head={['İşletme', 'Ödeme', 'Tutar', 'Komisyon']}
+          rows={revenue.commissions.map((c) => ({ key: `${c.tenantId}-${c.currency}`, cells: [c.tenantName, String(c.paymentCount), money(c.volumeMinorUnits, c.currency), money(c.commissionMinorUnits, c.currency)] }))}
+        />
+      </div>
+    )}
+    <p style={{ color: 'var(--ro-color-text-secondary)' }}>Komisyon yalnızca çevrim içi ödemeden, bahşiş hariç tutar üzerinden hesaplanır. Para restoranın kendi iyzico hesabına geçtiği için komisyonu siz faturalarsınız.</p>
   </>
 );
 

@@ -96,6 +96,7 @@ public class BillPaymentConfiguration : IEntityTypeConfiguration<BillPayment>
         {
             t.HasCheckConstraint("ck_bill_payments_method", "method IN (1, 2)");
             t.HasCheckConstraint("ck_bill_payments_amount", "amount_minor_units > 0 AND tip_minor_units >= 0");
+            t.HasCheckConstraint("ck_bill_payments_online", "NOT is_online OR method = 2");
             t.HasCheckConstraint("ck_bill_payments_tip", "(tip_minor_units = 0) = (tip_destination IS NULL) AND (tip_destination IS NOT DISTINCT FROM 1) = (tip_recipient_user_id IS NOT NULL)");
             t.HasCheckConstraint("ck_bill_payments_tendered", "cash_tendered_minor_units IS NULL OR (method = 1 AND cash_tendered_minor_units >= amount_minor_units + tip_minor_units)");
         });
@@ -103,7 +104,9 @@ public class BillPaymentConfiguration : IEntityTypeConfiguration<BillPayment>
         BillingMapping.MapScope(builder, p => p.TenantId, p => p.BranchId);
         builder.Property(p => p.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(p => p.BillId).HasColumnName("bill_id");
-        builder.Property(p => p.Method).HasColumnName("method").HasConversion<int>();
+        builder.Ignore(p => p.Method);
+        builder.Property(p => p.RecordedMethod).HasColumnName("method").HasConversion<int>();
+        builder.Property(p => p.IsOnline).HasColumnName("is_online").HasDefaultValue(false);
         builder.Property(p => p.AmountMinorUnits).HasColumnName("amount_minor_units");
         builder.Property(p => p.TipMinorUnits).HasColumnName("tip_minor_units");
         builder.Property(p => p.TipDestination).HasColumnName("tip_destination").HasConversion<int?>();

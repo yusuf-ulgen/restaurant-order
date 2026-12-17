@@ -11,6 +11,7 @@
 | `CUST-05` | **Canlı Sipariş Takibi ve Geçmişi** | Müşteri | Oturumdaki geçmiş siparişleri ve tur numaralarını (`RoundNumber`) inceleyin, durumları takip edin. | Tur numarası, durum rozeti (Submitted, InPreparation vb.), satır öğeleri, toplam tutar. | Tamamlandı (Faz 8.4; Canlı SignalR Faz 9) |
 | `CUST-06` | **Hizmet Talebi Modu** | Müşteri | Garson isteyin, su/peçete isteyin, yardım isteyin veya fatura isteyin. | İşlem düğmeleri ("Garson Çağır", "Fatura İste"), onay isteği, açık talep durumu. | Tamamlandı (Faz 7.4) |
 | `CUST-07` | **Hesabım** | Müşteri | Masanın güncel hesabını görün. | Kalemler, vergi, ödenen ve kalan tutar; ödemelerle canlı güncellenir. | Tamamlandı (Faz 13) |
+| `CUST-08` | **Telefondan Ödeme** | Müşteri | Hesabın tamamını veya bir kısmını kartla ödeyin, bahşiş ekleyin, yarım kalan ödemeye dönün. | Tutar, bahşiş, kişi bilgisi, ödeme sonucu. Kart iyzico sayfasında girilir. | Tamamlandı (Faz 16) |
 
 > **Faz Sınırları Notu:** CUST-01, CUST-02, CUST-03, CUST-04, CUST-05 (sipariş geçmişi listeleme) ve CUST-06 tamamlanmıştır. Gerçek sipariş oluşturma, yetkili fiyatlandırma ve sipariş yaşam döngüsü (`Submitted`, `InPreparation`, `Ready`, `Served`, `Cancelled`) Faz 8 kapsamında sunucu tarafında kalıcılaştırılmıştır. KDS istasyon fişi kabulü (`StationTicket.Acknowledged`) Faz 11'e, CUST-05 SignalR canlı anlık bildirimleri Faz 9'a, faturanın ödenmesi (`Paid`) ve kapanması (`Closed`) ise Faz 13/16'ya aittir.
 
@@ -60,6 +61,7 @@
 | `ADM-05` | **QR Kod Oluşturucu** | Restoran Yöneticisi, Müdür | Masa QR kodları oluşturun, baskıya hazır olarak indirin PDF/SVG olarak topluca. | Masa listesi, QR önizlemesi, toplu indirme CTA, özel markalama seçenekleri. |
 | `ADM-06` | **Personel ve Roller Dizini** | Restoran Yöneticisi, Müdür | Personeli davet edin, adını ve rolünü düzenleyin, 4 haneli PIN belirleyin, erişimi kapatın. | Personel listesi, davet ve PIN durumu. Faz 14'te tamamlandı. |
 | `ADM-15` | **Davet ve Parola Bağlantıları** | Davet edilen veya parolasını unutan personel | Daveti kabul edin, yeni parola belirleyin, sıfırlama bağlantısı isteyin. | Parola formu, geçersiz/süresi dolmuş bağlantı durumu. Faz 14'te tamamlandı. |
+| `ADM-16` | **Çevrim İçi Ödeme** | Restoran Yöneticisi, Müdür | iyzico hesabını bağlayın, son ödemeleri ve incelenmesi gerekenleri görün. | Hesap durumu, ödeme listesi, komisyon. Faz 16'da tamamlandı. |
 | `ADM-07` | **Yazıcılar ve Yönlendirme** | Restoran Yöneticisi, Müdür | Köprü ve ağ yazıcılarını ekleyin, istasyonları ve hesap dökümünü yazıcılara bağlayın, test baskısı alın. | Köprü bağlantı durumu, tek kullanımlık anahtar, yazıcı IP/portu, yedek yazıcı. Faz 12'de tamamlandı. |
 | `ADM-08` | **Finansal ve Z Raporları** | Restoran Yöneticisi, Müdür | Dönem satışını, vergi ve tahsilatı inceleyin, CSV indirin, Z raporlarına bakın. | Gün/saat grafikleri, ödeme kırılımı, şube karşılaştırması. Faz 14'te tamamlandı. |
 | `ADM-09` | **Marka ve Şube Teması** | Restoran Yöneticisi, Müdür | Renkleri, logoyu, kenarlık yarıçapını özelleştirin, kontrol edin WCAG kontrastını. | Palet girişleri, kontrast rozeti, belirteç önizlemesi, sıfırlama düğmesi. |
