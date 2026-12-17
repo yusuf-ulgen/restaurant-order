@@ -6,11 +6,17 @@ import { enableSessionRefresh } from '@restaurant-order/contracts';
 
 enableSessionRefresh();
 
-const rootElement = document.getElementById('root');
-if (rootElement) {
+async function start() {
+  // Yalnızca demo derlemesinde: API'nin yerini tarayıcıdaki örnek veriler alır (docs/runbooks/demo.md).
+  if (import.meta.env.VITE_DEMO_MODE === '1') await (await import('@restaurant-order/demo')).startDemo('platform');
+
+  const rootElement = document.getElementById('root');
+  if (!rootElement) return;
   ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
       <App />
     </React.StrictMode>
   );
 }
+
+void start();

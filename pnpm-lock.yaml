@@ -71,6 +71,9 @@ importers:
       '@restaurant-order/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@restaurant-order/demo':
+        specifier: workspace:*
+        version: link:../../packages/demo
       '@restaurant-order/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -105,6 +108,9 @@ importers:
       '@restaurant-order/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@restaurant-order/demo':
+        specifier: workspace:*
+        version: link:../../packages/demo
       '@restaurant-order/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -139,6 +145,9 @@ importers:
       '@restaurant-order/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@restaurant-order/demo':
+        specifier: workspace:*
+        version: link:../../packages/demo
       '@restaurant-order/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -173,6 +182,9 @@ importers:
       '@restaurant-order/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@restaurant-order/demo':
+        specifier: workspace:*
+        version: link:../../packages/demo
       '@restaurant-order/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -205,6 +217,22 @@ importers:
   packages/config: {}
 
   packages/contracts:
+    devDependencies:
+      '@restaurant-order/config':
+        specifier: workspace:*
+        version: link:../config
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+
+  packages/demo:
+    dependencies:
+      '@restaurant-order/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      qrcode-generator:
+        specifier: ^2.0.4
+        version: 2.0.4
     devDependencies:
       '@restaurant-order/config':
         specifier: workspace:*
@@ -1913,6 +1941,9 @@ packages:
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
+
+  qrcode-generator@2.0.4:
+    resolution: {integrity: sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==}
 
   querystringify@2.2.0:
     resolution: {integrity: sha512-FIqgj2EUvTa7R50u0rGsyTftzjYmv/a3hO345bZNrqabNqjtgiDMgmo4mkUjd+nzU5oF3dClKqFIPUKybUyqoQ==}
@@ -4019,6 +4050,8 @@ snapshots:
       punycode: 2.3.1
 
   punycode@2.3.1: {}
+
+  qrcode-generator@2.0.4: {}
 
   querystringify@2.2.0: {}
 

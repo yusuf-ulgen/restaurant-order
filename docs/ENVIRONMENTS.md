@@ -56,6 +56,7 @@ geliştirme: ortak entegrasyon; staging: üretim benzeri sentetik ortam;
 | `API_PORT` | Arka uç HTTP API dinleme portu | İsteğe bağlı | Hayır | `5000` |
 | `API_PORT_BLUE` | Slot Blue için giriş bağlantı noktası API | İsteğe bağlı | Hayır | `5001` |
 | `API_PORT_GREEN` | Slot Green için giriş bağlantı noktası API | İsteğe bağlı | Hayır | `5002` |
+| `VITE_DEMO_MODE` | `1` ise sunucusuz [demo](./runbooks/demo.md) derlenir; üretimde kullanılmaz | Vercel derlemesi | Hayır | `1` |
 | `VITE_API_URL` | halka açık API web istemcileri için uç nokta | Tüm Web Uygulamaları | Hayır | `http://localhost:5000` |
 | `IMAGE_DIGEST` | Değişmez konteyner imajının SHA256 özeti | Staging, Production | Hayır | `sha256:...` |
 | `LOG_LEVEL` | Uygulama günlüğü ayrıntı düzeyi | İsteğe bağlı | Hayır | `Information` |

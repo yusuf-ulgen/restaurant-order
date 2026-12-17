@@ -18,6 +18,7 @@ Runbook'lar, işletim prosedürlerini, tanılama denetim listelerini ve kurtarma
 | [`monitoring.md`](./monitoring.md) | İzleme betiği, sınırlar ve alarm. | Nöbetçi |
 | [`secret-rotation.md`](./secret-rotation.md) | Her sırrın yenilenmesi ve etkisi. | DevOps / Platform Sahibi |
 | [`print-bridge.md`](./print-bridge.md) | Şube yazdırma köprüsünün kurulumu, doğrulaması ve sorun giderme. | Şube Teknik Sorumlusu |
+| [`demo.md`](./demo.md) | Vercel'deki sunucusuz demo: girişler, sınırlar ve derleme. | Platform Sahibi |
 | [`super-admin.md`](./super-admin.md) | Süper Admin hesabı açma, yetki kaldırma, işletmeyi askıya alma. | Platform Sahibi |
 | [`online-payments.md`](./online-payments.md) | iyzico kurulumu, incelenmesi gereken ödemeler ve iadeler. | Platform Sahibi / Restoran Yöneticisi |
 
