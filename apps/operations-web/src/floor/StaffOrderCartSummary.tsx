@@ -1,5 +1,6 @@
 import React from 'react';
 import { RuntimeMenuReadModel } from '@restaurant-order/contracts';
+import { Button, Icon } from '@restaurant-order/ui';
 import { StaffDraftLine, calculateStaffOrderFinancials } from './staffOrderDraftStorage';
 
 export interface StaffOrderCartSummaryProps {
@@ -28,202 +29,97 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
     return calculateStaffOrderFinancials(lines, runtimeMenu);
   }, [lines, runtimeMenu]);
 
+  const money = (minor: number) => `₺${(minor / 100).toFixed(2)}`;
+
   if (lines.length === 0) {
-    return (
-      <div
-        style={{
-          padding: '24px 16px',
-          textAlign: 'center',
-          color: 'var(--ro-color-text-muted)',
-          borderTop: '1px solid var(--ro-color-border)',
-          fontSize: '14px',
-        }}
-      >
-        Henüz bir ürün seçilmedi. Soldan/yukarıdan ürün seçip ekleyin.
-      </div>
-    );
+    return <div className="ops-cart ops-cart--empty">Sepet boş. Yukarıdan bir ürüne dokunarak siparişe ekleyin.</div>;
   }
 
   return (
-    <div
-      style={{
-        borderTop: '2px solid var(--ro-color-border)',
-        backgroundColor: 'var(--ro-color-surface)',
-        padding: '16px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '12px',
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 600 }}>
+    <div className="ops-cart">
+      <div className="ops-section__head">
+        <h3 className="ops-section__title" style={{ fontSize: 'var(--ro-font-size-md)' }}>
           Sipariş Taslağı ({lines.reduce((s, l) => s + l.quantity, 0)} Kalem)
-        </h4>
-        <button
-          type="button"
-          disabled={isSubmitting}
-          onClick={onClearCart}
-          style={{
-            background: 'transparent',
-            border: 'none',
-            color: 'var(--ro-color-error)',
-            fontSize: '12px',
-            cursor: 'pointer',
-            padding: '2px 6px',
-          }}
-        >
-          Taslağı Temizle
+        </h3>
+        <button type="button" className="ops-text-btn ops-text-btn--danger" disabled={isSubmitting} onClick={onClearCart}>
+          <Icon name="trash" size={16} />
+          Taslağı temizle
         </button>
       </div>
 
-      {/* Lines list */}
-      <div style={{ maxHeight: '180px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <ul className="ops-cart__lines">
         {lines.map((line) => (
-          <div
-            key={line.id}
-            style={{
-              padding: '8px 10px',
-              borderRadius: '6px',
-              backgroundColor: 'var(--ro-color-surface-subtle)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              fontSize: '13px',
-            }}
-          >
-            <div style={{ flex: 1, paddingRight: '8px' }}>
-              <div style={{ fontWeight: 600 }}>
+          <li key={line.id} className="ops-cart__line">
+            <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+              <div style={{ fontWeight: 'var(--ro-font-weight-semibold)' }}>
                 {line.quantity}x {line.itemName}
                 {line.variantName && ` (${line.variantName})`}
               </div>
               {line.selectedModifiers.length > 0 && (
-                <div style={{ fontSize: '11px', color: 'var(--ro-color-text-muted)' }}>
-                  {line.selectedModifiers.map((m) => m.name).join(', ')}
-                </div>
+                <div className="ops-cart__mods">{line.selectedModifiers.map((m) => m.name).join(', ')}</div>
               )}
               {line.customerNote && (
-                <div style={{ fontSize: '11px', fontStyle: 'italic', color: 'var(--ro-color-primary)' }}>
+                <div className="ops-cart__note">
+                  <Icon name="alert" size={12} />
                   Not: {line.customerNote}
                 </div>
               )}
             </div>
-            <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
-              <span style={{ fontWeight: 600 }}>₺{(line.lineTotalMinorUnits / 100).toFixed(2)}</span>
-              <div style={{ display: 'flex', gap: '6px' }}>
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={() => onEditLine(line)}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: 'var(--ro-color-primary)',
-                    fontSize: '11px',
-                    cursor: 'pointer',
-                    padding: '0 2px',
-                  }}
-                >
+            <div className="ops-cart__side">
+              <span style={{ fontWeight: 'var(--ro-font-weight-semibold)', fontVariantNumeric: 'tabular-nums' }}>{money(line.lineTotalMinorUnits)}</span>
+              <span>
+                <button type="button" className="ops-text-btn" disabled={isSubmitting} onClick={() => onEditLine(line)}>
                   Düzenle
                 </button>
                 <button
                   type="button"
+                  className="ops-text-btn ops-text-btn--danger"
                   disabled={isSubmitting}
                   onClick={() => onRemoveLine(line.id)}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: 'var(--ro-color-error)',
-                    fontSize: '11px',
-                    cursor: 'pointer',
-                    padding: '0 2px',
-                  }}
+                  aria-label={`${line.itemName} satırını sil`}
                 >
                   Sil
                 </button>
-              </div>
+              </span>
             </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
 
-      {/* Financial breakdown */}
-      <div
-        style={{
-          borderTop: '1px solid var(--ro-color-border)',
-          paddingTop: '10px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '4px',
-          fontSize: '12px',
-          color: 'var(--ro-color-text-muted)',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span>Ara Toplam (Net):</span>
-          <span>₺{(totals.netSubtotalMinorUnits / 100).toFixed(2)}</span>
+      <div className="ops-rows">
+        <div className="ops-row">
+          <span>Ara toplam (net)</span>
+          <span>{money(totals.netSubtotalMinorUnits)}</span>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span>KDV Toplamı:</span>
-          <span>₺{(totals.taxMinorUnits / 100).toFixed(2)}</span>
+        <div className="ops-row">
+          <span>KDV</span>
+          <span>{money(totals.taxMinorUnits)}</span>
         </div>
         {totals.serviceChargeMinorUnits > 0 && (
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>Servis Ücreti:</span>
-            <span>₺{(totals.serviceChargeMinorUnits / 100).toFixed(2)}</span>
+          <div className="ops-row">
+            <span>Servis ücreti</span>
+            <span>{money(totals.serviceChargeMinorUnits)}</span>
           </div>
         )}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            fontSize: '15px',
-            fontWeight: 700,
-            color: 'var(--ro-color-text)',
-            marginTop: '4px',
-          }}
-        >
-          <span>Genel Toplam:</span>
-          <span>₺{(totals.grandTotalMinorUnits / 100).toFixed(2)}</span>
-        </div>
       </div>
 
       {errorMessage && (
-        <div
-          role="alert"
-          style={{
-            padding: '8px 12px',
-            borderRadius: '6px',
-            backgroundColor: 'var(--ro-color-error-subtle)',
-            color: 'var(--ro-color-error)',
-            fontSize: '12px',
-            lineHeight: 1.4,
-          }}
-        >
-          {errorMessage}
+        <div role="alert" className="ops-note ops-note--danger">
+          <Icon name="alert" size={18} />
+          <p className="ops-note__text">{errorMessage}</p>
         </div>
       )}
 
-      {/* Explicit Submit Order Button */}
-      <button
+      <Button
         type="button"
+        variant="primary"
+        size="lg"
         disabled={isSubmitting || lines.length === 0}
         onClick={onSubmitOrder}
-        style={{
-          width: '100%',
-          padding: '12px',
-          borderRadius: '8px',
-          border: 'none',
-          backgroundColor: 'var(--ro-color-primary)',
-          color: '#ffffff',
-          fontWeight: 700,
-          fontSize: '15px',
-          cursor: isSubmitting ? 'not-allowed' : 'pointer',
-          opacity: isSubmitting ? 0.7 : 1,
-          boxShadow: '0 2px 4px rgba(37,99,235,0.2)',
-        }}
+        style={{ width: '100%', minHeight: '56px' }}
       >
-        {isSubmitting ? 'Sipariş İletiliyor...' : `Siparişi Onayla ve Gönder (₺${(totals.grandTotalMinorUnits / 100).toFixed(2)})`}
-      </button>
+        {isSubmitting ? 'Sipariş iletiliyor…' : `Siparişi Onayla ve Gönder (${money(totals.grandTotalMinorUnits)})`}
+      </Button>
     </div>
   );
 };

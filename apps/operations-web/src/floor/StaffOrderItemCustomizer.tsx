@@ -7,6 +7,7 @@ import {
   normalizeCustomerNote,
   CUSTOMER_NOTE_MAX_LENGTH,
 } from '@restaurant-order/contracts';
+import { Button, Icon } from '@restaurant-order/ui';
 import { StaffDraftLine, StaffDraftSelectedModifier } from './staffOrderDraftStorage';
 
 export interface StaffOrderItemCustomizerProps {
@@ -161,261 +162,138 @@ export const StaffOrderItemCustomizer: React.FC<StaffOrderItemCustomizerProps> =
     onSave(line);
   };
 
+  const money = (minor: number) => `₺${(minor / 100).toFixed(2)}`;
+
   return (
-    <div
-      role="dialog"
-      aria-labelledby="item-customizer-title"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.6)',
-        display: 'flex',
-        alignItems: 'flex-end',
-        justifyContent: 'center',
-        zIndex: 1100,
-      }}
-    >
-      <div
-        style={{
-          backgroundColor: 'var(--ro-color-surface)',
-          color: 'var(--ro-color-text)',
-          width: '100%',
-          maxWidth: '560px',
-          maxHeight: '90vh',
-          borderTopLeftRadius: '16px',
-          borderTopRightRadius: '16px',
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: '0 -4px 20px rgba(0,0,0,0.15)',
-          overflow: 'hidden',
-        }}
-      >
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--ro-color-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <h3 id="item-customizer-title" style={{ margin: 0, fontSize: '18px', fontWeight: 600 }}>{item.name}</h3>
-            <span style={{ fontSize: '14px', color: 'var(--ro-color-text-muted)' }}>₺{(priceResult.unitPriceMinorUnits / 100).toFixed(2)}</span>
+    <div role="dialog" aria-labelledby="item-customizer-title" aria-modal="true" className="ops-backdrop ops-backdrop--bottom">
+      <div className="ops-panel ops-panel--bottom">
+        <div className="ops-panel__header">
+          <div style={{ minWidth: 0 }}>
+            <h3 id="item-customizer-title" className="ops-panel__title">{item.name}</h3>
+            <p className="ops-panel__meta">Birim fiyat {money(priceResult.unitPriceMinorUnits)}</p>
           </div>
-          <button type="button" onClick={onCancel} aria-label="Kapat" style={{ background: 'transparent', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--ro-color-text-muted)', padding: '4px 8px' }}>✕</button>
+          <button type="button" onClick={onCancel} aria-label="Kapat" className="ops-close">
+            <Icon name="close" size={22} />
+          </button>
         </div>
 
-        <div style={{ padding: '20px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {/* Variants */}
+        <div className="ops-panel__body">
           {item.variants && item.variants.length > 0 && (
-            <div>
-              <label style={{ display: 'block', fontWeight: 600, marginBottom: '8px', fontSize: '14px' }}>Porsiyon / Seçenek:</label>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            <div className="ops-option-group" role="group" aria-labelledby="variant-group-title">
+              <div className="ops-option-group__head">
+                <span id="variant-group-title" className="ops-label">Porsiyon</span>
+              </div>
+              <div className="ops-variants">
                 {item.variants.map((v) => {
                   const isSelected = selectedVariantId === v.id;
-                  const isAvailable = v.isAvailable;
                   return (
                     <button
                       key={v.id}
                       type="button"
-                      disabled={!isAvailable}
+                      className="ops-variant"
+                      aria-pressed={isSelected}
+                      disabled={!v.isAvailable}
                       onClick={() => {
                         setSelectedVariantId(v.id);
                         setValidationErrors((prev) => ({ ...prev, variant: '' }));
                       }}
-                      style={{
-                        padding: '8px 14px',
-                        borderRadius: '8px',
-                        border: isSelected ? '2px solid var(--ro-color-primary)' : '1px solid var(--ro-color-border)',
-                        backgroundColor: isSelected ? 'var(--ro-color-primary-subtle)' : 'transparent',
-                        color: isSelected ? 'var(--ro-color-primary)' : 'inherit',
-                        opacity: isAvailable ? 1 : 0.4,
-                        cursor: isAvailable ? 'pointer' : 'not-allowed',
-                        fontWeight: isSelected ? 600 : 400,
-                        fontSize: '13px',
-                      }}
                     >
-                      {v.name} (₺{(v.absolutePriceMinorUnits / 100).toFixed(2)})
-                      {!isAvailable && ' (Tükendi)'}
+                      <strong>{v.name}</strong>
+                      <span>
+                        {money(v.absolutePriceMinorUnits)}
+                        {!v.isAvailable && ' (Tükendi)'}
+                      </span>
                     </button>
                   );
                 })}
               </div>
-              {validationErrors.variant && (
-                <div style={{ color: 'var(--ro-color-error)', fontSize: '12px', marginTop: '4px' }}>{validationErrors.variant}</div>
-              )}
+              {validationErrors.variant && <p className="ops-field-error">{validationErrors.variant}</p>}
             </div>
           )}
 
-          {/* Modifier Groups */}
           {(item.modifierGroups || []).map((group) => {
             const currentSelected = selectedModifiers[group.id] || [];
             const isSingle = group.maxSelections === 1;
             const error = validationErrors[group.id];
+            const isRequired = group.minSelections > 0;
 
             return (
-              <div key={group.id} style={{ borderTop: '1px solid var(--ro-color-border)', paddingTop: '12px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                  <span style={{ fontWeight: 600, fontSize: '14px' }}>{group.name}</span>
-                  <span style={{ fontSize: '12px', color: 'var(--ro-color-text-muted)' }}>
-                    {group.minSelections > 0 ? `Zorunlu (Min: ${group.minSelections}, Max: ${group.maxSelections})` : `İsteğe bağlı (Max: ${group.maxSelections})`}
+              <fieldset key={group.id} className="ops-option-group">
+                <legend className="ops-option-group__head" style={{ width: '100%' }}>
+                  <span className="ops-label">{group.name}</span>
+                  <span className="ops-option-group__rule" data-required={isRequired}>
+                    {isRequired
+                      ? `Zorunlu, ${group.minSelections === group.maxSelections ? group.minSelections : `${group.minSelections}–${group.maxSelections}`} seçim`
+                      : `İsteğe bağlı, en çok ${group.maxSelections}`}
                   </span>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  {(group.options || []).map((opt) => {
-                    const isChecked = currentSelected.includes(opt.id);
-                    return (
-                      <label
-                        key={opt.id}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          padding: '8px 12px',
-                          borderRadius: '6px',
-                          backgroundColor: isChecked ? 'var(--ro-color-primary-subtle)' : 'transparent',
-                          cursor: 'pointer',
-                          fontSize: '13px',
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <input
-                            type={isSingle ? 'radio' : 'checkbox'}
-                            name={`modifier-group-${group.id}`}
-                            checked={isChecked}
-                            onChange={() => handleToggleModifier(group.id, opt.id, group.maxSelections)}
-                          />
-                          <span>{opt.name}</span>
-                        </div>
-                        {opt.priceDeltaMinorUnits > 0 && (
-                          <span style={{ color: 'var(--ro-color-text-muted)', fontSize: '12px' }}>
-                            +₺{(opt.priceDeltaMinorUnits / 100).toFixed(2)}
-                          </span>
-                        )}
-                      </label>
-                    );
-                  })}
-                </div>
-                {error && (
-                  <div style={{ color: 'var(--ro-color-error)', fontSize: '12px', marginTop: '4px' }}>
-                    {error}
-                  </div>
-                )}
-              </div>
+                </legend>
+                {(group.options || []).map((opt) => (
+                  <label key={opt.id} className="ops-option">
+                    <span>
+                      <input
+                        type={isSingle ? 'radio' : 'checkbox'}
+                        name={`modifier-group-${group.id}`}
+                        checked={currentSelected.includes(opt.id)}
+                        onChange={() => handleToggleModifier(group.id, opt.id, group.maxSelections)}
+                      />
+                      {opt.name}
+                    </span>
+                    {opt.priceDeltaMinorUnits > 0 && (
+                      <span className="ops-muted" style={{ fontVariantNumeric: 'tabular-nums' }}>+{money(opt.priceDeltaMinorUnits)}</span>
+                    )}
+                  </label>
+                ))}
+                {error && <p className="ops-field-error">{error}</p>}
+              </fieldset>
             );
           })}
 
-          {/* Customer Note */}
-          <div style={{ borderTop: '1px solid var(--ro-color-border)', paddingTop: '12px' }}>
-            <label htmlFor="customer-note-input" style={{ display: 'block', fontWeight: 600, marginBottom: '6px', fontSize: '14px' }}>
-              Müşteri / Garson Notu (isteğe bağlı):
+          <div className="ops-field">
+            <label htmlFor="customer-note-input" className="ops-label">
+              Mutfağa not (isteğe bağlı)
             </label>
             <input
               id="customer-note-input"
               type="text"
+              className="ops-input"
               maxLength={CUSTOMER_NOTE_MAX_LENGTH}
               value={customerNote}
               onChange={(e) => setCustomerNote(e.target.value)}
               placeholder="Örn: Az tuzlu, sosu ayrı olsun..."
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '8px',
-                border: '1px solid var(--ro-color-border)',
-                fontSize: '13px',
-                boxSizing: 'border-box',
-              }}
             />
           </div>
 
-          {/* Quantity */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              borderTop: '1px solid var(--ro-color-border)',
-              paddingTop: '14px',
-            }}
-          >
-            <span style={{ fontWeight: 600, fontSize: '14px' }}>Adet:</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div className="ops-section__head">
+            <span className="ops-label">Adet</span>
+            <div className="ops-stepper">
               <button
                 type="button"
                 disabled={quantity <= 1}
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 aria-label="Adet Azalt"
-                style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '50%',
-                  border: '1px solid var(--ro-color-border)',
-                  backgroundColor: 'transparent',
-                  cursor: quantity > 1 ? 'pointer' : 'not-allowed',
-                  fontSize: '18px',
-                  fontWeight: 'bold',
-                }}
               >
-                -
+                <Icon name="minus" size={20} />
               </button>
-              <span style={{ fontSize: '16px', fontWeight: 600, minWidth: '24px', textAlign: 'center' }}>
-                {quantity}
-              </span>
+              <output className="ro-figure" aria-live="polite">{quantity}</output>
               <button
                 type="button"
                 disabled={quantity >= 99}
                 onClick={() => setQuantity((q) => Math.min(99, q + 1))}
                 aria-label="Adet Artır"
-                style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '50%',
-                  border: '1px solid var(--ro-color-border)',
-                  backgroundColor: 'transparent',
-                  cursor: quantity < 99 ? 'pointer' : 'not-allowed',
-                  fontSize: '18px',
-                  fontWeight: 'bold',
-                }}
               >
-                +
+                <Icon name="plus" size={20} />
               </button>
             </div>
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div
-          style={{
-            padding: '16px 20px',
-            borderTop: '1px solid var(--ro-color-border)',
-            display: 'flex',
-            gap: '12px',
-          }}
-        >
-          <button
-            type="button"
-            onClick={onCancel}
-            style={{
-              flex: 1,
-              padding: '10px',
-              borderRadius: '8px',
-              border: '1px solid var(--ro-color-border)',
-              backgroundColor: 'transparent',
-              fontWeight: 500,
-              cursor: 'pointer',
-            }}
-          >
+        <div className="ops-panel__footer">
+          <Button type="button" variant="outline" onClick={onCancel} style={{ flex: 1 }}>
             Vazgeç
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            style={{
-              flex: 2,
-              padding: '10px',
-              borderRadius: '8px',
-              border: 'none',
-              backgroundColor: 'var(--ro-color-primary)',
-              color: '#ffffff',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            {initialLine ? 'Güncelle' : 'Sepete Ekle'} (₺{(priceResult.lineTotalMinorUnits / 100).toFixed(2)})
-          </button>
+          </Button>
+          <Button type="button" variant="primary" onClick={handleSave} style={{ flex: 2 }}>
+            {initialLine ? 'Güncelle' : 'Sepete Ekle'} ({money(priceResult.lineTotalMinorUnits)})
+          </Button>
         </div>
       </div>
     </div>

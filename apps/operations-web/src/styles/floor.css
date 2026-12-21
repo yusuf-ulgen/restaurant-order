@@ -1,0 +1,382 @@
+/* ==========================================================================
+   Salon: kat planı, masa karoları, durum şeridi, alan seçici.
+   Durum rengi yalnızca kenar ve yazıyla birlikte verilir; tek başına anlam taşımaz.
+   ========================================================================== */
+
+/* Masa durumlarının renkleri tek yerde tanımlanır. */
+[data-table-status] {
+  --tile-edge: var(--ro-color-border-strong);
+  --tile-fill: var(--ro-color-surface);
+  --tile-text: var(--ro-color-text-secondary);
+}
+[data-table-status='Available'] {
+  --tile-edge: var(--ro-color-success);
+  --tile-text: var(--ro-color-success-text);
+}
+[data-table-status='Seated'] {
+  --tile-edge: var(--ro-color-info);
+  --tile-text: var(--ro-color-info-text);
+}
+[data-table-status='OrderPending'] {
+  --tile-edge: var(--ro-color-warning);
+  --tile-text: var(--ro-color-warning-text);
+}
+[data-table-status='ReadyToServe'] {
+  --tile-edge: var(--ro-color-accent);
+  --tile-fill: color-mix(in srgb, var(--ro-color-accent) 12%, var(--ro-color-surface));
+  --tile-text: var(--ro-color-accent-text);
+}
+[data-table-status='BillRequested'] {
+  --tile-edge: var(--ro-color-danger);
+  --tile-fill: var(--ro-color-error-subtle);
+  --tile-text: var(--ro-color-error-text);
+}
+[data-table-status='Inactive'] {
+  --tile-edge: var(--ro-color-border-strong);
+  --tile-fill: var(--ro-color-surface-subtle);
+  --tile-text: var(--ro-color-text-tertiary);
+}
+
+.ops-floor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-4);
+}
+
+/* Araç çubuğu: arama, görünüm, alanlar, durum özeti. Kutu yok; ince çizgiyle ayrılır. */
+.ops-floor-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-3);
+  padding-bottom: var(--ro-space-3);
+  border-bottom: 1px solid var(--ro-color-border);
+}
+
+.ops-floor-toolbar__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ro-space-2);
+}
+
+.ops-search {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.ops-search > svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ro-color-text-tertiary);
+  pointer-events: none;
+}
+
+.ops-search input {
+  width: 100%;
+  min-height: var(--ro-touch-target-min);
+  padding-left: 40px !important;
+}
+
+/* İki seçenekli görünüm anahtarı */
+.ops-segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--ro-color-bg-subtle);
+  border-radius: var(--ro-radius-md);
+}
+
+.ops-segmented > button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ro-space-2);
+  min-height: 38px;
+  padding: 0 var(--ro-space-3);
+  border: 0;
+  border-radius: calc(var(--ro-radius-md) - 3px);
+  background: transparent;
+  color: var(--ro-color-text-secondary);
+  font: inherit;
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-semibold);
+  cursor: pointer;
+}
+
+.ops-segmented > button[aria-pressed='true'] {
+  background: var(--ro-color-surface);
+  color: var(--ro-color-text-primary);
+  box-shadow: var(--ro-shadow-sm);
+}
+
+/* Seçim çipi: alan, kategori, sekme benzeri seçimler */
+.ops-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ro-space-2);
+  flex-shrink: 0;
+  min-height: var(--ro-touch-target-min);
+  padding: 0 var(--ro-space-4);
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-full);
+  background: var(--ro-color-surface);
+  color: var(--ro-color-text-primary);
+  font: inherit;
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ops-chip:hover {
+  border-color: var(--ro-color-border-strong);
+}
+
+.ops-chip[aria-checked='true'],
+.ops-chip[aria-pressed='true'] {
+  background: var(--ro-color-primary);
+  border-color: var(--ro-color-primary);
+  color: var(--ro-color-text-inverse);
+}
+
+.ops-chip__count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+/* Durum özeti: renk kutucuğu + sayı + ad */
+.ops-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ro-space-2) var(--ro-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+}
+
+.ops-legend > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ro-space-2);
+}
+
+.ops-legend__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--tile-edge);
+}
+
+.ops-legend strong {
+  color: var(--ro-color-text-primary);
+  font-size: var(--ro-font-size-md);
+}
+
+/* Masa ızgarası ve karo */
+.ops-table-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
+  gap: var(--ro-space-3);
+}
+
+.ops-table-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+  min-height: 136px;
+  padding: var(--ro-space-3) var(--ro-space-3) var(--ro-space-3) calc(var(--ro-space-3) + 6px);
+  overflow: hidden;
+  background: var(--tile-fill);
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-lg);
+  color: var(--ro-color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ops-table-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--tile-edge);
+}
+
+.ops-table-tile[data-table-status='Inactive'] {
+  border-style: dashed;
+}
+
+.ops-table-tile[aria-current='true'] {
+  outline: 3px solid var(--ro-color-primary);
+  outline-offset: 2px;
+}
+
+.ops-table-tile:disabled {
+  cursor: progress;
+}
+
+.ops-table-tile__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--ro-space-2);
+  min-width: 0;
+}
+
+.ops-table-tile__number {
+  display: block;
+  font-size: clamp(2.25rem, 6vw, 2.75rem);
+  overflow-wrap: anywhere;
+}
+
+.ops-table-tile__name {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--ro-font-size-xs);
+  color: var(--ro-color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ops-table-tile__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ro-space-2);
+  font-size: var(--ro-font-size-sm);
+}
+
+.ops-table-tile__status {
+  font-weight: var(--ro-font-weight-semibold);
+  color: var(--tile-text);
+  line-height: var(--ro-line-height-tight);
+}
+
+.ops-table-tile__seats {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ro-color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ops-flags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+/* Dikkat işareti: çağrı safran, hazır ürün zeytin. */
+.ops-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 6px;
+  border-radius: var(--ro-radius-full);
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ops-flag--call {
+  background: var(--ro-color-accent);
+  color: var(--ro-color-accent-text);
+}
+
+.ops-flag--ready {
+  background: var(--ro-color-secondary);
+  color: var(--ro-color-text-inverse);
+}
+
+/* Kroki görünümü */
+.ops-plan {
+  position: relative;
+  width: 100%;
+  height: 480px;
+  overflow: auto;
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-lg);
+  background-color: var(--ro-color-surface-subtle);
+}
+
+.ops-plan-table {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px;
+  background: var(--tile-fill);
+  border: 3px solid var(--tile-edge);
+  border-radius: var(--ro-radius-md);
+  color: var(--ro-color-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ops-plan-table[data-shape='round'] {
+  border-radius: 50%;
+}
+
+.ops-plan-table[aria-current='true'] {
+  outline: 3px solid var(--ro-color-primary);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+.ops-plan-table__number {
+  font-size: var(--ro-font-size-xl);
+}
+
+.ops-plan-table__status {
+  font-size: var(--ro-font-size-xs);
+  font-weight: var(--ro-font-weight-semibold);
+  color: var(--tile-text);
+  text-align: center;
+}
+
+.ops-empty-filter {
+  padding: var(--ro-space-10) var(--ro-space-4);
+  text-align: center;
+  border: 1px dashed var(--ro-color-border-strong);
+  border-radius: var(--ro-radius-lg);
+}
+
+.ops-empty-filter p {
+  margin: 0;
+}
+
+.ops-empty-filter p + p {
+  margin-top: var(--ro-space-1);
+  color: var(--ro-color-text-secondary);
+  font-size: var(--ro-font-size-sm);
+}
+
+/* Bekleme durumu: kat planı yüklenirken */
+.ops-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ro-space-3);
+  min-height: 320px;
+  color: var(--ro-color-text-secondary);
+}
+
+.ops-loading p {
+  margin: 0;
+}

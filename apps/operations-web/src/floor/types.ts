@@ -1,4 +1,5 @@
 import { TableFloorStatusDto } from '@restaurant-order/contracts';
+import type { IconName } from '@restaurant-order/ui';
 
 export type TableOperationalStatus =
   | 'Available'
@@ -10,53 +11,54 @@ export type TableOperationalStatus =
 
 export interface TableStatusVisual {
   label: string;
+  /** Durumun kenar rengi (tasarım değişkeni). */
   color: string;
   badgeVariant: 'success' | 'primary' | 'warning' | 'danger' | 'neutral';
-  icon: string;
+  icon: IconName;
   description: string;
 }
 
 export const TABLE_STATUS_VISUALS: Record<TableOperationalStatus, TableStatusVisual> = {
   Available: {
     label: 'Boş',
-    color: '#2f9e5b',
+    color: 'var(--ro-color-success)',
     badgeVariant: 'success',
-    icon: '🟢',
+    icon: 'check',
     description: 'Masa müsait ve yeni oturum açılabilir',
   },
   Seated: {
     label: 'Oturuldu',
-    color: '#2f80c2',
+    color: 'var(--ro-color-info)',
     badgeVariant: 'primary',
-    icon: '👤',
+    icon: 'users',
     description: 'Müşteri masada, henüz sipariş verilmedi',
   },
   OrderPending: {
     label: 'Sipariş Hazırlanıyor',
-    color: '#e8930c',
+    color: 'var(--ro-color-warning)',
     badgeVariant: 'warning',
-    icon: '⏳',
+    icon: 'clock',
     description: 'Sipariş mutfakta veya barda hazırlanıyor',
   },
   ReadyToServe: {
     label: 'Servise Hazır',
-    color: '#8b4bc9',
+    color: 'var(--ro-color-accent)',
     badgeVariant: 'primary',
-    icon: '🍽️',
+    icon: 'utensils',
     description: 'Hazırlanan ürünler masaya servis edilmeyi bekliyor',
   },
   BillRequested: {
     label: 'Hesap İstendi',
-    color: '#d93a2b',
+    color: 'var(--ro-color-danger)',
     badgeVariant: 'danger',
-    icon: '🧾',
+    icon: 'receipt',
     description: 'Müşteri hesap istedi, ödeme veya kapanış bekleniyor',
   },
   Inactive: {
     label: 'Kullanım Dışı',
-    color: '#9a9184',
+    color: 'var(--ro-color-border-strong)',
     badgeVariant: 'neutral',
-    icon: '⛔',
+    icon: 'ban',
     description: 'Masa pasif veya servis dışı',
   },
 };

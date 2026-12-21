@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Badge, Button, Drawer } from '@restaurant-order/ui';
+import { Badge, Button, Drawer, Icon } from '@restaurant-order/ui';
 import { PrintingStatusDto, PrintJobDto } from '@restaurant-order/contracts';
 import { useIdempotentKey } from '../billing/useIdempotentKey';
 import { fetchPrintingStatus, fetchProblemJobs, jobErrorText, printRequestError, reprintJob, resolveJob } from './api';
@@ -64,32 +64,42 @@ export const PrintingIndicator: React.FC<PrintingIndicatorProps> = ({ branchId, 
   return (
     <>
       <Button variant={hasProblem ? 'danger' : 'outline'} size="sm" onClick={() => setIsOpen(true)}>
+        <Icon name={hasProblem ? 'alert' : 'printer'} size={18} />
         {hasProblem ? `Yazıcı sorunu${problemCount > 0 ? ` (${problemCount})` : ''}` : 'Yazıcılar'}
       </Button>
       <Drawer isOpen={isOpen} onClose={() => setIsOpen(false)} title="Yazdırma">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div className="ops-stack">
           {status.isBridgeOnline ? (
-            <p style={{ margin: 0 }}>Yazdırma köprüsü bağlı.</p>
+            <div className="ops-note ops-note--success">
+              <Icon name="check" size={18} />
+              <p className="ops-note__text">Yazdırma köprüsü bağlı.</p>
+            </div>
           ) : (
-            <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>
-              Yazdırma köprüsü bağlı değil. Köprünün çalıştığı bilgisayarın açık ve internete bağlı olduğunu kontrol edin. Siparişler kaydedilmeye devam eder.
-            </p>
+            <div role="alert" className="ops-note ops-note--danger">
+              <Icon name="wifiOff" size={18} />
+              <p className="ops-note__text">
+                Yazdırma köprüsü bağlı değil. Köprünün çalıştığı bilgisayarın açık ve internete bağlı olduğunu kontrol edin. Siparişler kaydedilmeye devam eder.
+              </p>
+            </div>
           )}
-          {status.waitingJobCount > 0 && <p role="status" style={{ margin: 0 }}>{status.waitingJobCount} fiş basılmayı bekliyor.</p>}
-          {error && <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>{error}</p>}
-          {jobs.length === 0 && <p style={{ margin: 0 }}>Basılamayan fiş yok.</p>}
+          {status.waitingJobCount > 0 && <p role="status" className="ops-message">{status.waitingJobCount} fiş basılmayı bekliyor.</p>}
+          {error && <p role="alert" className="ops-message ops-message--error">{error}</p>}
+          {jobs.length === 0 && <p className="ops-empty-line">Basılamayan fiş yok.</p>}
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {jobs.map((job) => (
-              <li key={job.id} aria-label={job.title} style={{ padding: '10px 0', borderBottom: '1px solid var(--ro-color-border)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+              <li key={job.id} aria-label={job.title} className="ops-print-job">
+                <div className="ops-section__head">
                   <strong style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{job.title}</strong>
                   <Badge variant={job.status === 'Uncertain' ? 'warning' : 'danger'}>{job.status === 'Uncertain' ? 'Belirsiz' : 'Basılamadı'}</Badge>
                 </div>
-                <span style={{ fontSize: '0.85rem' }}>
-                  {job.printerName} · {new Date(job.createdAtUtc).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })} · {jobErrorText(job)}
+                <span className="ops-muted">
+                  <span style={{ display: 'block' }}>
+                    <strong>{job.printerName}</strong>, {new Date(job.createdAtUtc).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                  {jobErrorText(job)}
                   {job.status === 'Uncertain' && ' Fiş çıkmış olabilir; yeniden basmadan önce yazıcıya bakın.'}
                 </span>
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div className="ops-actions">
                   <Button
                     variant="primary" loading={busyId === job.id} disabled={busyId !== null} style={{ minHeight: '44px' }}
                     onClick={() => void run(job, () => reprintJob(branchId, job.id, keyFor(job.id)))}

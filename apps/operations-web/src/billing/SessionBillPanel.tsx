@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Badge, Button, Spinner } from '@restaurant-order/ui';
+import { Badge, Button, Icon, Spinner } from '@restaurant-order/ui';
 import { BillDto, BillPaymentDto, DiningSessionDto, ManualPaymentMethod, PAYMENT_METHOD_LABELS, UserPrincipalDto } from '@restaurant-order/contracts';
 import { applyDiscount, billingErrorMessage, claimSession, closeSession, fetchBill, recordPayment, refundPayment } from './api';
 import { ManagerActionForm } from './ManagerActionForm';
@@ -27,9 +27,9 @@ const STATUS: Record<BillDto['status'], { label: string; variant: 'warning' | 's
 };
 
 const Line: React.FC<{ label: React.ReactNode; value: string; strong?: boolean }> = ({ label, value, strong }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', fontWeight: strong ? 700 : 400 }}>
-    <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{label}</span>
-    <span style={{ whiteSpace: 'nowrap' }}>{value}</span>
+  <div className={strong ? 'ops-row ops-row--strong' : 'ops-row'}>
+    <span>{label}</span>
+    <span>{value}</span>
   </div>
 );
 
@@ -83,12 +83,13 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
 
   if (!bill) {
     return error ? (
-      <div role="alert">
-        <p>{error}</p>
-        <Button variant="outline" onClick={() => { setError(null); void load(); }} style={{ minHeight: '44px' }}>Tekrar Dene</Button>
+      <div role="alert" className="ops-note ops-note--danger">
+        <Icon name="alert" size={18} />
+        <p className="ops-note__text">{error}</p>
+        <Button variant="outline" size="sm" onClick={() => { setError(null); void load(); }}>Tekrar Dene</Button>
       </div>
     ) : (
-      <div style={{ textAlign: 'center' }}><Spinner size="md" /></div>
+      <div className="ops-loading" style={{ minHeight: '120px' }}><Spinner size="md" /></div>
     );
   }
 
@@ -101,12 +102,15 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
   const closeForm = () => setOpenForm(null);
 
   return (
-    <section aria-label="Hesap" style={{ display: 'flex', flexDirection: 'column', gap: '12px', border: '1px solid var(--ro-color-border-strong)', borderRadius: '8px', padding: '12px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ margin: 0 }}>Hesap</h3>
+    <section aria-label="Hesap" className="ops-bill">
+      <div className="ops-section__head">
+        <h3 className="ops-section__title">
+          <Icon name="receipt" size={20} />
+          Hesap
+        </h3>
         <Badge variant={STATUS[bill.status].variant}>{STATUS[bill.status].label}</Badge>
       </div>
-      <div>
+      <div className="ops-rows">
         {bill.lines.map((l) => (
           <Line
             key={l.orderItemId}
@@ -115,7 +119,7 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
           />
         ))}
       </div>
-      <div style={{ borderTop: '1px solid var(--ro-color-border)', paddingTop: '8px' }}>
+      <div className="ops-rows" style={{ paddingTop: 'var(--ro-space-3)', borderTop: '1px solid var(--ro-color-border)' }}>
         {bill.discount && <Line label={`İndirim (${bill.discount.reason})`} value={`−${money(bill.discountMinorUnits)}`} />}
         <Line label="Vergisiz tutar" value={money(bill.netMinorUnits)} />
         {bill.taxBreakdown.filter((t) => t.taxMinorUnits > 0).map((t) => (
@@ -124,24 +128,33 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
         {bill.serviceChargeMinorUnits > 0 && <Line label="Servis ücreti" value={money(bill.serviceChargeMinorUnits)} />}
         <Line label="Toplam" value={money(bill.totalMinorUnits)} strong />
         {bill.paidMinorUnits > 0 && <Line label="Ödenen" value={money(bill.paidMinorUnits)} />}
-        <Line label="Kalan" value={money(bill.balanceMinorUnits)} strong />
+      </div>
+      <div className="ops-bill__balance">
+        <span>Kalan</span>
+        <strong className="ro-figure">{money(bill.balanceMinorUnits)}</strong>
       </div>
 
       {bill.lines.length > 0 && <PrintBillButton branchId={branchId} sessionId={sessionId} />}
 
       {bill.payments.length > 0 && (
-        <ul aria-label="Ödemeler" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        <ul aria-label="Ödemeler" className="ops-payments">
           {bill.payments.map((p) => {
             const refunded = p.refundedAmountMinorUnits + p.refundedTipMinorUnits;
             const isRefundable = refunded < p.amountMinorUnits + p.tipMinorUnits;
             return (
-              <li key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '4px 0' }}>
+              <li key={p.id}>
                 <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                  {PAYMENT_METHOD_LABELS[p.method]} {money(p.amountMinorUnits)}
+                  <strong>{PAYMENT_METHOD_LABELS[p.method]} {money(p.amountMinorUnits)}</strong>
                   {p.tipMinorUnits > 0 && ` + ${money(p.tipMinorUnits)} bahşiş`}
-                  {p.changeMinorUnits > 0 && ` · para üstü ${money(p.changeMinorUnits)}`}
-                  {p.reference && ` · ${p.reference}`}
-                  {refunded > 0 && ` · ${money(refunded)} iade`}
+                  {(p.changeMinorUnits > 0 || p.reference || refunded > 0) && (
+                    <span className="ops-muted" style={{ display: 'block' }}>
+                      {[
+                        p.changeMinorUnits > 0 ? `para üstü ${money(p.changeMinorUnits)}` : null,
+                        p.reference ? `slip ${p.reference}` : null,
+                        refunded > 0 ? `${money(refunded)} iade edildi` : null,
+                      ].filter(Boolean).join(', ')}
+                    </span>
+                  )}
                 </span>
                 {isRefundable && (
                   <Button variant="outline" size="sm" disabled={isBusy} onClick={() => setOpenForm(p)} style={{ minHeight: '44px', flexShrink: 0 }}>İade</Button>
@@ -152,7 +165,12 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
         </ul>
       )}
 
-      {error && <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>{error}</p>}
+      {error && (
+        <div role="alert" className="ops-note ops-note--danger">
+          <Icon name="alert" size={18} />
+          <p className="ops-note__text">{error}</p>
+        </div>
+      )}
 
       {openForm === 'discount' ? (
         <ManagerActionForm
@@ -192,7 +210,7 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
               Kart ödemesi için masayı üstlen
             </Button>
           ) : (
-            <p style={{ margin: 0 }}>Bu masanın ödemesini sorumlu garson, kasa veya yönetici alabilir.</p>
+            <p className="ops-muted" style={{ margin: 0 }}>Bu masanın ödemesini sorumlu garson, kasa veya yönetici alabilir.</p>
           )}
           {methods.length > 0 && (bill.discount ? (
             isManager && (
@@ -209,7 +227,7 @@ export const SessionBillPanel: React.FC<SessionBillPanelProps> = ({ branchId, se
       {bill.balanceMinorUnits === 0 && (
         <>
           {bill.unservedItemCount > 0 && (
-            <p role="status" style={{ margin: 0 }}>{bill.unservedItemCount} ürün henüz servis edilmedi. Masa, teslim veya iptalden sonra kapatılabilir.</p>
+            <p role="status" className="ops-note ops-note--warning">{bill.unservedItemCount} ürün henüz servis edilmedi. Masa, teslim veya iptalden sonra kapatılabilir.</p>
           )}
           <Button
             variant="primary" loading={isBusy} disabled={isBusy || !canClose} style={{ minHeight: '48px' }}

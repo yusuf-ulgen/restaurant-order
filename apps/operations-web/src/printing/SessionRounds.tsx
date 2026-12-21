@@ -46,7 +46,11 @@ export const SessionRounds: React.FC<SessionRoundsProps> = ({ branchId, sessionI
 
   return (
     <div>
-      {message && <p role={message.isError ? 'alert' : 'status'} style={{ color: message.isError ? 'var(--ro-color-error-text)' : 'var(--ro-color-success-text)' }}>{message.text}</p>}
+      {message && (
+        <p role={message.isError ? 'alert' : 'status'} className={`ops-message ${message.isError ? 'ops-message--error' : 'ops-message--success'}`} style={{ marginBottom: 'var(--ro-space-3)' }}>
+          {message.text}
+        </p>
+      )}
       <SessionOrderRoundsList
         orders={orders}
         onCancelItem={onCancelItem}

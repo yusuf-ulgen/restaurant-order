@@ -1,5 +1,5 @@
 import React from 'react';
-import { Badge } from '@restaurant-order/ui';
+import { Badge, Icon } from '@restaurant-order/ui';
 import { StaffOrderItemDto, StaffOrderResponseDto } from '@restaurant-order/contracts';
 import { formatMoneyMinorUnits } from './types';
 
@@ -27,173 +27,99 @@ export const SessionOrderRoundsList: React.FC<SessionOrderRoundsListProps> = ({
   const grandTotal = orders.reduce((sum, ord) => sum + (ord.totalMinorUnits ?? 0), 0);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      {/* Sipariş Turları & Kalemleri */}
-      <div>
-        <h3 style={{ fontSize: '1rem', fontWeight: 600, margin: '0 0 8px' }}>
-          Siparişler ({orders.length} Tur)
-        </h3>
+    <div className="ops-stack">
+      <section className="ops-section">
+        <h3 className="ops-section__title">Siparişler ({orders.length} Tur)</h3>
         {orders.length === 0 ? (
-          <div
-            style={{
-              padding: '12px',
-              border: '1px dashed var(--ro-color-border-strong)',
-              borderRadius: '6px',
-              textAlign: 'center',
-              color: 'var(--ro-color-text-muted)',
-            }}
-          >
-            Henüz verilmiş bir sipariş bulunmamaktadır.
-          </div>
+          <p className="ops-empty-line">Henüz sipariş yok. Masanın ilk siparişini aşağıdan girin.</p>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '280px', overflowY: 'auto' }}>
+          <div className="ops-rounds">
             {orders.map((ord) => (
-              <div
-                key={ord.id}
-                style={{
-                  border: '1px solid var(--ro-color-border)',
-                  borderRadius: '6px',
-                  padding: '10px',
-                  backgroundColor: '#ffffff',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    marginBottom: '6px',
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                  }}
-                >
+              <article key={ord.id} className="ops-round">
+                <div className="ops-round__head">
                   <span>Tur #{ord.roundNumber}</span>
                   <Badge variant={ord.status === 'Submitted' ? 'primary' : 'neutral'}>{ord.status}</Badge>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <ul className="ops-round__lines">
                   {ord.items.map((it) => {
                     const isCancelled = it.status === 'Cancelled';
                     return (
-                      <div
-                        key={it.id}
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          fontSize: '0.85rem',
-                          textDecoration: isCancelled ? 'line-through' : 'none',
-                          opacity: isCancelled ? 0.6 : 1,
-                        }}
-                      >
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                      <li key={it.id} className="ops-round__line" data-cancelled={isCancelled}>
+                        <div className="ops-round__item">
                           <span>
                             {it.quantity}x {it.itemName} {it.variantName ? `(${it.variantName})` : ''}
                           </span>
-                          <span style={{ fontSize: '0.75rem', color: 'var(--ro-color-text-muted)' }}>
-                            Durum: {it.status}
-                          </span>
+                          <span className="ops-round__state">Durum: {it.status}</span>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontWeight: 600 }}>
+                        <div className="ops-round__side">
+                          <span className="ops-round__price">
                             {formatMoneyMinorUnits(it.lineTotalMinorUnits, ord.currency)}
                           </span>
                           {onServeItem && servableItemIds.includes(it.id) && (
                             <button
                               type="button"
+                              className="ops-line-btn ops-line-btn--serve"
                               disabled={isBusy}
                               onClick={() => onServeItem(ord, it)}
                               aria-label={`${it.itemName} Servis Edildi`}
-                              style={{
-                                background: 'transparent',
-                                border: '1px solid var(--ro-color-success)',
-                                color: 'var(--ro-color-success-text)',
-                                borderRadius: '4px',
-                                fontSize: '0.75rem',
-                                padding: '2px 6px',
-                                cursor: 'pointer',
-                              }}
                             >
+                              <Icon name="check" size={14} />
                               Servis Edildi
                             </button>
                           )}
                           {!isCancelled && onCancelItem && (
                             <button
                               type="button"
+                              className="ops-line-btn ops-line-btn--cancel"
                               onClick={() => onCancelItem(ord, it)}
                               aria-label={`${it.itemName} İptal Et`}
-                              style={{
-                                background: 'transparent',
-                                border: '1px solid var(--ro-color-error-border)',
-                                color: 'var(--ro-color-error)',
-                                borderRadius: '4px',
-                                fontSize: '0.75rem',
-                                padding: '2px 6px',
-                                cursor: 'pointer',
-                              }}
                             >
                               İptal
                             </button>
                           )}
                         </div>
-                      </div>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
                 {onReprintOrder && ord.status !== 'Cancelled' && (
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => onReprintOrder(ord)}
-                    style={{ marginTop: '8px', minHeight: '36px', background: 'transparent', border: '1px solid var(--ro-color-border-strong)', borderRadius: '4px', cursor: 'pointer' }}
-                  >
-                    Hazırlık Fişini Yeniden Yazdır
-                  </button>
+                  <div className="ops-round__foot">
+                    <button type="button" className="ops-line-btn" disabled={isBusy} onClick={() => onReprintOrder(ord)}>
+                      <Icon name="printer" size={14} />
+                      Hazırlık Fişini Yeniden Yazdır
+                    </button>
+                  </div>
                 )}
-              </div>
+              </article>
             ))}
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Gerçek Sipariş Özeti (WAIT-06 Sınırı: Yalnızca Sipariş Toplamı Önizlemesi) */}
+      {/* WAIT-06 sınırı: yalnızca sipariş toplamı önizlemesi; tahsilat hesap panelindedir. */}
       {orders.length > 0 && (
-        <div
-          style={{
-            border: '1px solid var(--ro-color-border)',
-            borderRadius: '8px',
-            padding: '12px',
-            backgroundColor: 'var(--ro-color-surface-subtle)',
-          }}
-        >
-          <h4 style={{ margin: '0 0 6px', fontSize: '0.9rem', color: 'var(--ro-color-text-primary)' }}>Sipariş Toplamı</h4>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'var(--ro-color-text-muted)' }}>
-            <span>Ara Toplam:</span>
-            <span>{formatMoneyMinorUnits(totalSubtotal)}</span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'var(--ro-color-text-muted)' }}>
-            <span>KDV / Vergi:</span>
-            <span>{formatMoneyMinorUnits(totalTax)}</span>
-          </div>
-          {totalServiceCharge > 0 && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'var(--ro-color-text-muted)' }}>
-              <span>Servis Ücreti:</span>
-              <span>{formatMoneyMinorUnits(totalServiceCharge)}</span>
+        <section className="ops-section" aria-label="Sipariş Toplamı">
+          <div className="ops-rows">
+            <div className="ops-row">
+              <span>Ara toplam</span>
+              <span>{formatMoneyMinorUnits(totalSubtotal)}</span>
             </div>
-          )}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: '1.05rem',
-              fontWeight: 700,
-              marginTop: '6px',
-              paddingTop: '6px',
-              borderTop: '1px solid var(--ro-color-border)',
-            }}
-          >
-            <span>Genel Toplam:</span>
-            <span>{formatMoneyMinorUnits(grandTotal)}</span>
+            <div className="ops-row">
+              <span>KDV</span>
+              <span>{formatMoneyMinorUnits(totalTax)}</span>
+            </div>
+            {totalServiceCharge > 0 && (
+              <div className="ops-row">
+                <span>Servis ücreti</span>
+                <span>{formatMoneyMinorUnits(totalServiceCharge)}</span>
+              </div>
+            )}
+            <div className="ops-row ops-row--total">
+              <span>Sipariş toplamı</span>
+              <span>{formatMoneyMinorUnits(grandTotal)}</span>
+            </div>
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

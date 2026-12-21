@@ -1,0 +1,287 @@
+/* ==========================================================================
+   Çağrı çekmecesi, hesap paneli, gün sonu raporu ve yazdırma sorunları.
+   ========================================================================== */
+
+/* Çağrı çekmecesi: sekmeler ve kayıtlar */
+.ops-tabs {
+  display: flex;
+  gap: var(--ro-space-1);
+  border-bottom: 1px solid var(--ro-color-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ops-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ro-space-2);
+  min-height: var(--ro-touch-target-min);
+  padding: 0 var(--ro-space-3);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--ro-color-text-secondary);
+  font: inherit;
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ops-tab[aria-pressed='true'] {
+  border-bottom-color: var(--ro-color-primary);
+  color: var(--ro-color-text-primary);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.ops-tab__count {
+  min-width: 1.6em;
+  padding: 0 6px;
+  border-radius: var(--ro-radius-full);
+  background: var(--ro-color-bg-subtle);
+  color: var(--ro-color-text-primary);
+  font-size: var(--ro-font-size-xs);
+  font-weight: var(--ro-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.ops-tab__count[data-attention='true'] {
+  background: var(--ro-color-accent);
+  color: var(--ro-color-accent-text);
+}
+
+.ops-feed {
+  display: flex;
+  flex-direction: column;
+  max-height: 380px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.ops-feed__item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--ro-space-1) var(--ro-space-4);
+  padding: var(--ro-space-3) 0;
+  border-top: 1px solid var(--ro-color-border);
+}
+
+.ops-feed__item:first-child {
+  border-top: 0;
+}
+
+.ops-feed__table {
+  grid-row: span 2;
+  font-size: var(--ro-font-size-2xl);
+  white-space: nowrap;
+}
+
+.ops-feed__main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--ro-space-1) var(--ro-space-3);
+  min-width: 0;
+}
+
+.ops-feed__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ro-space-2);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.ops-feed__time {
+  font-size: var(--ro-font-size-xs);
+  color: var(--ro-color-text-secondary);
+  white-space: nowrap;
+}
+
+.ops-feed__detail {
+  margin: 0;
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.ops-feed__actions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ro-space-2);
+}
+
+.ops-feed__actions > button {
+  min-height: var(--ro-touch-target-min);
+}
+
+/* Hesap paneli */
+.ops-bill {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-4);
+  padding-top: var(--ro-space-4);
+  border-top: 2px solid var(--ro-color-text-primary);
+}
+
+.ops-bill__balance {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-3) var(--ro-space-4);
+  border-radius: var(--ro-radius-md);
+  background: var(--ro-color-bg-inverse);
+  color: var(--ro-color-text-inverse);
+}
+
+.ops-bill__balance strong {
+  font-size: var(--ro-font-size-4xl);
+}
+
+.ops-payments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ops-payments > li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ro-space-2);
+  padding: var(--ro-space-2) 0;
+  font-size: var(--ro-font-size-sm);
+  border-top: 1px solid var(--ro-color-border-subtle);
+}
+
+.ops-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-3);
+  margin: 0;
+  padding: var(--ro-space-3) var(--ro-space-4) var(--ro-space-4);
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-md);
+}
+
+.ops-fieldset > legend {
+  padding: 0 var(--ro-space-1);
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.ops-approval {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-4);
+  border: 1px solid var(--ro-color-warning-border);
+  border-left: 4px solid var(--ro-color-warning);
+  border-radius: var(--ro-radius-md);
+  background: var(--ro-color-warning-subtle);
+}
+
+.ops-approval__title {
+  margin: 0;
+  font-size: var(--ro-font-size-lg);
+}
+
+.ops-split-line {
+  display: flex;
+  align-items: center;
+  gap: var(--ro-space-2);
+  padding: var(--ro-space-1) 0;
+}
+
+.ops-split-line > span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Gün sonu raporu */
+.ops-report {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ro-font-size-sm);
+}
+
+.ops-report th,
+.ops-report td {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--ro-color-border-subtle);
+}
+
+.ops-report th {
+  padding-right: var(--ro-space-3);
+  font-weight: var(--ro-font-weight-regular);
+  text-align: left;
+  color: var(--ro-color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.ops-report td {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ops-report tr[data-emphasis='true'] th,
+.ops-report tr[data-emphasis='true'] td {
+  color: var(--ro-color-text-primary);
+  font-weight: var(--ro-font-weight-bold);
+}
+
+.ops-z-list details {
+  border-top: 1px solid var(--ro-color-border);
+}
+
+.ops-z-list summary {
+  display: flex;
+  align-items: center;
+  gap: var(--ro-space-3);
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.ops-z-list summary .ro-figure {
+  font-size: var(--ro-font-size-xl);
+}
+
+.ops-z-list__total {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+/* Yazdırma sorunları */
+.ops-print-job {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-2);
+  padding: var(--ro-space-3) 0;
+  border-bottom: 1px solid var(--ro-color-border);
+}
+
+.ops-change {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  padding: var(--ro-space-3) var(--ro-space-4);
+  border-radius: var(--ro-radius-md);
+  background: var(--ro-color-success-subtle);
+  color: var(--ro-color-success-text);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.ops-change strong {
+  font-size: var(--ro-font-size-3xl);
+}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button } from '@restaurant-order/ui';
+import { Button, Icon } from '@restaurant-order/ui';
 import { useIdempotentKey } from '../billing/useIdempotentKey';
 import { printBill, printRequestError } from './api';
 
@@ -23,8 +23,15 @@ export const PrintBillButton: React.FC<{ branchId: string; sessionId: string }> 
 
   return (
     <div>
-      <Button variant="outline" loading={isBusy} disabled={isBusy} onClick={() => void handlePrint()} style={{ minHeight: '44px', width: '100%' }}>Hesabı Yazdır</Button>
-      {message && <p role={message.isError ? 'alert' : 'status'} style={{ margin: '6px 0 0', color: message.isError ? 'var(--ro-color-error-text)' : 'var(--ro-color-success-text)' }}>{message.text}</p>}
+      <Button variant="outline" loading={isBusy} disabled={isBusy} onClick={() => void handlePrint()} style={{ minHeight: '44px', width: '100%' }}>
+        {!isBusy && <Icon name="printer" size={18} />}
+        Hesabı Yazdır
+      </Button>
+      {message && (
+        <p role={message.isError ? 'alert' : 'status'} className={`ops-message ${message.isError ? 'ops-message--error' : 'ops-message--success'}`} style={{ marginTop: 'var(--ro-space-2)' }}>
+          {message.text}
+        </p>
+      )}
     </div>
   );
 };

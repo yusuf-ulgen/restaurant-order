@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, FormField, Input, ShopCard, Storefront } from '@restaurant-order/ui';
+import { Button, FormField, Icon, Input, ShopCard, Storefront } from '@restaurant-order/ui';
 import { useTerminal } from './TerminalContext';
 
 export const TerminalActivationView: React.FC = () => {
@@ -15,67 +15,64 @@ export const TerminalActivationView: React.FC = () => {
   };
 
   return (
-    <Storefront>
-      <ShopCard sign="📟" maxWidth={440}>
-        <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 700, margin: '0 0 0.5rem 0' }}>
-            Cihaz Aktivasyonu
-          </h1>
-          <p style={{ color: 'var(--ro-color-text-muted)', fontSize: '0.875rem', margin: 0 }}>
-            Bu cihaz henüz bir şube terminali olarak kaydedilmemiş. Yönetici panelinden oluşturulan tek kullanımlık aktivasyon kodunu girin.
-          </p>
-        </div>
-
-        {error && (
-          <div
-            role="alert"
-            style={{
-              padding: '0.75rem',
-              marginBottom: '1rem',
-              backgroundColor: 'var(--ro-color-error-subtle)',
-              color: 'var(--ro-color-error-text)',
-              borderRadius: '0.375rem',
-              fontSize: '0.875rem',
-            }}
-          >
-            {error}
+    <Storefront mark={'Salon\nve mutfak'}>
+      <ShopCard maxWidth={440}>
+        <div className="ops-lock">
+          <div className="ops-lock__head">
+            <span className="ops-lock__terminal">
+              <Icon name="station" size={16} />
+              Yeni cihaz
+            </span>
+            <h1 className="ops-lock__title">Cihaz Aktivasyonu</h1>
+            <p className="ops-lock__lead">
+              Bu cihaz henüz bir şube terminali değil. Yönetim panelinde oluşturulan tek kullanımlık kodu girip cihaza bir ad verin.
+            </p>
           </div>
-        )}
 
-        <form onSubmit={handleActivate} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <FormField id="terminal-activation-code" label="Aktivasyon Kodu" required>
-            <Input
-              type="text"
-              value={enrollmentCode}
-              onChange={(e) => setEnrollmentCode(e.target.value.toUpperCase())}
-              placeholder="ABCD-1234"
-              required
-              autoFocus
-              maxLength={12}
-              style={{ textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}
-            />
-          </FormField>
+          {error && (
+            <div role="alert" className="ops-note ops-note--danger">
+              <Icon name="alert" size={18} />
+              <p className="ops-note__text">{error}</p>
+            </div>
+          )}
 
-          <FormField id="terminal-name" label="Terminal Adı (İstasyon)" required>
-            <Input
-              type="text"
-              value={terminalName}
-              onChange={(e) => setTerminalName(e.target.value)}
-              placeholder="Örn: Garson İstasyonu 1, Bar POS"
-              required
-            />
-          </FormField>
+          <form onSubmit={handleActivate} className="ops-stack">
+            <FormField id="terminal-activation-code" label="Aktivasyon Kodu" required>
+              <Input
+                type="text"
+                value={enrollmentCode}
+                onChange={(e) => setEnrollmentCode(e.target.value.toUpperCase())}
+                placeholder="ABCD-1234"
+                required
+                autoFocus
+                autoComplete="off"
+                maxLength={12}
+                className="ops-code-input"
+              />
+            </FormField>
 
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            disabled={isLoading || !enrollmentCode || !terminalName}
-            style={{ marginTop: '0.5rem', width: '100%' }}
-          >
-            {isLoading ? 'Aktivasyon Yapılıyor...' : 'Terminali Aktifleştir'}
-          </Button>
-        </form>
+            <FormField id="terminal-name" label="Terminal Adı (İstasyon)" required>
+              <Input
+                type="text"
+                value={terminalName}
+                onChange={(e) => setTerminalName(e.target.value)}
+                placeholder="Örn: Garson istasyonu 1, Bar kasası"
+                required
+              />
+            </FormField>
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              disabled={isLoading || !enrollmentCode || !terminalName}
+              loading={isLoading}
+              style={{ width: '100%' }}
+            >
+              {isLoading ? 'Aktifleştiriliyor…' : 'Terminali Aktifleştir'}
+            </Button>
+          </form>
+        </div>
       </ShopCard>
     </Storefront>
   );

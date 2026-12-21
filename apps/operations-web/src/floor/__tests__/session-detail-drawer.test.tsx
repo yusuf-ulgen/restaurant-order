@@ -88,7 +88,7 @@ describe('WAIT-03 SessionDetailDrawer', () => {
       return undefined;
     });
 
-    expect(screen.getByText('Bu masada aktif bir oturum bulunmuyor.')).toBeDefined();
+    expect(screen.getByText('Masa boş.')).toBeDefined();
 
     const guestInput = screen.getByLabelText('Kişi Sayısı:') as HTMLInputElement;
     fireEvent.change(guestInput, { target: { value: '5' } });
@@ -199,7 +199,7 @@ describe('WAIT-03 SessionDetailDrawer', () => {
 
     expect(await screen.findByText('"Peçete lütfen"')).toBeDefined();
     expect(screen.getByText('Durum: Open')).toBeDefined();
-    expect(screen.getByText(/Oturma Süresi/).textContent).toContain('12 dk');
+    expect(screen.getByText('Oturma süresi').nextElementSibling?.textContent).toBe('12dk');
 
     fireEvent.click(screen.getByRole('button', { name: 'Kabul Et' }));
     await screen.findByText('Durum: Acknowledged');
@@ -256,7 +256,7 @@ describe('WAIT-03 SessionDetailDrawer', () => {
     // Sipariş turu, iptal edilmiş kalem ve toplamlar.
     expect(await screen.findByText('Tur #1')).toBeDefined();
     expect(screen.getByText(/1x Adana Kebap \(Bir Buçuk\)/)).toBeDefined();
-    expect(screen.getByText('Servis Ücreti:')).toBeDefined();
+    expect(screen.getByText('Servis ücreti')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Adana Kebap İptal Et' })).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Ayran İptal Et' })).toBeNull();
 

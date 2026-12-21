@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { FloorPlanView } from '../FloorPlanView';
 import { SessionDetailDrawer } from '../SessionDetailDrawer';
 import { SessionMovementModal } from '../SessionMovementModal';
@@ -163,8 +163,8 @@ describe('WAIT-02: FloorPlanView Component Tests', () => {
     expect(screen.getByText('T-1')).toBeDefined();
     expect(screen.getByText('Bahçe Masa 1')).toBeDefined();
     expect(screen.getByText('Servise Hazır')).toBeDefined();
-    expect(screen.getByText('🍽️ 1')).toBeDefined();
-    expect(screen.getByText('🔔 1')).toBeDefined();
+    expect(screen.getByTitle('1 servise hazır ürün')).toBeDefined();
+    expect(screen.getByTitle('1 bekleyen servis çağrısı')).toBeDefined();
 
     // T-2 (Available)
     expect(screen.getByText('T-2')).toBeDefined();
@@ -203,9 +203,9 @@ describe('WAIT-02: FloorPlanView Component Tests', () => {
       />
     );
 
-    const areaSelect = screen.getByLabelText('Yemek Alanı Filtresi');
-    // Select "Teras" (area-2)
-    fireEvent.change(areaSelect, { target: { value: 'area-2' } });
+    const areaFilter = screen.getByRole('radiogroup', { name: 'Yemek Alanı Filtresi' });
+    // "Teras" (area-2) seçilir
+    fireEvent.click(within(areaFilter).getByRole('radio', { name: /^Teras/ }));
 
     expect(screen.getByText('T-2')).toBeDefined();
     expect(screen.queryByText('T-1')).toBeNull();
@@ -324,7 +324,7 @@ describe('WAIT-03: SessionDetailDrawer Component Tests', () => {
       // Order items rendered
       expect(screen.getByText(/Adana Kebap/)).toBeDefined();
       // Grand total formatted in TRY
-      expect(screen.getByText('Genel Toplam:')).toBeDefined();
+      expect(screen.getByText('Sipariş toplamı')).toBeDefined();
       // Bill requested button present
       expect(screen.getByRole('button', { name: /Hesap İste/i })).toBeDefined();
       // Movement button present

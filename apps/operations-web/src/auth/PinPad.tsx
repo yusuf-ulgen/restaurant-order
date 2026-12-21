@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button } from '@restaurant-order/ui';
+import { Button, Icon } from '@restaurant-order/ui';
 
 interface PinPadProps {
   onSubmit: (pin: string) => Promise<void>;
@@ -43,118 +43,68 @@ export const PinPad: React.FC<PinPadProps> = ({
   }, [pin, onSubmit]);
 
   const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  const isFull = pin.length >= 4;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', maxWidth: '320px', margin: '0 auto' }}>
-      <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.25rem', fontWeight: 600 }}>Personel PIN Girişi</h3>
-      <p style={{ margin: '0 0 1.5rem 0', color: 'var(--ro-color-text-muted)', fontSize: '0.875rem' }}>
-        4 haneli hızlı geçiş kodunuzu tuşlayın.
-      </p>
+    <div className="ops-pin">
+      <h3 className="ops-pin__title">Personel PIN Girişi</h3>
+      <p className="ops-pin__lead">4 haneli hızlı geçiş kodunuzu tuşlayın.</p>
 
-      {/* 4-dot Visual Indicator */}
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem' }}>
+      <div className="ops-pin__slots" aria-hidden="true">
         {[0, 1, 2, 3].map((index) => (
-          <div
-            key={index}
-            style={{
-              width: '18px',
-              height: '18px',
-              borderRadius: '50%',
-              backgroundColor: index < pin.length ? 'var(--ro-color-primary)' : 'var(--ro-color-border)',
-              border: '2px solid',
-              borderColor: index < pin.length ? 'var(--ro-color-primary)' : 'var(--ro-color-border-strong)',
-              transition: 'all 0.15s ease-in-out',
-            }}
-          />
+          <span key={index} className="ops-pin__slot" data-filled={index < pin.length} />
         ))}
       </div>
+      <span aria-live="polite" className="ops-visually-hidden">{`${pin.length} / 4 hane girildi`}</span>
 
       {errorMessage && (
-        <div
-          role="alert"
-          style={{
-            padding: '0.5rem 0.75rem',
-            marginBottom: '1rem',
-            backgroundColor: 'var(--ro-color-error-subtle)',
-            color: 'var(--ro-color-error-text)',
-            borderRadius: '0.375rem',
-            fontSize: '0.875rem',
-            textAlign: 'center',
-            width: '100%',
-          }}
-        >
-          {errorMessage}
+        <div role="alert" className="ops-note ops-note--danger">
+          <Icon name="alert" size={18} />
+          <p className="ops-note__text">{errorMessage}</p>
         </div>
       )}
 
-      {/* Numeric Keypad Grid */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: '0.75rem',
-          width: '100%',
-          marginBottom: '1rem',
-        }}
-      >
+      <div className="ops-pin__pad">
         {digits.map((d) => (
-          <Button
+          <button
             key={d}
             type="button"
-            variant="outline"
-            size="lg"
+            className="ops-pin__key ops-pin__key--digit"
             onClick={() => handleDigit(d)}
-            disabled={isLoading || pin.length >= 4}
-            style={{ fontSize: '1.375rem', height: '56px', fontWeight: 700, backgroundColor: 'var(--ro-color-primary-subtle)', borderColor: 'var(--ro-color-border-strong)' }}
+            disabled={isLoading || isFull}
           >
             {d}
-          </Button>
+          </button>
         ))}
-
-        <Button
+        <button
           type="button"
-          variant="outline"
-          size="lg"
+          className="ops-pin__key ops-pin__key--aux"
           onClick={handleClear}
           disabled={isLoading || pin.length === 0}
-          style={{ fontSize: '0.875rem', height: '56px' }}
         >
           Temizle
-        </Button>
-
-        <Button
+        </button>
+        <button
           type="button"
-          variant="outline"
-          size="lg"
+          className="ops-pin__key ops-pin__key--digit"
           onClick={() => handleDigit('0')}
-          disabled={isLoading || pin.length >= 4}
-          style={{ fontSize: '1.375rem', height: '56px', fontWeight: 700, backgroundColor: 'var(--ro-color-primary-subtle)', borderColor: 'var(--ro-color-border-strong)' }}
+          disabled={isLoading || isFull}
         >
           0
-        </Button>
-
-        <Button
+        </button>
+        <button
           type="button"
-          variant="outline"
-          size="lg"
+          className="ops-pin__key ops-pin__key--aux"
           onClick={handleDelete}
           disabled={isLoading || pin.length === 0}
-          style={{ fontSize: '1.25rem', height: '56px' }}
           aria-label="Sil"
         >
-          ⌫
-        </Button>
+          <Icon name="arrowLeft" size={24} />
+        </button>
       </div>
 
       {onCancel && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onCancel}
-          disabled={isLoading}
-          style={{ width: '100%' }}
-        >
+        <Button type="button" variant="ghost" onClick={onCancel} disabled={isLoading} style={{ width: '100%', minHeight: '44px' }}>
           İptal
         </Button>
       )}

@@ -4,7 +4,10 @@ import {
   Button,
   Badge,
   EmptyState,
+  Icon,
+  IconButton,
   Spinner,
+  type IconName,
 } from '@restaurant-order/ui';
 import {
   StaffServiceRequestDto,
@@ -93,6 +96,12 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
     }
   };
 
+  const tabs: { id: TabType; label: string; icon: IconName; count: number; attention: boolean }[] = [
+    { id: 'calls', label: 'Çağrılar', icon: 'serviceBell', count: activeRequests.length, attention: activeRequests.length > 0 },
+    { id: 'ready', label: 'Hazır Ürünler', icon: 'utensils', count: readyItems.length, attention: readyItems.length > 0 },
+    { id: 'stream', label: 'Olay Akışı', icon: 'pulse', count: notifications.length, attention: false },
+  ];
+
   return (
     <Modal
       isOpen={isOpen}
@@ -101,197 +110,81 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
       description="Masalardan gelen servis ve hesap çağrıları"
       size="md"
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', minHeight: '380px' }}>
-        {/* Bağlantı uyarısı */}
+      <div className="ops-stack" style={{ minHeight: '380px' }}>
         {realtimeStatus && realtimeStatus !== 'connected' && (
-          <div
-            role="alert"
-            style={{
-              padding: '8px 12px',
-              backgroundColor: 'var(--ro-color-warning-subtle)',
-              border: '1px solid var(--ro-color-warning-border)',
-              borderRadius: '6px',
-              fontSize: '0.85rem',
-              color: 'var(--ro-color-warning-text)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <span>⚠️ Canlı bağlantı durumu: {realtimeStatus}. Yeni çağrılar için liste otomatik yenilenecektir.</span>
+          <div role="alert" className="ops-note ops-note--warning">
+            <Icon name="wifiOff" size={18} />
+            <p className="ops-note__text">Canlı bağlantı durumu: {realtimeStatus}. Yeni çağrılar için liste otomatik yenilenecektir.</p>
           </div>
         )}
 
-        {/* Hata uyarısı */}
         {actionError && (
-          <div
-            role="alert"
-            style={{
-              padding: '8px 12px',
-              backgroundColor: 'var(--ro-color-error-subtle)',
-              border: '1px solid var(--ro-color-error-border)',
-              borderRadius: '6px',
-              fontSize: '0.85rem',
-              color: 'var(--ro-color-error-text)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-            <span>{actionError}</span>
+          <div role="alert" className="ops-note ops-note--danger">
+            <Icon name="alert" size={18} />
+            <p className="ops-note__text">{actionError}</p>
             {onClearActionError && (
-              <Button variant="ghost" size="sm" onClick={onClearActionError} style={{ minHeight: '28px' }}>
-                ✕
-              </Button>
+              <IconButton aria-label="Uyarıyı kapat" size="sm" icon={<Icon name="close" size={16} />} onClick={onClearActionError} />
             )}
           </div>
         )}
 
-        {/* Sekme butonları */}
-        <div style={{ display: 'flex', borderBottom: '1px solid var(--ro-color-border)', gap: '0.5rem' }}>
-          <button
-            type="button"
-            onClick={() => setActiveTab('calls')}
-            style={{
-              padding: '8px 14px',
-              border: 'none',
-              background: 'none',
-              cursor: 'pointer',
-              fontWeight: activeTab === 'calls' ? 600 : 400,
-              borderBottom: activeTab === 'calls' ? '2px solid var(--ro-color-primary)' : '2px solid transparent',
-              color: activeTab === 'calls' ? 'var(--ro-color-primary)' : 'var(--ro-color-text-muted)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <span>🔔 Aktif Çağrılar</span>
-            <Badge variant={activeRequests.length > 0 ? 'warning' : 'neutral'}>
-              {activeRequests.length}
-            </Badge>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('ready')}
-            style={{
-              padding: '8px 14px',
-              border: 'none',
-              background: 'none',
-              cursor: 'pointer',
-              fontWeight: activeTab === 'ready' ? 600 : 400,
-              borderBottom: activeTab === 'ready' ? '2px solid var(--ro-color-primary)' : '2px solid transparent',
-              color: activeTab === 'ready' ? 'var(--ro-color-primary)' : 'var(--ro-color-text-muted)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <span>🍽️ Hazır Ürünler</span>
-            <Badge variant={readyItems.length > 0 ? 'success' : 'neutral'}>
-              {readyItems.length}
-            </Badge>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('stream')}
-            style={{
-              padding: '8px 14px',
-              border: 'none',
-              background: 'none',
-              cursor: 'pointer',
-              fontWeight: activeTab === 'stream' ? 600 : 400,
-              borderBottom: activeTab === 'stream' ? '2px solid var(--ro-color-primary)' : '2px solid transparent',
-              color: activeTab === 'stream' ? 'var(--ro-color-primary)' : 'var(--ro-color-text-muted)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <span>📜 Olay Akışı</span>
-            <Badge variant="neutral">{notifications.length}</Badge>
-          </button>
+        <div className="ops-tabs">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              className="ops-tab"
+              aria-pressed={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              <Icon name={tab.icon} size={18} />
+              <span>{tab.label}</span>
+              <span className="ops-tab__count" data-attention={tab.attention}>{tab.count}</span>
+            </button>
+          ))}
         </div>
 
-        {/* Tab 1: Aktif Çağrılar */}
         {activeTab === 'calls' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '360px', overflowY: 'auto' }}>
-            {activeRequests.length === 0 && notifications.length === 0 ? (
-              <EmptyState
-                title="Bekleyen Çağrı Yok"
-                description="Şu anda masalardan iletilen açık bir garson veya hesap çağrısı bulunmamaktadır."
-              />
-            ) : activeRequests.length === 0 ? (
-              notifications.map((notif) => (
-                <div
-                  key={notif.id}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '10px 12px',
-                    borderRadius: '6px',
-                    backgroundColor: 'var(--ro-color-surface-hover)',
-                    border: '1px solid var(--ro-color-border)',
-                  }}
-                >
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '14px' }}>{notif.title}</div>
-                    <div style={{ fontSize: '12px', color: 'var(--ro-color-text-muted)' }}>{notif.time}</div>
+          activeRequests.length === 0 && notifications.length === 0 ? (
+            <EmptyState
+              title="Bekleyen Çağrı Yok"
+              description="Masalardan açık garson ya da hesap çağrısı yok. Yeni çağrı geldiğinde burada ve sesli uyarıyla görünür."
+            />
+          ) : activeRequests.length === 0 ? (
+            <ul className="ops-feed">
+              {notifications.map((notif) => (
+                <li key={notif.id} className="ops-feed__item" style={{ gridTemplateColumns: '1fr' }}>
+                  <div className="ops-feed__main">
+                    <span className="ops-feed__title">{notif.title}</span>
+                    <span className="ops-feed__time">{notif.time}</span>
                   </div>
-                  <Badge variant="primary">{notif.eventType}</Badge>
-                </div>
-              ))
-            ) : (
-              activeRequests.map((req) => {
+                  <p className="ops-feed__detail">{notif.eventType}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="ops-feed">
+              {activeRequests.map((req) => {
                 const isItemBusy = operatingId === req.id || isOperating;
                 const isAcknowledged = req.status === 'Acknowledged';
 
                 return (
-                  <div
-                    key={req.id}
-                    data-testid={`service-request-card-${req.id}`}
-                    style={{
-                      padding: '12px 14px',
-                      borderRadius: '8px',
-                      backgroundColor: 'var(--ro-color-surface-hover)',
-                      border: '1px solid var(--ro-color-border)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>Masa {req.tableNumber}</span>
-                          <Badge variant="neutral">{getRequestTypeLabel(req.requestType)}</Badge>
-                          <Badge variant={isAcknowledged ? 'primary' : 'warning'}>
-                            {isAcknowledged ? 'İşleme Alındı' : 'Bekliyor'}
-                          </Badge>
-                        </div>
-                        {req.note && (
-                          <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--ro-color-text-muted)' }}>
-                            Not: "{req.note}"
-                          </p>
-                        )}
-                      </div>
-                      <span style={{ fontSize: '0.8rem', color: 'var(--ro-color-text-muted)', whiteSpace: 'nowrap' }}>
-                        {formatWaitingTime(req.createdAtUtc)}
+                  <li key={req.id} data-testid={`service-request-card-${req.id}`} className="ops-feed__item">
+                    <span className="ops-feed__table ro-figure">Masa {req.tableNumber}</span>
+                    <div className="ops-feed__main">
+                      <span className="ops-feed__title">
+                        <span>{getRequestTypeLabel(req.requestType)}</span>
+                        <Badge variant={isAcknowledged ? 'neutral' : 'warning'}>
+                          {isAcknowledged ? 'İşleme Alındı' : 'Bekliyor'}
+                        </Badge>
                       </span>
+                      <span className="ops-feed__time">{formatWaitingTime(req.createdAtUtc)}</span>
                     </div>
-
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleTableNavigation(req.tableId)}
-                        disabled={isItemBusy}
-                      >
+                    {req.note && <p className="ops-feed__detail" style={{ gridColumn: 2 }}>Not: "{req.note}"</p>}
+                    <div className="ops-feed__actions">
+                      <Button variant="ghost" size="sm" onClick={() => handleTableNavigation(req.tableId)} disabled={isItemBusy}>
                         Masaya Git
                       </Button>
-
                       {!isAcknowledged ? (
                         <Button
                           variant="primary"
@@ -312,52 +205,32 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
                         </Button>
                       )}
                     </div>
-                  </div>
+                  </li>
                 );
-              })
-            )}
-          </div>
+              })}
+            </ul>
+          )
         )}
 
-        {/* Tab 2: Hazır Ürünler */}
         {activeTab === 'ready' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '360px', overflowY: 'auto' }}>
-            {readyItems.length === 0 ? (
-              <EmptyState
-                title="Servis Bekleyen Hazır Ürün Yok"
-                description="Mutfak veya bar KDS tarafından hazır olarak işaretlenmiş ürün bulunmamaktadır."
-              />
-            ) : (
-              readyItems.map((item) => (
-                <div
-                  key={`${item.orderId}-${item.itemId}`}
-                  data-testid={`ready-item-card-${item.itemId}`}
-                  style={{
-                    padding: '12px 14px',
-                    borderRadius: '8px',
-                    backgroundColor: 'var(--ro-color-success-subtle)',
-                    border: '1px solid var(--ro-color-success-border)',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>Masa {item.tableNumber}</span>
-                      <Badge variant="success">Hazır</Badge>
-                      <span style={{ fontSize: '0.8rem', color: 'var(--ro-color-success-text)' }}>Tur #{item.roundNumber}</span>
-                    </div>
-                    <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--ro-color-text-primary)', marginTop: '2px' }}>
+          readyItems.length === 0 ? (
+            <EmptyState
+              title="Servis Bekleyen Hazır Ürün Yok"
+              description="Mutfak ya da bar bir ürünü hazır işaretlediğinde burada görünür."
+            />
+          ) : (
+            <ul className="ops-feed">
+              {readyItems.map((item) => (
+                <li key={`${item.orderId}-${item.itemId}`} data-testid={`ready-item-card-${item.itemId}`} className="ops-feed__item">
+                  <span className="ops-feed__table ro-figure">Masa {item.tableNumber}</span>
+                  <div className="ops-feed__main">
+                    <span className="ops-feed__title">
                       {item.quantity}x {item.itemName} {item.variantName ? `(${item.variantName})` : ''}
-                    </div>
+                    </span>
+                    <span className="ops-feed__time">Tur #{item.roundNumber}</span>
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '8px' }}>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleTableNavigation(item.tableId)}
-                    >
+                  <div className="ops-feed__actions">
+                    <Button variant="outline" size="sm" onClick={() => handleTableNavigation(item.tableId)}>
                       Masaya Git
                     </Button>
                     {onServeItem && (
@@ -366,25 +239,22 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
                         size="sm"
                         disabled={isOperating || operatingId === item.itemId}
                         onClick={() => void handleAction(item.itemId, () => onServeItem(item))}
-                        style={{ minHeight: '44px' }}
                       >
+                        <Icon name="check" size={16} />
                         Servis Edildi
                       </Button>
                     )}
                   </div>
-                </div>
-              ))
-            )}
-          </div>
+                </li>
+              ))}
+            </ul>
+          )
         )}
 
-        {/* Tab 3: Olay Akışı */}
         {activeTab === 'stream' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.85rem', color: 'var(--ro-color-text-muted)' }}>
-                Canlı olay akışı (kapatılan bildirim çağrıyı sonlandırmaz)
-              </span>
+          <div className="ops-stack ops-stack--tight">
+            <div className="ops-section__head">
+              <span className="ops-muted">Bildirimi kapatmak çağrıyı sonlandırmaz.</span>
               {notifications.length > 0 && (
                 <Button variant="ghost" size="sm" onClick={onClearAllNotifications}>
                   Tümünü Temizle
@@ -392,54 +262,30 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
               )}
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '320px', overflowY: 'auto' }}>
-              {notifications.length === 0 ? (
-                <EmptyState
-                  title="Bildirim Bulunmuyor"
-                  description="Son oturumda alınan yeni operasyonel bildirim bulunmamaktadır."
-                />
-              ) : (
-                notifications.map((notif) => (
-                  <div
-                    key={notif.id}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '8px 12px',
-                      borderRadius: '6px',
-                      backgroundColor: 'var(--ro-color-surface-hover)',
-                      border: '1px solid var(--ro-color-border)',
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{notif.title}</div>
-                      {notif.subtitle && (
-                        <div style={{ fontSize: '0.8rem', color: 'var(--ro-color-text-muted)' }}>{notif.subtitle}</div>
-                      )}
-                      <div style={{ fontSize: '0.75rem', color: 'var(--ro-color-text-muted)' }}>{notif.time}</div>
+            {notifications.length === 0 ? (
+              <EmptyState
+                title="Bildirim Bulunmuyor"
+                description="Bu vardiyada yeni operasyon bildirimi gelmedi."
+              />
+            ) : (
+              <ul className="ops-feed">
+                {notifications.map((notif) => (
+                  <li key={notif.id} className="ops-feed__item" style={{ gridTemplateColumns: '1fr auto' }}>
+                    <div className="ops-feed__main" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+                      <span className="ops-feed__title">{notif.title}</span>
+                      {notif.subtitle && <span className="ops-feed__detail">{notif.subtitle}</span>}
+                      <span className="ops-feed__time">{notif.time}</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <Badge variant="neutral">{notif.eventType}</Badge>
-                      <button
-                        type="button"
-                        onClick={() => onDismissNotification(notif.id)}
-                        title="Bildirimi Kapat"
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          color: 'var(--ro-color-text-muted)',
-                          padding: '2px 4px',
-                        }}
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
+                    <IconButton
+                      aria-label="Bildirimi Kapat"
+                      title="Bildirimi Kapat"
+                      icon={<Icon name="close" size={18} />}
+                      onClick={() => onDismissNotification(notif.id)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </div>

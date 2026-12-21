@@ -4,6 +4,7 @@ import {
   Button,
   Select,
   Spinner,
+  Icon,
 } from '@restaurant-order/ui';
 import { TableFloorStatusDto } from '@restaurant-order/contracts';
 import { resolveTableOperationalStatus } from './types';
@@ -130,63 +131,56 @@ export const SessionMovementModal: React.FC<SessionMovementModalProps> = ({
       description={`Kaynak Masa: ${sourceTable.table.tableNumber} - ${sourceTable.table.name}`}
       size="sm"
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <div className="ops-stack">
         {/* Hata Alanı */}
         {errorMessage && (
-          <div
-            role="alert"
-            style={{
-              padding: '10px 12px',
-              backgroundColor: 'var(--ro-color-error-subtle)',
-              color: 'var(--ro-color-error-text)',
-              borderRadius: '6px',
-              fontSize: '0.9rem',
-              border: '1px solid var(--ro-color-error-border)',
-            }}
-          >
-            ⚠️ {errorMessage}
+          <div role="alert" className="ops-note ops-note--danger">
+            <Icon name="alert" size={18} />
+            <p className="ops-note__text">{errorMessage}</p>
           </div>
         )}
 
         {/* İşlem Türü Seçimi */}
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <Button
-            variant={movementType === 'transfer' ? 'primary' : 'outline'}
-            size="md"
+        <div className="ops-segmented" role="group" aria-label="İşlem türü" style={{ display: 'flex' }}>
+          <button
+            type="button"
+            aria-pressed={movementType === 'transfer'}
             onClick={() => {
               setMovementType('transfer');
               setSelectedTargetTableId('');
               setErrorMessage(null);
             }}
-            style={{ flex: 1, minHeight: '44px' }}
+            style={{ flex: 1, justifyContent: 'center', minHeight: '44px' }}
           >
-            📦 Masayı Taşı
-          </Button>
-          <Button
-            variant={movementType === 'merge' ? 'primary' : 'outline'}
-            size="md"
+            <Icon name="move" size={18} />
+            Masayı Taşı
+          </button>
+          <button
+            type="button"
+            aria-pressed={movementType === 'merge'}
             onClick={() => {
               setMovementType('merge');
               setSelectedTargetTableId('');
               setErrorMessage(null);
               setIsMergeConfirmed(false);
             }}
-            style={{ flex: 1, minHeight: '44px' }}
+            style={{ flex: 1, justifyContent: 'center', minHeight: '44px' }}
           >
-            🔀 Masaları Birleştir
-          </Button>
+            <Icon name="merge" size={18} />
+            Masaları Birleştir
+          </button>
         </div>
 
         {/* Açıklama */}
-        <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--ro-color-text-muted)' }}>
+        <p className="ops-muted" style={{ margin: 0 }}>
           {movementType === 'transfer'
-            ? 'Masa Taşı: Kaynak masadaki açık oturum ve tüm siparişler seçilen boş hedef masaya aktarılır. Kaynak masa boşalır.'
-            : 'Masa Birleştir: Kaynak masadaki siparişler seçilen hedef masanın oturumuna dahil edilir. Kaynak oturum kapatılır.'}
+            ? 'Açık oturum ve tüm siparişler seçtiğiniz boş masaya geçer; bu masa boşalır.'
+            : 'Bu masanın siparişleri seçtiğiniz masanın oturumuna eklenir; bu masanın oturumu kapanır.'}
         </p>
 
         {/* Hedef Masa Seçimi */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <label htmlFor="target-table-select" style={{ fontSize: '0.85rem', fontWeight: 600 }}>
+        <div className="ops-field">
+          <label htmlFor="target-table-select" className="ops-label">
             {movementType === 'transfer' ? 'Hedef Boş Masa:' : 'Birleştirilecek Hedef Masa:'}
           </label>
           <Select
@@ -200,7 +194,7 @@ export const SessionMovementModal: React.FC<SessionMovementModalProps> = ({
             style={{ minHeight: '44px', width: '100%' }}
           />
           {targetTableOptions.length <= 1 && (
-            <span style={{ fontSize: '0.8rem', color: 'var(--ro-color-error)' }}>
+            <span className="ops-field-error">
               {movementType === 'transfer'
                 ? 'Şubede transfer edilebilecek boş masa bulunmuyor.'
                 : 'Şubede birleştirilebilecek aktif oturumlu masa bulunmuyor.'}
@@ -210,29 +204,13 @@ export const SessionMovementModal: React.FC<SessionMovementModalProps> = ({
 
         {/* Birleştirme Onay Kutusu */}
         {movementType === 'merge' && selectedTargetTableId && (
-          <div
-            style={{
-              padding: '10px 12px',
-              backgroundColor: 'var(--ro-color-warning-subtle)',
-              border: '1px solid var(--ro-color-warning-border)',
-              borderRadius: '6px',
-            }}
-          >
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '8px',
-                cursor: 'pointer',
-                fontSize: '0.85rem',
-                color: 'var(--ro-color-warning-text)',
-              }}
-            >
+          <div className="ops-note ops-note--warning">
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--ro-space-3)', cursor: 'pointer' }}>
               <input
                 type="checkbox"
                 checked={isMergeConfirmed}
                 onChange={(e) => setIsMergeConfirmed(e.target.checked)}
-                style={{ minWidth: '20px', minHeight: '20px', marginTop: '2px' }}
+                style={{ width: '20px', height: '20px', marginTop: '1px', flexShrink: 0, accentColor: 'var(--ro-color-warning)' }}
               />
               <span>
                 Kaynak masadaki tüm siparişlerin hedef masaya aktarılacağını ve bu işlemin geri alınamayacağını onaylıyorum.
@@ -242,8 +220,8 @@ export const SessionMovementModal: React.FC<SessionMovementModalProps> = ({
         )}
 
         {/* Aksiyon Butonları */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
-          <Button variant="outline" size="md" onClick={onClose} disabled={isSubmitting} style={{ minHeight: '44px' }}>
+        <div className="ops-actions ops-actions--end">
+          <Button variant="outline" size="md" onClick={onClose} disabled={isSubmitting} >
             İptal
           </Button>
           <Button

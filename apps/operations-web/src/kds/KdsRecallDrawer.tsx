@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Badge, Button, Drawer, EmptyState } from '@restaurant-order/ui';
+import { Badge, Button, Drawer, EmptyState, Icon } from '@restaurant-order/ui';
 import { KdsQueue, KdsTicketDto } from '@restaurant-order/contracts';
 import { fetchKdsBoard, KdsTicketAction } from './api';
 
@@ -40,29 +40,40 @@ export const KdsRecallDrawer: React.FC<KdsRecallDrawerProps> = ({
 
   return (
     <Drawer isOpen={isOpen} onClose={onClose} title="Son Tamamlanan Fişler">
-      {hasError && <p role="alert">Tamamlanan fişler alınamadı.</p>}
-      {tickets?.length === 0 && (
-        <EmptyState title="Tamamlanan Fiş Yok" description="Hazır işaretlenen fişler burada listelenir." />
+      {hasError && (
+        <div role="alert" className="ops-note ops-note--danger">
+          <Icon name="alert" size={18} />
+          <p className="ops-note__text">Tamamlanan fişler alınamadı.</p>
+        </div>
       )}
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      {tickets?.length === 0 && (
+        <EmptyState title="Tamamlanan Fiş Yok" description="Hazır işaretlenen son fişler burada listelenir; yanlışlıkla kapatılanı geri açabilirsiniz." />
+      )}
+      <ul className="kds-list">
         {tickets?.map((ticket) => {
           // Servis edilmiş ürün masadadır; yalnızca hâlâ hazır bekleyen kalem geri çağrılabilir.
           const canRecall = ticket.status === 'Ready';
           return (
-            <li
-              key={ticket.id}
-              data-testid={`kds-completed-${ticket.id}`}
-              style={{ padding: '12px', border: '1px solid var(--ro-color-border-strong)', borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
-                <strong style={{ overflowWrap: 'anywhere' }}>Masa {ticket.tableNumber} • Tur #{ticket.roundNumber}</strong>
-                <Badge variant={canRecall ? 'success' : 'neutral'}>{canRecall ? 'Servis bekliyor' : 'Servis edildi'}</Badge>
+            <li key={ticket.id} data-testid={`kds-completed-${ticket.id}`}>
+              <div className="kds-list__head">
+                <span className="kds-list__table">
+                  <span className="ro-figure">{ticket.tableNumber}</span>
+                  <span className="ops-muted">Tur #{ticket.roundNumber}</span>
+                </span>
+                <Badge variant={canRecall ? 'warning' : 'neutral'}>{canRecall ? 'Servis bekliyor' : 'Servis edildi'}</Badge>
               </div>
-              <div style={{ fontSize: '0.85rem', color: 'var(--ro-color-text-muted)' }}>
-                Geliş {formatTime(ticket.createdAtUtc)} • Hazır {formatTime(ticket.readyAtUtc)}
-                {ticket.recallCount > 0 && ` • ${ticket.recallCount} kez geri çağrıldı (son ${formatTime(ticket.lastRecalledAtUtc)})`}
+              <div className="kds-list__times">
+                <span>Geliş {formatTime(ticket.createdAtUtc)}</span>
+                <span>Hazır {formatTime(ticket.readyAtUtc)}</span>
+                {ticket.recallCount > 0 && <span>{`${ticket.recallCount} kez geri çağrıldı (son ${formatTime(ticket.lastRecalledAtUtc)})`}</span>}
               </div>
-              <div>{ticket.items.filter((i) => i.status !== 'Cancelled').map((i) => `${i.quantity}x ${i.itemName}`).join(', ')}</div>
+              <ul className="ops-rows" style={{ listStyle: 'none', padding: 0 }}>
+                {ticket.items.filter((i) => i.status !== 'Cancelled').map((i) => (
+                  <li key={i.id}>
+                    <span className="ops-qty">{i.quantity}x</span> {i.itemName}
+                  </li>
+                ))}
+              </ul>
               {canUpdate && canRecall && (
                 <Button
                   variant="outline"
@@ -70,6 +81,7 @@ export const KdsRecallDrawer: React.FC<KdsRecallDrawerProps> = ({
                   onClick={() => void onAction(ticket, 'recall')}
                   style={{ minHeight: '48px' }}
                 >
+                  <Icon name="refresh" size={18} />
                   Fişi Geri Çağır
                 </Button>
               )}

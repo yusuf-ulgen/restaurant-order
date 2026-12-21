@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, FormField, Input, Select } from '@restaurant-order/ui';
+import { Button, FormField, Icon, Input, Select } from '@restaurant-order/ui';
 import { BillDto, ManualPaymentMethod, RecordPaymentRequest, TipDestination } from '@restaurant-order/contracts';
 import { formatMoney, nextEqualShare, parseMoney, percentOf } from './money';
 
@@ -14,7 +14,6 @@ export interface PaymentFormProps {
 }
 
 const TIP_PERCENTAGES = [5, 10, 15, 20];
-const row: React.CSSProperties = { display: 'flex', gap: '8px', flexWrap: 'wrap' };
 
 export const PaymentForm: React.FC<PaymentFormProps> = ({ bill, methods, isBusy, onSubmit }) => {
   const [selectedMethod, setMethod] = useState<ManualPaymentMethod | null>(null);
@@ -78,10 +77,12 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ bill, methods, isBusy,
   };
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} aria-label="Ödeme al" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-      <div role="group" aria-label="Ödeme yöntemi" style={row}>
+    <form onSubmit={(e) => void handleSubmit(e)} aria-label="Ödeme al" className="ops-stack">
+      <h4 className="ops-section__title" style={{ fontSize: 'var(--ro-font-size-md)' }}>Ödeme al</h4>
+      <div role="group" aria-label="Ödeme yöntemi" className="ops-actions ops-actions--fill">
         {methods.map((m) => (
-          <Button key={m} type="button" variant={m === method ? 'primary' : 'outline'} aria-pressed={m === method} onClick={() => setMethod(m)} style={{ minHeight: '44px', flex: 1 }}>
+          <Button key={m} type="button" variant={m === method ? 'primary' : 'outline'} aria-pressed={m === method} onClick={() => setMethod(m)} style={{ minHeight: '48px' }}>
+            <Icon name={m === 'Cash' ? 'cash' : 'card'} size={18} />
             {m === 'Cash' ? 'Nakit' : 'Kart (POS cihazı)'}
           </Button>
         ))}
@@ -112,16 +113,16 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ bill, methods, isBusy,
         </FormField>
       )}
       {mode === 'items' && (
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }} aria-label="Ödenecek ürünler">
           {unpaidLines.map((line) => {
             const quantity = Math.min(quantities[line.orderItemId] ?? 0, line.remainingUnitAmounts.length);
             const change = (delta: number) => setQuantities((q) => ({ ...q, [line.orderItemId]: quantity + delta }));
             return (
-              <li key={line.orderItemId} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 0' }}>
-                <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{line.itemName}</span>
-                <Button type="button" variant="outline" size="sm" aria-label={`${line.itemName} azalt`} disabled={quantity === 0} onClick={() => change(-1)} style={{ minHeight: '44px', minWidth: '44px' }}>−</Button>
-                <span aria-live="polite">{quantity} / {line.remainingUnitAmounts.length}</span>
-                <Button type="button" variant="outline" size="sm" aria-label={`${line.itemName} artır`} disabled={quantity >= line.remainingUnitAmounts.length} onClick={() => change(1)} style={{ minHeight: '44px', minWidth: '44px' }}>+</Button>
+              <li key={line.orderItemId} className="ops-split-line">
+                <span>{line.itemName}</span>
+                <Button type="button" variant="outline" size="sm" aria-label={`${line.itemName} azalt`} disabled={quantity === 0} onClick={() => change(-1)} style={{ minHeight: '44px', minWidth: '44px' }}><Icon name="minus" size={18} /></Button>
+                <span aria-live="polite" className="ro-figure" style={{ minWidth: '3.5em', textAlign: 'center', fontSize: 'var(--ro-font-size-lg)' }}>{quantity} / {line.remainingUnitAmounts.length}</span>
+                <Button type="button" variant="outline" size="sm" aria-label={`${line.itemName} artır`} disabled={quantity >= line.remainingUnitAmounts.length} onClick={() => change(1)} style={{ minHeight: '44px', minWidth: '44px' }}><Icon name="plus" size={18} /></Button>
               </li>
             );
           })}
@@ -129,9 +130,9 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ bill, methods, isBusy,
       )}
 
       {bill.tipsEnabled && (
-        <fieldset style={{ border: '1px solid var(--ro-color-border-strong)', borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <fieldset className="ops-fieldset">
           <legend>Bahşiş</legend>
-          <div style={row}>
+          <div className="ops-actions">
             {[0, ...TIP_PERCENTAGES].map((p) => {
               const isSelected = !customTip.trim() && tipPercent === p;
               return (
@@ -159,7 +160,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ bill, methods, isBusy,
               />
             </FormField>
           ) : (
-            <p style={{ margin: 0, fontSize: '0.85rem' }}>Masaya garson atanmadığı için bahşiş ortak havuza gider.</p>
+            <p className="ops-muted" style={{ margin: 0 }}>Masaya garson atanmadığı için bahşiş ortak havuza gider.</p>
           )}
         </fieldset>
       )}
@@ -173,10 +174,12 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ bill, methods, isBusy,
           <Input maxLength={50} value={reference} onChange={(e) => setReference(e.target.value)} />
         </FormField>
       )}
-      {tenderedAmount != null && tenderedAmount >= due && <p style={{ margin: 0 }}>Para üstü: <strong>{money(tenderedAmount - due)}</strong></p>}
+      {tenderedAmount != null && tenderedAmount >= due && (
+        <p className="ops-change">Para üstü: <strong className="ro-figure">{money(tenderedAmount - due)}</strong></p>
+      )}
 
-      {error && <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>{error}</p>}
-      <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy || !method} style={{ minHeight: '48px' }}>
+      {error && <p role="alert" className="ops-message ops-message--error">{error}</p>}
+      <Button type="submit" variant="primary" size="lg" loading={isBusy} disabled={isBusy || !method} style={{ minHeight: '56px' }}>
         {money(due)} tahsil edildi olarak kaydet
       </Button>
     </form>

@@ -1,67 +1,18 @@
 @import '@restaurant-order/ui/src/tokens.css';
 @import '@restaurant-order/ui/src/base.css';
+@import './styles/panels.css';
+@import './styles/auth.css';
+@import './styles/floor.css';
+@import './styles/orders.css';
+@import './styles/order-entry.css';
+@import './styles/billing.css';
+@import './styles/kds.css';
 
-/* Fesleğen yeşili: garson, kasa, mutfak ve bar */
+/* Salon ve mutfak: kömür rengi üst bilgi, safran vurgu. Uzaktan okunur kontrast. */
 :root {
-  /* Salon ve mutfak: kömür rengi üst bilgi, safran vurgu. Uzaktan okunur kontrast. */
   --ro-color-chrome: #1e2622;
   --ro-color-chrome-text: #f2f4ef;
   --ro-color-bg: #e9ebe6;
-}
-
-/* Operations Web Specific Styles using Design Tokens */
-.operations-card-title {
-  font-size: var(--ro-font-size-lg);
-  font-weight: var(--ro-font-weight-semibold);
-  color: var(--ro-color-text-primary);
-  margin: 0 0 var(--ro-space-2) 0;
-}
-
-.operations-card-text {
-  color: var(--ro-color-text-muted);
-  font-size: var(--ro-font-size-sm);
-  line-height: var(--ro-line-height-normal);
-  margin: 0;
-}
-
-.operations-actions {
-  display: flex;
-  gap: var(--ro-space-2);
-  margin-top: var(--ro-space-4);
-  flex-wrap: wrap;
-}
-
-.operations-action-btn-primary {
-  flex: 1;
-  min-width: 140px;
-}
-
-.operations-quick-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: var(--ro-space-3);
-  margin-top: var(--ro-space-4);
-}
-
-.operations-stat-item {
-  padding: var(--ro-space-3);
-  background-color: var(--ro-color-surface);
-  border: 1px solid var(--ro-color-border);
-  border-radius: var(--ro-radius-md);
-  display: flex;
-  flex-direction: column;
-  gap: var(--ro-space-1);
-}
-
-.operations-stat-label {
-  font-size: var(--ro-font-size-xs);
-  color: var(--ro-color-text-muted);
-}
-
-.operations-stat-value {
-  font-size: var(--ro-font-size-lg);
-  font-weight: var(--ro-font-weight-bold);
-  color: var(--ro-color-text-primary);
 }
 
 /* Dar ekranda işlem düğmeleri başlığın altına iner; aksi halde ekran dışında kalıp erişilemez olurlar. */

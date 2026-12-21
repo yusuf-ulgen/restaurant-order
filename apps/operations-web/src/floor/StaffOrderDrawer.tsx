@@ -7,6 +7,7 @@ import {
   StaffOrderItemRequest,
   StaffOrderResponseDto,
 } from '@restaurant-order/contracts';
+import { Icon } from '@restaurant-order/ui';
 import { fetchRuntimeMenu, createStaffOrder, ApiError } from './api';
 import {
   StaffDraftLine,
@@ -303,62 +304,19 @@ export const StaffOrderDrawer: React.FC<StaffOrderDrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-labelledby="staff-order-drawer-title"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.5)',
-        display: 'flex',
-        justifyContent: 'flex-end',
-        zIndex: 1000,
-      }}
-    >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: '680px',
-          height: '100%',
-          backgroundColor: 'var(--ro-color-surface)',
-          color: 'var(--ro-color-text)',
-          display: 'flex',
-          flexDirection: 'column',
-          boxShadow: '-4px 0 24px rgba(0,0,0,0.15)',
-        }}
-      >
-        {/* Drawer Header */}
-        <div
-          style={{
-            padding: '16px 20px',
-            borderBottom: '1px solid var(--ro-color-border)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <div>
-            <h2 id="staff-order-drawer-title" style={{ margin: 0, fontSize: '18px', fontWeight: 600 }}>
+    <div role="dialog" aria-labelledby="staff-order-drawer-title" aria-modal="true" className="ops-backdrop ops-backdrop--side">
+      <div className="ops-panel ops-panel--side">
+        <div className="ops-panel__header">
+          <div style={{ minWidth: 0 }}>
+            <h2 id="staff-order-drawer-title" className="ops-panel__title">
               Masa {tableNumber} — Hızlı Sipariş
             </h2>
-            <div style={{ fontSize: '12px', color: 'var(--ro-color-text-muted)' }}>
-              Oturum: {session.id.slice(0, 8)}... | Personel: {terminalContext.staffUser?.email || 'Personel'}
-            </div>
+            <p className="ops-panel__meta">
+              {terminalContext.staffUser?.email || 'Personel'}, oturum {session.id.slice(0, 8)}
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Kapat"
-            style={{
-              background: 'transparent',
-              border: 'none',
-              fontSize: '22px',
-              cursor: 'pointer',
-              color: 'var(--ro-color-text-muted)',
-              padding: '4px 8px',
-            }}
-          >
-            ✕
+          <button type="button" onClick={onClose} aria-label="Kapat" className="ops-close">
+            <Icon name="close" size={22} />
           </button>
         </div>
 
