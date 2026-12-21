@@ -176,11 +176,33 @@
   font-size: var(--ro-font-size-md);
 }
 
-/* Masa ızgarası ve karo */
+/* Masa ızgarası ve karo.
+   Telefonda (320–414) satırda iki karo, tablette 4–5, masaüstünde daha fazla.
+   Karo en fazla ~2 × en küçük genişliğe kadar uzar; geniş ekranda dev karo olmaz. */
 .ops-table-grid {
+  --tile-min: 128px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
-  gap: var(--ro-space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-min)), 1fr));
+  gap: var(--ro-space-2);
+}
+
+@media (min-width: 480px) {
+  .ops-table-grid {
+    --tile-min: 140px;
+    gap: var(--ro-space-3);
+  }
+}
+
+@media (min-width: 768px) {
+  .ops-table-grid {
+    --tile-min: 148px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .ops-table-grid {
+    --tile-min: 164px;
+  }
 }
 
 .ops-table-tile {
@@ -189,7 +211,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: var(--ro-space-3);
-  min-height: 136px;
+  min-height: clamp(120px, 30vw, 136px);
   padding: var(--ro-space-3) var(--ro-space-3) var(--ro-space-3) calc(var(--ro-space-3) + 6px);
   overflow: hidden;
   background: var(--tile-fill);
@@ -303,7 +325,8 @@
 .ops-plan {
   position: relative;
   width: 100%;
-  height: 480px;
+  height: clamp(320px, 62dvh, 640px);
+  -webkit-overflow-scrolling: touch;
   overflow: auto;
   border: 1px solid var(--ro-color-border);
   border-radius: var(--ro-radius-lg);
@@ -379,4 +402,47 @@
 
 .ops-loading p {
   margin: 0;
+}
+
+/* Telefon: alan çipleri kenara kadar kayar (parmakla kaydırılan şerit),
+   durum özeti sıkışır, arama tam satır alır. */
+@media (max-width: 767px) {
+  .ops-floor-toolbar .ro-scroll-strip {
+    margin-inline: calc(-1 * var(--ro-space-4));
+    padding-inline: var(--ro-space-4);
+    scroll-padding-inline: var(--ro-space-4);
+  }
+
+  .ops-search {
+    flex-basis: 100%;
+  }
+
+  .ops-floor-toolbar__row .ops-segmented {
+    flex: 1 1 auto;
+  }
+
+  .ops-floor-toolbar__row .ops-segmented > button {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: var(--ro-touch-target-min);
+  }
+
+  .ops-legend {
+    gap: var(--ro-space-1) var(--ro-space-4);
+    font-size: var(--ro-font-size-xs);
+  }
+
+  .ops-legend strong {
+    font-size: var(--ro-font-size-base);
+  }
+
+  .ops-table-tile {
+    padding: var(--ro-space-2) var(--ro-space-2) var(--ro-space-2) calc(var(--ro-space-2) + 6px);
+    gap: var(--ro-space-2);
+  }
+
+  .ops-table-tile__foot {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
 }

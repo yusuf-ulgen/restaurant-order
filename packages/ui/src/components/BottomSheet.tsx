@@ -60,6 +60,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
         isOpen={isOpen}
         onBackdropClick={onClose}
         closeOnClickOutside={closeOnClickOutside}
+        className="ro-bottom-sheet-backdrop"
         style={{ alignItems: 'flex-end', justifyContent: 'center' }}
       >
         <div
@@ -70,7 +71,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
           aria-label={accessibleLabel}
           aria-describedby={descriptionId}
           tabIndex={-1}
-          className={className}
+          className={`ro-bottom-sheet${className ? ` ${className}` : ''}`}
           style={{
             backgroundColor: 'var(--ro-color-surface)',
             color: 'var(--ro-color-text-primary)',
@@ -91,6 +92,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
           {/* Grab Handle / Indicator */}
           <div
             aria-hidden="true"
+            className="ro-bottom-sheet__handle"
             style={{
               display: 'flex',
               justifyContent: 'center',
@@ -174,10 +176,33 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
           from { transform: translateY(100%); }
           to { transform: translateY(0); }
         }
+        @keyframes ro-sheet-rise {
+          from { transform: translateY(24px); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
+        /* Geniş ekranda alt pencere ekranın ortasında, dört köşesi yuvarlak bir pencere olur. */
+        @media (min-width: 768px) {
+          .ro-bottom-sheet-backdrop {
+            align-items: center !important;
+            padding: var(--ro-space-6);
+          }
+          .ro-bottom-sheet {
+            border-radius: var(--ro-radius-2xl) !important;
+            max-height: min(85dvh, 760px) !important;
+            animation: ro-sheet-rise var(--ro-duration-normal) var(--ro-ease-out) !important;
+          }
+          .ro-bottom-sheet__handle {
+            visibility: hidden;
+          }
+        }
         @media (prefers-reduced-motion: reduce) {
           @keyframes ro-slide-up {
             from { transform: translateY(0); }
             to { transform: translateY(0); }
+          }
+          @keyframes ro-sheet-rise {
+            from { transform: none; opacity: 1; }
+            to { transform: none; opacity: 1; }
           }
         }
       `}</style>

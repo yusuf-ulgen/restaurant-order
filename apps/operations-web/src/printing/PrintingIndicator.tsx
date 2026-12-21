@@ -63,11 +63,13 @@ export const PrintingIndicator: React.FC<PrintingIndicatorProps> = ({ branchId, 
 
   return (
     <>
-      <Button variant={hasProblem ? 'danger' : 'outline'} size="sm" onClick={() => setIsOpen(true)}>
+      <Button variant={hasProblem ? 'danger' : 'outline'} size="sm" onClick={() => setIsOpen(true)} title="Yazdırma durumu">
         <Icon name={hasProblem ? 'alert' : 'printer'} size={18} />
-        {hasProblem ? `Yazıcı sorunu${problemCount > 0 ? ` (${problemCount})` : ''}` : 'Yazıcılar'}
+        <span className="ops-header-label">
+          {hasProblem ? `Yazıcı sorunu${problemCount > 0 ? ` (${problemCount})` : ''}` : 'Yazıcılar'}
+        </span>
       </Button>
-      <Drawer isOpen={isOpen} onClose={() => setIsOpen(false)} title="Yazdırma">
+      <Drawer isOpen={isOpen} onClose={() => setIsOpen(false)} title="Yazdırma" className="ops-drawer">
         <div className="ops-stack">
           {status.isBridgeOnline ? (
             <div className="ops-note ops-note--success">

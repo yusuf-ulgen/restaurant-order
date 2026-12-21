@@ -142,14 +142,13 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({
     <div className="floor-container" data-testid="qr-generator-view">
       {/* Top Action Bar */}
       <div className="floor-header-controls no-print">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-3)' }}>
+        <div className="qr-table-picker">
           <label htmlFor="qr-table-select" className="floor-form-label" style={{ margin: 0 }}>
             Masa
           </label>
           <select
             id="qr-table-select"
-            className="floor-input-control"
-            style={{ width: 'auto', minWidth: '180px' }}
+            className="floor-input-control qr-table-select"
             value={selectedTableId}
             onChange={(e) => setSelectedTableId(e.target.value)}
           >
@@ -161,7 +160,7 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({
           </select>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-2)' }}>
+        <div className="qr-header-actions">
           <Button
             variant="outline"
             size="sm"
@@ -274,14 +273,14 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({
       ) : (
         /* Batch Print Preview Area */
         <div className="adm-panel">
-          <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ro-space-3)', justifyContent: 'space-between', marginBottom: 'var(--ro-space-4)' }}>
-            <div>
+          <div className="no-print qr-batch-head">
+            <div className="qr-batch-head__text">
               <h3 style={{ margin: 0, fontSize: 'var(--ro-font-size-xl)' }}>Tüm Masalar İçin Baskı Önizlemesi</h3>
               <p className="adm-muted">
                 Tarayıcı yazdırma penceresinde "Hedef: PDF Olarak Kaydet" seçeneğini kullanabilirsiniz.
               </p>
             </div>
-            <div style={{ display: 'flex', gap: 'var(--ro-space-2)' }}>
+            <div className="qr-header-actions">
               <Button variant="outline" size="sm" onClick={() => setIsPrintMode(false)}>
                 Önizlemeyi Kapat
               </Button>

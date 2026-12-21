@@ -109,6 +109,7 @@ export const OperationsCallsDrawer: React.FC<OperationsCallsDrawerProps> = ({
       title="Aktif Çağrılar"
       description="Masalardan gelen servis ve hesap çağrıları"
       size="md"
+      className="ops-sheet-modal"
     >
       <div className="ops-stack" style={{ minHeight: '380px' }}>
         {realtimeStatus && realtimeStatus !== 'connected' && (

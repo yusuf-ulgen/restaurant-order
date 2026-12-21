@@ -18,7 +18,7 @@ export const NavigationConfigTable: React.FC<NavigationConfigTableProps> = ({
       <legend>Gezinti menüsü</legend>
       <p className="adm-fieldset__desc">Kenar çubuğunda hangi bölümlerin, hangi sırayla ve hangi adla görüneceği. Yetki kuralları bu ayarlardan etkilenmez.</p>
       <div className="adm-table-wrap">
-        <table className="adm-table">
+        <table className="adm-table adm-table--stack">
           <thead>
             <tr>
               <th scope="col">Bölüm</th>
@@ -36,13 +36,13 @@ export const NavigationConfigTable: React.FC<NavigationConfigTableProps> = ({
 
               return (
                 <tr key={item.id}>
-                  <td style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>
+                  <td className="adm-table__primary adm-nav-name">
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--ro-space-2)' }}>
                       <Icon name={item.icon} size={16} style={{ color: 'var(--ro-color-text-tertiary)' }} />
                       {item.defaultLabel}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Görünür">
                     <input
                       type="checkbox"
                       checked={isVisible}
@@ -52,7 +52,7 @@ export const NavigationConfigTable: React.FC<NavigationConfigTableProps> = ({
                       aria-label={`${item.defaultLabel} görünürlüğü`}
                     />
                   </td>
-                  <td style={{ width: '96px' }}>
+                  <td data-label="Sıra" className="adm-nav-order">
                     <input
                       type="number"
                       min="1"
@@ -67,7 +67,7 @@ export const NavigationConfigTable: React.FC<NavigationConfigTableProps> = ({
                       aria-label={`${item.defaultLabel} sırası`}
                     />
                   </td>
-                  <td style={{ minWidth: '180px' }}>
+                  <td data-label="Özel ad" className="adm-nav-label">
                     <input
                       type="text"
                       maxLength={50}

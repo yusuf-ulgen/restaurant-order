@@ -15,6 +15,7 @@ import { FloorCanvas } from './FloorCanvas';
 import { TableEditorSheet } from './TableEditorSheet';
 import { QrGeneratorView } from './QrGeneratorView';
 import './floor.css';
+import './floor-responsive.css';
 
 export const FloorLayoutAndQrView: React.FC = () => {
   const { selectedBranchId, selectedBranch } = useAdminConfig();

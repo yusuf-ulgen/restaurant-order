@@ -40,6 +40,8 @@
   border-radius: var(--ro-radius-lg);
   box-shadow: var(--ro-shadow-xs);
   overflow: hidden;
+  /* Tablolar ve göstergeler pencereye değil panelin genişliğine göre dizilir. */
+  container: pc-panel / inline-size;
 }
 
 .pc-panel-head {
@@ -120,6 +122,13 @@
 
 .pc-table caption {
   text-align: left;
+}
+
+.pc-caption {
+  padding: var(--ro-space-4) var(--ro-space-5) var(--ro-space-3);
+  font-size: var(--ro-font-size-md);
+  font-weight: var(--ro-font-weight-semibold);
+  color: var(--ro-color-text-primary);
 }
 
 .pc-table thead th {
@@ -362,13 +371,4 @@
 /* İşlem düğmeleri kendi satırında kırılmaz; dar ekranda alt alta dizilir. */
 .pc-actions > * {
   white-space: nowrap;
-}
-
-@media (max-width: 1280px) {
-  .pc-table thead th,
-  .pc-table td,
-  .pc-table tbody th {
-    padding-left: var(--ro-space-3);
-    padding-right: var(--ro-space-3);
-  }
 }

@@ -111,10 +111,10 @@ export const StaffView: React.FC = () => {
                         {s.status !== 'Active' && <Badge variant="neutral">{STATUS_LABELS[s.status]}</Badge>}{' '}
                         {s.isInvitationPending && <Badge variant="warning">Davet bekliyor</Badge>}
                       </p>
-                      <p className="adm-row__meta">
+                      <p className="adm-row__meta adm-meta-line">
                         <strong style={{ fontWeight: 600, color: 'var(--ro-color-text-primary)' }}>{ROLE_LABELS[s.role]}</strong>
-                        {s.displayName && <span style={{ marginLeft: 'var(--ro-space-3)', overflowWrap: 'anywhere' }}>{s.email}</span>}
-                        <span style={{ marginLeft: 'var(--ro-space-3)', color: s.hasPin ? undefined : 'var(--ro-color-warning-text)' }}>{s.hasPin ? 'PIN tanımlı' : 'PIN yok'}</span>
+                        {s.displayName && <span style={{ overflowWrap: 'anywhere' }}>{s.email}</span>}
+                        <span style={{ color: s.hasPin ? undefined : 'var(--ro-color-warning-text)' }}>{s.hasPin ? 'PIN tanımlı' : 'PIN yok'}</span>
                       </p>
                     </div>
                   </div>

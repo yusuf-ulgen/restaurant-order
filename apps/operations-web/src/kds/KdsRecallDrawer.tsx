@@ -39,7 +39,7 @@ export const KdsRecallDrawer: React.FC<KdsRecallDrawerProps> = ({
   }, [isOpen, branchId, queue, revision]);
 
   return (
-    <Drawer isOpen={isOpen} onClose={onClose} title="Son Tamamlanan Fişler">
+    <Drawer isOpen={isOpen} onClose={onClose} title="Son Tamamlanan Fişler" className="ops-drawer">
       {hasError && (
         <div role="alert" className="ops-note ops-note--danger">
           <Icon name="alert" size={18} />

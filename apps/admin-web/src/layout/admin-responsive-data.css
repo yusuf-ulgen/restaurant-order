@@ -1,0 +1,139 @@
+/* Yönetim paneli: tabloların ve çalışma saatleri satırlarının dar ekran düzeni */
+
+/* --- Tablolar: geniş ekranda tablo, telefonda etiketli satır kartı ---------- */
+.adm-table__primary {
+  min-width: 240px;
+}
+
+.adm-nowrap {
+  white-space: nowrap;
+}
+
+.adm-nav-name {
+  font-weight: var(--ro-font-weight-medium);
+  white-space: nowrap;
+}
+
+.adm-nav-name > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ro-space-2);
+}
+
+.adm-nav-order {
+  width: 96px;
+}
+
+.adm-nav-label {
+  min-width: 180px;
+}
+
+@media (max-width: 640px) {
+  .adm-table--stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .adm-table--stack,
+  .adm-table--stack tbody,
+  .adm-table--stack tr,
+  .adm-table--stack td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .adm-table--stack tr {
+    padding: var(--ro-space-3) var(--ro-space-4);
+    border-bottom: 1px solid var(--ro-color-border-subtle);
+  }
+
+  .adm-table--stack tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .adm-table--stack tbody tr:hover td {
+    background: transparent;
+  }
+
+  .adm-table--stack td {
+    min-width: 0;
+    padding: var(--ro-space-1) 0;
+    border-bottom: 0;
+    white-space: normal;
+  }
+
+  .adm-table--stack td[data-label] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ro-space-3);
+    min-height: var(--ro-touch-target-dense);
+  }
+
+  .adm-table--stack td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: var(--ro-font-size-xs);
+    font-weight: var(--ro-font-weight-semibold);
+    color: var(--ro-color-text-secondary);
+  }
+
+  .adm-table--stack .adm-table__primary {
+    padding-bottom: var(--ro-space-2);
+  }
+
+  .adm-table--stack .adm-nav-label input {
+    flex: 1 1 auto;
+    max-width: 65%;
+  }
+
+  .adm-table--stack input[type='text'],
+  .adm-table--stack input[type='number'] {
+    min-height: 44px;
+    font-size: var(--ro-font-size-base);
+  }
+}
+
+/* --- Çalışma saatleri: 320 pikselde iki saat alanı yan yana sığar ---------- */
+@media (max-width: 640px) {
+  .adm-hours-row {
+    padding: var(--ro-space-4);
+    gap: var(--ro-space-3);
+  }
+
+  /* Açık/Kapalı rozeti anahtarla aynı bilgiyi verir; dar ekranda yer açmak için gizlenir. */
+  .adm-hours-row__day > :not(.adm-hours-row__name) {
+    display: none !important;
+  }
+
+  .adm-hours-row__day {
+    min-width: 0;
+  }
+
+  .adm-hours-slot {
+    --adm-hours-time-width: 100%;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .adm-hours-slot input[type='time'] {
+    min-width: 0;
+    padding-left: var(--ro-space-2) !important;
+    padding-right: var(--ro-space-1) !important;
+  }
+
+  .adm-hours-slot > [data-testid^='overnight-badge'] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+    white-space: normal;
+  }
+}

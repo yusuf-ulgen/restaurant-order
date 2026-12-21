@@ -258,7 +258,7 @@ export const FeatureFlagsView: React.FC<FeatureFlagsViewProps> = ({ onCancel }) 
       ) : activeTab === 'effective' ? (
         <Section description={`${selectedBranch?.name || 'Bu şube'} için işletme varsayılanı ve şube istisnası birlikte hesaplanınca ortaya çıkan sonuç.`}>
           <div className="adm-table-wrap">
-            <table className="adm-table">
+            <table className="adm-table adm-table--stack">
               <thead>
                 <tr>
                   <th scope="col">Özellik</th>
@@ -274,13 +274,13 @@ export const FeatureFlagsView: React.FC<FeatureFlagsViewProps> = ({ onCancel }) 
                   const source = detailItem?.source || 'CatalogDefault';
                   return (
                     <tr key={item.key}>
-                      <td style={{ minWidth: '240px' }}>
+                      <td className="adm-table__primary">
                         <strong style={{ fontWeight: 600 }}>{item.label}</strong>
                         <div className="adm-row__meta">{item.description}</div>
                       </td>
-                      <td><Badge variant={isEnabled ? 'success' : 'neutral'}>{isEnabled ? 'Açık' : 'Kapalı'}</Badge></td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{SOURCE_LABELS[source] ?? source}</td>
-                      <td className="adm-row__meta" style={{ whiteSpace: 'nowrap' }}>{item.phase}</td>
+                      <td data-label="Durum"><Badge variant={isEnabled ? 'success' : 'neutral'}>{isEnabled ? 'Açık' : 'Kapalı'}</Badge></td>
+                      <td data-label="Nereden geliyor" className="adm-nowrap">{SOURCE_LABELS[source] ?? source}</td>
+                      <td data-label="Aşama" className="adm-row__meta adm-nowrap">{item.phase}</td>
                     </tr>
                   );
                 })}

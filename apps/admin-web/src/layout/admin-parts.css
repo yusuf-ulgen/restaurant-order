@@ -3,7 +3,6 @@
 /* --- Göstergeler: büyük dar kesimli rakam --------------------------------- */
 .adm-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--ro-space-3);
 }
 
@@ -36,13 +35,6 @@
 
 .adm-kpi--lead .adm-kpi__value {
   font-size: clamp(2.75rem, 5vw, 4.25rem);
-}
-
-/* Öne çıkan gösterge yalnızca yeterli genişlikte iki sütun kaplar. */
-@media (min-width: 1024px) {
-  .adm-kpi--lead {
-    grid-column: span 2;
-  }
 }
 
 /* --- Dönem seçici gibi bölümlü düğme grubu --------------------------------- */
@@ -186,13 +178,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ro-space-4);
-}
-
-@media (min-width: 1080px) {
-  .adm-dash-panels {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: start;
-  }
 }
 
 .adm-report-range {

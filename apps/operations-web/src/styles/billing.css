@@ -285,3 +285,46 @@
 .ops-change strong {
   font-size: var(--ro-font-size-3xl);
 }
+
+/* Telefon (320'ye kadar): büyük tutarlar sığacak kadar küçülür, satırlar sarar. */
+.ops-bill__balance strong {
+  font-size: clamp(1.75rem, 9vw, var(--ro-font-size-4xl));
+  overflow-wrap: anywhere;
+}
+
+.ops-change strong {
+  font-size: clamp(1.5rem, 7vw, var(--ro-font-size-3xl));
+}
+
+@media (max-width: 479px) {
+  .ops-feed__item {
+    gap: var(--ro-space-1) var(--ro-space-3);
+  }
+
+  .ops-feed__actions {
+    grid-column: 1 / -1;
+  }
+
+  .ops-feed__actions > button {
+    flex: 1 1 auto;
+  }
+
+  .ops-payments > li {
+    flex-wrap: wrap;
+  }
+
+  .ops-z-list summary {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding: var(--ro-space-2) 0;
+  }
+
+  .ops-fieldset {
+    padding-inline: var(--ro-space-3);
+  }
+
+  .ops-change {
+    flex-wrap: wrap;
+    gap: var(--ro-space-2);
+  }
+}

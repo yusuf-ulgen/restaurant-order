@@ -8,14 +8,14 @@ import { PlanForm } from './PlanForm';
 
 const AmountTable: React.FC<{ caption: string; head: string[]; rows: { key: string; cells: string[] }[] }> = ({ caption, head, rows }) => (
   <div className="pc-scroll">
-    <table className="pc-table">
-      <caption className="pc-panel-head" style={{ display: 'table-caption', fontWeight: 'var(--ro-font-weight-semibold)' }}>{caption}</caption>
+    <table className="pc-table pc-stack">
+      <caption className="pc-caption">{caption}</caption>
       <thead><tr>{head.map((h, i) => <th key={h} scope="col" className={i === 0 ? undefined : 'pc-num'}>{h}</th>)}</tr></thead>
       <tbody>
         {rows.map(({ key, cells: [name, ...amounts] }) => (
           <tr key={key}>
             <th scope="row"><span className="pc-name" style={{ fontWeight: 'var(--ro-font-weight-medium)' }}>{name}</span></th>
-            {amounts.map((a, i) => <td key={i} className="pc-num">{a}</td>)}
+            {amounts.map((a, i) => <td key={i} className="pc-num" data-label={head[i + 1]}>{a}</td>)}
           </tr>
         ))}
       </tbody>
@@ -67,7 +67,7 @@ const Revenue: React.FC<{ revenue: PlatformRevenueDto }> = ({ revenue }) => {
 
 const PlanTable: React.FC<{ plans: SubscriptionPlanDto[]; onEdit: (plan: SubscriptionPlanDto) => void }> = ({ plans, onEdit }) => (
   <div className="pc-scroll">
-    <table className="pc-table">
+    <table className="pc-table pc-stack">
       <caption className="pc-sr">Abonelik planları</caption>
       <thead>
         <tr>
@@ -84,12 +84,12 @@ const PlanTable: React.FC<{ plans: SubscriptionPlanDto[]; onEdit: (plan: Subscri
         {plans.map((plan) => (
           <tr key={plan.id} aria-label={plan.name}>
             <th scope="row"><span className="pc-name">{plan.name}</span></th>
-            <td>{plan.isActive ? <Status tone="success">Yeni işletmelere açık</Status> : <Status tone="neutral">Kapalı</Status>}</td>
-            <td className="pc-num"><span className="ro-figure" style={{ fontSize: 'var(--ro-font-size-xl)' }}>{money(plan.monthlyFeeMinorUnits, plan.currency)}</span></td>
-            <td className="pc-num">{percent(plan.commissionBasisPoints)}</td>
-            <td className="pc-num">{plan.fixedFeeMinorUnits > 0 ? money(plan.fixedFeeMinorUnits, plan.currency) : <span className="pc-muted">Yok</span>}</td>
-            <td className="pc-num"><span className="ro-figure" style={{ fontSize: 'var(--ro-font-size-lg)' }}>{plan.activeTenants}</span></td>
-            <td><div className="pc-actions"><Button variant="ghost" size="sm" onClick={() => onEdit(plan)}><Icon name="pen" size={16} />Düzenle</Button></div></td>
+            <td data-label="Durum">{plan.isActive ? <Status tone="success">Yeni işletmelere açık</Status> : <Status tone="neutral">Kapalı</Status>}</td>
+            <td className="pc-num" data-label="Aylık ücret"><span className="ro-figure" style={{ fontSize: 'var(--ro-font-size-xl)' }}>{money(plan.monthlyFeeMinorUnits, plan.currency)}</span></td>
+            <td className="pc-num" data-label="Komisyon">{percent(plan.commissionBasisPoints)}</td>
+            <td className="pc-num" data-label="Ödeme başına">{plan.fixedFeeMinorUnits > 0 ? money(plan.fixedFeeMinorUnits, plan.currency) : <span className="pc-muted">Yok</span>}</td>
+            <td className="pc-num" data-label="Etkin işletme"><span className="ro-figure" style={{ fontSize: 'var(--ro-font-size-lg)' }}>{plan.activeTenants}</span></td>
+            <td className="pc-cell-actions"><div className="pc-actions"><Button variant="ghost" size="sm" onClick={() => onEdit(plan)}><Icon name="pen" size={16} />Düzenle</Button></div></td>
           </tr>
         ))}
       </tbody>

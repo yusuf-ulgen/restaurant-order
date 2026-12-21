@@ -60,7 +60,7 @@ export const KdsStockDrawer: React.FC<KdsStockDrawerProps> = ({ isOpen, onClose,
   const visible = items?.filter((i) => normalize(i.itemName).includes(normalize(search.trim())));
 
   return (
-    <Drawer isOpen={isOpen} onClose={onClose} title="Stok Durumu (86)">
+    <Drawer isOpen={isOpen} onClose={onClose} title="Stok Durumu (86)" className="ops-drawer">
       <div className="ops-stack">
         <div className="ops-search">
           <Icon name="search" size={18} />

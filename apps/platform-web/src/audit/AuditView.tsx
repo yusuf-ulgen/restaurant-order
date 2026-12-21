@@ -44,15 +44,15 @@ const EventRow: React.FC<{ event: AuditEventDto }> = ({ event }) => {
   const details = describeDetails(event.detailsJson);
   return (
     <tr>
-      <td style={{ whiteSpace: 'nowrap' }}><time dateTime={event.createdAtUtc} className="pc-muted" style={{ fontVariantNumeric: 'tabular-nums' }}>{dateTime(event.createdAtUtc)}</time></td>
+      <td data-label="Zaman" style={{ whiteSpace: 'nowrap' }}><time dateTime={event.createdAtUtc} className="pc-muted" style={{ fontVariantNumeric: 'tabular-nums' }}>{dateTime(event.createdAtUtc)}</time></td>
       <th scope="row">
         <span className="pc-name">{EVENT_LABELS[event.eventType] ?? event.eventType}</span>
         {event.source === 'Platform' && <span className="pc-sub"><Status tone="info">Platform</Status></span>}
       </th>
-      <td style={{ overflowWrap: 'anywhere' }}>{event.tenantName ?? <span className="pc-muted">Tüm platform</span>}</td>
-      <td style={{ overflowWrap: 'anywhere' }}>{event.actorEmail ?? <span className="pc-muted">Kişi kaydı yok</span>}</td>
-      <td className="pc-code" style={{ whiteSpace: 'nowrap' }}>{event.ipAddress}</td>
-      <td style={{ overflowWrap: 'anywhere', color: 'var(--ro-color-text-secondary)', minWidth: '16ch' }}>{details}</td>
+      <td data-label="İşletme" style={{ overflowWrap: 'anywhere' }}>{event.tenantName ?? <span className="pc-muted">Tüm platform</span>}</td>
+      <td data-label="Kişi" style={{ overflowWrap: 'anywhere' }}>{event.actorEmail ?? <span className="pc-muted">Kişi kaydı yok</span>}</td>
+      <td className="pc-code" data-label="IP adresi" style={{ whiteSpace: 'nowrap' }}>{event.ipAddress}</td>
+      <td className="pc-cell-wide" data-label="Ayrıntı" style={{ overflowWrap: 'anywhere', color: 'var(--ro-color-text-secondary)', minWidth: '16ch' }}>{details}</td>
     </tr>
   );
 };
@@ -86,7 +86,7 @@ const EventList: React.FC<{ query: string }> = ({ query }) => {
         return (
           <>
             <div className="pc-scroll">
-              <table className="pc-table" aria-label="Denetim kayıtları">
+              <table className="pc-table pc-stack" aria-label="Denetim kayıtları">
                 <thead>
                   <tr>
                     <th scope="col">Zaman</th>

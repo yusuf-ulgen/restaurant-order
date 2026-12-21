@@ -128,16 +128,7 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
   }, [cart, refreshRuntimeMenu]);
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        minHeight: '100%',
-        paddingBottom: 'calc(72px + var(--ro-safe-area-bottom))',
-        boxSizing: 'border-box',
-      }}
-      data-testid="customer-active-session"
-    >
+    <div className="cw-session" data-testid="customer-active-session">
       {activeTab === 'menu' ? (
         <DigitalMenuView
           branchId={session.branchId}
@@ -152,57 +143,61 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
           onMenuLoaded={setRuntimeMenuData}
         />
       ) : (
-        <div className="cw-home" data-testid="table-overview-tab">
-          <div data-testid="session-welcome-view" className="cw-home__intro">
-            <PushNotificationBanner
-              onPermissionGranted={async (installationId) => {
-                return registerPushDevice('', undefined, installationId);
-              }}
-            />
-            <div className="cw-home__title-row">
-              <h2>Hoş Geldiniz</h2>
-              <RealtimeStatusBadge status={realtimeStatus} data-testid="customer-realtime-badge" />
+        <div className="cw-home cw-column" data-testid="table-overview-tab">
+          <div className="cw-home__lead">
+            <div data-testid="session-welcome-view" className="cw-home__intro">
+              <PushNotificationBanner
+                onPermissionGranted={async (installationId) => {
+                  return registerPushDevice('', undefined, installationId);
+                }}
+              />
+              <div className="cw-home__title-row">
+                <h2>Hoş Geldiniz</h2>
+                <RealtimeStatusBadge status={realtimeStatus} data-testid="customer-realtime-badge" />
+              </div>
+              <p className="cw-muted">
+                <strong>Masa {session.tableNumber} ({session.tableName})</strong> için oturumunuz açık. Menüden seçin,
+                siparişiniz doğrudan mutfağa ve bu masaya gelsin.
+              </p>
             </div>
-            <p className="cw-muted">
-              <strong>Masa {session.tableNumber} ({session.tableName})</strong> için oturumunuz açık. Menüden seçin,
-              siparişiniz doğrudan mutfağa ve bu masaya gelsin.
-            </p>
+
+            <Button
+              variant="primary"
+              size="lg"
+              className="cw-home__cta"
+              onClick={() => setActiveTab('menu')}
+              data-testid="goto-menu-btn"
+            >
+              Menüyü İncele
+            </Button>
           </div>
 
-          <Button
-            variant="primary"
-            size="lg"
-            className="cw-home__cta"
-            onClick={() => setActiveTab('menu')}
-            data-testid="goto-menu-btn"
-          >
-            Menüyü İncele
-          </Button>
+          <div className="cw-home__side">
+            <ul className="cw-rows" aria-label="Masa işlemleri">
+              {HOME_ROWS.map((row) => (
+                <li key={row.testId}>
+                  <button
+                    type="button"
+                    className="cw-row"
+                    onClick={() => {
+                      if (row.action === 'history') setIsHistoryOpen(true);
+                      else if (row.action === 'bill') setIsBillOpen(true);
+                      else setIsServiceSheetOpen(true);
+                    }}
+                    data-testid={row.testId}
+                  >
+                    <span className="cw-row__icon" aria-hidden="true">
+                      <Icon name={row.icon} size={20} />
+                    </span>
+                    <span className="cw-row__label">{row.label}</span>
+                    <Icon name="chevronRight" size={18} className="cw-row__chevron" />
+                  </button>
+                </li>
+              ))}
+            </ul>
 
-          <ul className="cw-rows" aria-label="Masa işlemleri">
-            {HOME_ROWS.map((row) => (
-              <li key={row.testId}>
-                <button
-                  type="button"
-                  className="cw-row"
-                  onClick={() => {
-                    if (row.action === 'history') setIsHistoryOpen(true);
-                    else if (row.action === 'bill') setIsBillOpen(true);
-                    else setIsServiceSheetOpen(true);
-                  }}
-                  data-testid={row.testId}
-                >
-                  <span className="cw-row__icon" aria-hidden="true">
-                    <Icon name={row.icon} size={20} />
-                  </span>
-                  <span className="cw-row__label">{row.label}</span>
-                  <Icon name="chevronRight" size={18} className="cw-row__chevron" />
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          <ActiveOrderStatusCard orders={activeOrders} />
+            <ActiveOrderStatusCard orders={activeOrders} />
+          </div>
         </div>
       )}
 

@@ -113,6 +113,12 @@
   padding: 0;
 }
 
+@media (min-width: 640px) {
+  .cw-hero--photo {
+    height: 260px;
+  }
+}
+
 .cw-hero img {
   width: 100%;
   height: 100%;
@@ -121,6 +127,7 @@
 
 .cw-detail-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--ro-space-3);
@@ -128,6 +135,8 @@
 
 .cw-detail-head h3 {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--ro-font-size-2xl);
 }
 

@@ -13,6 +13,7 @@ import { MenuItemList } from './MenuItemList';
 import { MenuItemEditorSheet, type ItemDraft } from './MenuItemEditorSheet';
 import { CatalogPreviewSheet } from './CatalogPreviewSheet';
 import './catalog.css';
+import './catalog-responsive.css';
 
 export const MenuCatalogView: React.FC = () => {
   const { user } = useAuth();

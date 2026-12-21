@@ -1,0 +1,120 @@
+/* ==========================================================================
+   Üst bilgi (salon ve KDS). Garson telefonu tek elle tutar: düğmeler hiçbir
+   genişlikte ekran dışına taşmaz, dokunmatik genişlikte en az 44 px kalır.
+   - ≥1280: başlık ve tüm düğmeler tek satır, etiketli.
+   - 768–1279: düğmeler başlığın altında ikinci satırda, etiketli.
+   - <768: düğmeler yalnızca simge; ad ekran okuyucuya kalır (ops-header-label).
+   ========================================================================== */
+
+.ops-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ro-space-2);
+  min-width: 0;
+}
+
+.ops-header-actions .ops-ready-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: var(--ro-space-1);
+  padding: 0 6px;
+  border-radius: var(--ro-radius-full);
+  background: var(--ro-color-accent);
+  color: var(--ro-color-accent-text);
+  font-weight: var(--ro-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ops-header-role,
+.ops-header-terminal {
+  display: inline-flex;
+}
+
+/* Yalnızca dar ekranda görünen kısa içerik (ör. çağrı sayısı). */
+.ops-header-short {
+  display: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kalabalık salon başlığı: masaüstü altında düğmeler ikinci satıra iner. */
+@media (max-width: 1279px) {
+  .operations-header {
+    flex-wrap: wrap;
+  }
+
+  .operations-header [data-testid='header-actions'] {
+    flex: 1 1 100% !important;
+    min-width: 0;
+  }
+
+  /* Terminal adı zaten alt başlıkta yazıyor. */
+  .ops-header-terminal {
+    display: none;
+  }
+}
+
+/* Dokunmatik genişlik: üst bilgi düğmeleri parmakla rahat basılır. */
+@media (max-width: 1023px) {
+  .ops-header-actions button {
+    min-height: var(--ro-touch-target-min) !important;
+    min-width: var(--ro-touch-target-min);
+    justify-content: center;
+  }
+}
+
+/* Telefon: etiketler gizlenir, simge + sayı kalır. */
+@media (max-width: 767px) {
+  .ops-header-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ops-header-actions button {
+    padding-inline: var(--ro-space-2) !important;
+  }
+
+  .ops-header-short {
+    display: inline;
+  }
+
+  .ops-header-actions .ops-ready-count {
+    margin-left: 0;
+  }
+}
+
+/* En dar telefonlar (320–479): rol rozeti çıkar, aralıklar daralır; satır tek kalır. */
+@media (max-width: 479px) {
+  .ops-header-role {
+    display: none;
+  }
+
+  .ops-header-actions {
+    gap: 6px;
+  }
+
+  .operations-header,
+  .kds-header {
+    padding-inline: var(--ro-space-3) !important;
+  }
+}
+
+/* Alt gezinti çubuğu telefon ve tablet içindir; masaüstünde aynı işlemler üst bilgide. */
+@media (min-width: 1024px) {
+  .ro-mobile-nav {
+    display: none !important;
+  }
+
+  .ro-app-shell[data-variant='operations'] main {
+    padding-bottom: 0 !important;
+  }
+}

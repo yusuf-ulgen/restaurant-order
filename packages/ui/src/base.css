@@ -72,6 +72,17 @@ a {
 }
 
 /* 4. Form Element Font & Color Inheritance */
+/* Dokunmatikte çift dokunma yakınlaştırması gecikmesi olmasın; iki parmakla yakınlaştırma açık kalır. */
+a,
+button,
+input,
+select,
+textarea,
+label,
+[role='button'] {
+  touch-action: manipulation;
+}
+
 button,
 input,
 optgroup,

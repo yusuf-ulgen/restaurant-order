@@ -289,7 +289,7 @@ describe('Admin Configuration Driven Shell (Phase 4.3)', () => {
 
       const shell = screen.getByTestId('app-shell');
       expect(shell.style.maxWidth).toBe('100vw');
-      expect(shell.style.overflowX).toBe('hidden');
+      expect(['hidden', 'clip']).toContain(shell.style.overflowX);
     });
   });
 

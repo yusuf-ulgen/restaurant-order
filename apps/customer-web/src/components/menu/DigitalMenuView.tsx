@@ -177,7 +177,7 @@ export const DigitalMenuView: React.FC<DigitalMenuViewProps> = ({
   const currency = menuData?.currency || 'TRY';
 
   return (
-    <div className="cw-menu" data-testid="digital-menu-view">
+    <div className="cw-menu cw-column" data-testid="digital-menu-view">
       {tableInfo && (
         <div className="cw-menu__table" data-testid="menu-table-banner">
           <span>

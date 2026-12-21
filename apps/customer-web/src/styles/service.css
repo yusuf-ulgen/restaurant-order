@@ -67,6 +67,12 @@ button.cw-service__main:disabled {
   padding: 0 var(--ro-space-4) var(--ro-space-4) calc(var(--ro-space-4) + 40px + var(--ro-space-3));
 }
 
+@media (max-width: 374px) {
+  .cw-service__panel {
+    padding-left: var(--ro-space-4);
+  }
+}
+
 .cw-service__panel p {
   margin: 0;
 }
@@ -84,7 +90,8 @@ button.cw-service__main:disabled {
 }
 
 .cw-bill-balance .ro-figure {
-  font-size: 44px;
+  font-size: clamp(34px, 11vw, 44px);
+  white-space: nowrap;
 }
 
 .cw-pay {
@@ -117,19 +124,29 @@ button.cw-service__main:disabled {
 
 .cw-tips__grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--ro-space-2);
+}
+
+.cw-tips__grid .cw-chip {
+  padding: 0 var(--ro-space-1);
+}
+
+/* Ad ve Soyad yalnızca formun kendisinde yer varsa yan yana durur; ekran genişliğine
+   değil alt sayfanın genişliğine bakılır (masaüstünde sayfa 640px ile sınırlı). */
+.cw-pay form {
+  container-type: inline-size;
 }
 
 .cw-pay__grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   column-gap: var(--ro-space-3);
 }
 
-@media (min-width: 420px) {
+@container (min-width: 360px) {
   .cw-pay__grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

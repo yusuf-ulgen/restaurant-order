@@ -2,11 +2,11 @@ import React, { useState, useMemo } from 'react';
 import { RuntimeMenuItem, RuntimeMenuCategory } from '@restaurant-order/contracts';
 import { Button, Icon, Spinner, getMenuVisual } from '@restaurant-order/ui';
 
-/** Fotoğrafsız ürün için baş harfler: "Adana Kebap" → "AK", "Ayran" → "Ay". */
+/** Fotoğrafsız ürün için baş harfler: "Adana Kebap" → "AK", "Ayran" → "A". */
 function menuInitials(name: string): string {
   const [first = '', second = ''] = name.trim().split(/\s+/);
   if (!first) return '?';
-  if (!second) return first.charAt(0).toLocaleUpperCase('tr-TR') + first.slice(1, 2).toLocaleLowerCase('tr-TR');
+  if (!second) return first.charAt(0).toLocaleUpperCase('tr-TR');
   return (first.charAt(0) + second.charAt(0)).toLocaleUpperCase('tr-TR');
 }
 
@@ -48,7 +48,7 @@ export const StaffOrderItemsGrid: React.FC<StaffOrderItemsGridProps> = ({
   }, [categories, selectedCategoryId, searchQuery]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+    <div className="ops-menu" style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
       <div className="ops-menu-bar">
         <div className="ops-search">
           <Icon name="search" size={18} />

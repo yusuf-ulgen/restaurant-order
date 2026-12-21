@@ -46,7 +46,7 @@ export const PageContainer: React.FC<PageContainerProps> = ({
         marginRight: 'auto',
         padding: paddings[padding],
         boxSizing: 'border-box',
-        overflowX: 'hidden',
+        overflowX: 'clip',
         ...style,
       }}
     >

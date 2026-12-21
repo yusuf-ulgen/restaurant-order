@@ -74,7 +74,7 @@
   display: grid;
   place-items: end center;
   width: 44px;
-  height: 52px;
+  height: clamp(40px, 7dvh, 52px);
   padding-bottom: 10px;
   border-bottom: 3px solid var(--ro-color-border-strong);
   box-sizing: border-box;
@@ -102,7 +102,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 64px;
+  height: clamp(48px, 8.5dvh, 64px);
   border: 1px solid var(--ro-color-border);
   border-radius: var(--ro-radius-md);
   background: var(--ro-color-surface-subtle);
@@ -129,7 +129,7 @@
 .ops-pin__key--digit {
   font-family: var(--ro-font-display);
   font-stretch: var(--ro-font-display-stretch, 78%);
-  font-size: 2rem;
+  font-size: clamp(1.5rem, 4.5dvh, 2rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -150,23 +150,105 @@
   text-transform: uppercase;
 }
 
-/* Üst bilgi: kalabalık düğmeler küçük ekranda sarar */
-.ops-header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ro-space-2);
+/* --------------------------------------------------------------------------
+   Kilit ve aktivasyon ekranı boyutları. Tuş takımı görünüm yüksekliğiyle
+   ölçeklenir; 320×568 telefonda kart kaydırmadan sığar.
+   -------------------------------------------------------------------------- */
+@media (max-width: 479px) {
+  .ro-shop-card:has(.ops-lock) > [data-shop-card-body] {
+    padding: var(--ro-space-5) var(--ro-space-4) !important;
+  }
+
+  .ro-storefront:has(.ops-lock) {
+    padding-inline: var(--ro-space-3);
+  }
 }
 
-.ops-header-actions .ops-ready-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: var(--ro-space-1);
-  padding: 0 6px;
-  border-radius: var(--ro-radius-full);
-  background: var(--ro-color-accent);
-  color: var(--ro-color-accent-text);
-  font-weight: var(--ro-font-weight-bold);
-  font-variant-numeric: tabular-nums;
+/* Kısa ekran: tekrar eden PIN başlığı yalnızca ekran okuyucuya kalır, aralıklar daralır. */
+@media (max-height: 720px) {
+  .ro-storefront:has(.ops-lock) {
+    padding-block: var(--ro-space-4);
+  }
+
+  .ops-lock {
+    gap: var(--ro-space-3);
+  }
+
+  .ops-lock__title {
+    font-size: var(--ro-font-size-2xl);
+  }
+
+  .ops-pin {
+    gap: var(--ro-space-3);
+  }
+
+  .ops-pin__title,
+  .ops-pin__lead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ops-lock__foot {
+    padding-top: var(--ro-space-2);
+  }
+}
+
+/* Yatay telefon (ör. 568×320): başlık solda, tuş takımı sağda. */
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 560px) {
+  .ro-storefront:has(.ops-pin) {
+    padding-block: var(--ro-space-2);
+  }
+
+  .ro-shop-card:has(.ops-pin) {
+    max-width: 680px !important;
+  }
+
+  .ro-shop-card:has(.ops-pin) > [data-shop-card-body] {
+    padding: var(--ro-space-4) !important;
+  }
+
+  .ops-lock:has(> .ops-pin) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+    grid-template-areas:
+      'head pin'
+      'foot pin';
+    align-items: start;
+    column-gap: var(--ro-space-5);
+    row-gap: var(--ro-space-3);
+  }
+
+  .ops-lock:has(> .ops-pin) > .ops-lock__head {
+    grid-area: head;
+  }
+
+  .ops-lock:has(> .ops-pin) > .ops-pin {
+    grid-area: pin;
+    gap: var(--ro-space-2);
+  }
+
+  .ops-lock:has(> .ops-pin) > .ops-lock__foot {
+    grid-area: foot;
+    align-self: end;
+    text-align: left;
+  }
+
+  .ops-pin__slot {
+    height: 36px;
+    padding-bottom: 6px;
+  }
+
+  .ops-pin__key {
+    height: 44px;
+  }
+
+  .ops-pin__pad {
+    gap: 6px;
+  }
 }
