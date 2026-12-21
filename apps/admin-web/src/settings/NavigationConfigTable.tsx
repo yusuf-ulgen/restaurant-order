@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, NavigationItemOverrideContract } from '@restaurant-order/ui';
+import { Icon, NavigationItemOverrideContract } from '@restaurant-order/ui';
 import { NAVIGATION_REGISTRY, NavigationRegistryId } from '../navigation/navigationRegistry';
 
 export interface NavigationConfigTableProps {
@@ -14,18 +14,17 @@ export const NavigationConfigTable: React.FC<NavigationConfigTableProps> = ({
   const registryItems = Object.values(NAVIGATION_REGISTRY);
 
   return (
-    <Card padding="md">
-      <h3 style={{ fontSize: 'var(--ro-font-size-md)', fontWeight: 'bold', marginBottom: 'var(--ro-space-3)' }}>
-        Menü & Gezinti Sıralaması
-      </h3>
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--ro-font-size-sm)' }}>
+    <fieldset className="adm-fieldset">
+      <legend>Gezinti menüsü</legend>
+      <p className="adm-fieldset__desc">Kenar çubuğunda hangi bölümlerin, hangi sırayla ve hangi adla görüneceği. Yetki kuralları bu ayarlardan etkilenmez.</p>
+      <div className="adm-table-wrap">
+        <table className="adm-table">
           <thead>
-            <tr style={{ borderBottom: '1px solid var(--ro-color-border)', textAlign: 'left' }}>
-              <th style={{ padding: '8px' }}>Menü Öğesi</th>
-              <th style={{ padding: '8px' }}>Görünürlük</th>
-              <th style={{ padding: '8px' }}>Sıra (1-100)</th>
-              <th style={{ padding: '8px' }}>Özel Etiket</th>
+            <tr>
+              <th scope="col">Bölüm</th>
+              <th scope="col">Görünür</th>
+              <th scope="col">Sıra</th>
+              <th scope="col">Özel ad</th>
             </tr>
           </thead>
           <tbody>
@@ -36,11 +35,14 @@ export const NavigationConfigTable: React.FC<NavigationConfigTableProps> = ({
               const labelVal = ov?.labelOverride || '';
 
               return (
-                <tr key={item.id} style={{ borderBottom: '1px solid var(--ro-color-border)' }}>
-                  <td style={{ padding: '8px', fontWeight: 500 }}>
-                    {item.defaultLabel}
+                <tr key={item.id}>
+                  <td style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--ro-space-2)' }}>
+                      <Icon name={item.icon} size={16} style={{ color: 'var(--ro-color-text-tertiary)' }} />
+                      {item.defaultLabel}
+                    </span>
                   </td>
-                  <td style={{ padding: '8px' }}>
+                  <td>
                     <input
                       type="checkbox"
                       checked={isVisible}
@@ -50,7 +52,7 @@ export const NavigationConfigTable: React.FC<NavigationConfigTableProps> = ({
                       aria-label={`${item.defaultLabel} görünürlüğü`}
                     />
                   </td>
-                  <td style={{ padding: '8px', width: '80px' }}>
+                  <td style={{ width: '96px' }}>
                     <input
                       type="number"
                       min="1"
@@ -61,11 +63,11 @@ export const NavigationConfigTable: React.FC<NavigationConfigTableProps> = ({
                           order: parseInt(e.target.value, 10) || 1,
                         })
                       }
-                      style={{ width: '60px', padding: '4px' }}
+                      style={{ width: '72px' }}
                       aria-label={`${item.defaultLabel} sırası`}
                     />
                   </td>
-                  <td style={{ padding: '8px' }}>
+                  <td style={{ minWidth: '180px' }}>
                     <input
                       type="text"
                       maxLength={50}
@@ -76,7 +78,7 @@ export const NavigationConfigTable: React.FC<NavigationConfigTableProps> = ({
                           labelOverride: e.target.value || null,
                         })
                       }
-                      style={{ width: '100%', padding: '4px' }}
+                      style={{ width: '100%' }}
                       aria-label={`${item.defaultLabel} özel etiketi`}
                     />
                   </td>
@@ -86,6 +88,6 @@ export const NavigationConfigTable: React.FC<NavigationConfigTableProps> = ({
           </tbody>
         </table>
       </div>
-    </Card>
+    </fieldset>
   );
 };

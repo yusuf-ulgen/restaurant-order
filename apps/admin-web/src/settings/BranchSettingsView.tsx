@@ -1,11 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  Card,
-  Button,
-  Spinner,
-  EmptyState,
-  BottomSheet,
-} from '@restaurant-order/ui';
+import { Button, Icon, Spinner, BottomSheet } from '@restaurant-order/ui';
+import { EmptyBlock, Note, PageHead } from '../layout/AdminPage';
 import {
   fetchWithCsrf,
   EffectiveBranchSettingsContract,
@@ -175,148 +170,77 @@ export const BranchSettingsView: React.FC<BranchSettingsViewProps> = ({
 
   if (!selectedBranchId) {
     return (
-      <Card padding="md">
-        <EmptyState
-          title="Şube Seçilmedi"
-          description="Lütfen yukarıdaki şube seçiciden işlem yapmak istediğiniz şubeyi belirleyin."
-        />
-      </Card>
+      <EmptyBlock
+        title="Şube Seçilmedi"
+        description="Üst bilgideki şube seçiciden işlem yapmak istediğiniz şubeyi belirleyin."
+      />
     );
   }
 
   return (
-    <div data-testid="branch-settings-view" style={{ maxWidth: '900px', margin: '0 auto' }}>
-      {/* Header and Summary Button */}
-      <div
-        style={{
-          marginBottom: 'var(--ro-space-4)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 'var(--ro-space-3)',
-        }}
-      >
-        <div>
-          <h2 style={{ fontSize: 'var(--ro-font-size-xl)', fontWeight: 'bold', margin: 0 }}>
-            {selectedBranch?.name || 'Şube'} Yönetim Ayarları
-          </h2>
-          <p style={{ color: 'var(--ro-color-text-muted)', fontSize: 'var(--ro-font-size-sm)', marginTop: '4px' }}>
-            Operasyonel finans parametrelerini ve 7 günlük çalışma takvimini yapılandırın.
-          </p>
-        </div>
+    <div data-testid="branch-settings-view" className="adm-page adm-page--narrow">
+      <PageHead
+        title={activeTab === 'hours' ? 'Çalışma saatleri' : 'Şube ayarları'}
+        description={`${selectedBranch?.name || 'Şube'} için vergi, servis ücreti, sipariş kabulü ve haftalık çalışma takvimi.`}
+        actions={
+          <Button
+            variant="outline"
+            size="md"
+            onClick={() => setIsMobileSummaryOpen(true)}
+            data-testid="btn-open-summary"
+          >
+            <Icon name="info" size={18} /> Şube özeti
+          </Button>
+        }
+      />
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setIsMobileSummaryOpen(true)}
-          data-testid="btn-open-summary"
-        >
-          Şube Özeti (Mobil)
-        </Button>
-      </div>
-
-      {/* Tabs */}
-      <div
-        style={{
-          display: 'flex',
-          gap: 'var(--ro-space-2)',
-          borderBottom: '1px solid var(--ro-color-border)',
-          marginBottom: 'var(--ro-space-4)',
-        }}
-      >
+      <div className="adm-tabs" role="tablist" aria-label="Şube ayar bölümleri">
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'financial'}
           data-testid="tab-financial"
           onClick={() => handleTabSwitch('financial')}
-          style={{
-            padding: '8px 16px',
-            fontSize: 'var(--ro-font-size-sm)',
-            fontWeight: activeTab === 'financial' ? 600 : 400,
-            border: 'none',
-            borderBottom:
-              activeTab === 'financial'
-                ? '2px solid var(--ro-color-primary)'
-                : '2px solid transparent',
-            backgroundColor: 'transparent',
-            color:
-              activeTab === 'financial'
-                ? 'var(--ro-color-primary)'
-                : 'var(--ro-color-text-muted)',
-            cursor: 'pointer',
-          }}
         >
           Finansal & Operasyonel Ayarlar
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'hours'}
           data-testid="tab-hours"
           onClick={() => handleTabSwitch('hours')}
-          style={{
-            padding: '8px 16px',
-            fontSize: 'var(--ro-font-size-sm)',
-            fontWeight: activeTab === 'hours' ? 600 : 400,
-            border: 'none',
-            borderBottom:
-              activeTab === 'hours'
-                ? '2px solid var(--ro-color-primary)'
-                : '2px solid transparent',
-            backgroundColor: 'transparent',
-            color:
-              activeTab === 'hours'
-                ? 'var(--ro-color-primary)'
-                : 'var(--ro-color-text-muted)',
-            cursor: 'pointer',
-          }}
         >
           Haftalık Çalışma Saatleri
         </button>
       </div>
 
-      {/* Conflict / Error / Success Messages */}
       {isConflict && (
-        <div style={{ marginBottom: 'var(--ro-space-4)' }}>
-          <Card padding="md">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--ro-space-3)' }}>
-              <p style={{ color: 'var(--ro-color-danger)', margin: 0, fontSize: 'var(--ro-font-size-sm)' }} data-testid="conflict-message">
-                Bu ayarlar başka bir kullanıcı veya sekmede güncellendi.
-              </p>
-              <Button
-                variant="primary"
-                size="sm"
-                data-testid="btn-reload-conflict"
-                onClick={loadData}
-              >
-                Yeniden Yükle
-              </Button>
-            </div>
-          </Card>
-        </div>
+        <Note
+          tone="warning"
+          action={
+            <Button variant="primary" size="sm" data-testid="btn-reload-conflict" onClick={loadData}>
+              <Icon name="refresh" size={16} /> Yeniden Yükle
+            </Button>
+          }
+        >
+          <span data-testid="conflict-message">Bu ayarlar başka bir kullanıcı veya sekmede güncellendi.</span>
+        </Note>
       )}
 
       {errorMessage && !isConflict && (
-        <div style={{ marginBottom: 'var(--ro-space-4)' }}>
-          <Card padding="md">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <p style={{ color: 'var(--ro-color-danger)', margin: 0, fontSize: 'var(--ro-font-size-sm)' }} data-testid="error-message">
-                {errorMessage}
-              </p>
-              <Button variant="outline" size="sm" onClick={loadData}>
-                Tekrar Dene
-              </Button>
-            </div>
-          </Card>
-        </div>
+        <Note
+          tone="error"
+          action={<Button variant="outline" size="sm" onClick={loadData}>Tekrar Dene</Button>}
+        >
+          <span data-testid="error-message">{errorMessage}</span>
+        </Note>
       )}
 
       {successMessage && (
-        <div style={{ marginBottom: 'var(--ro-space-4)' }}>
-          <Card padding="md">
-            <p style={{ color: 'var(--ro-color-success)', margin: 0, fontSize: 'var(--ro-font-size-sm)' }} data-testid="success-message">
-              {successMessage}
-            </p>
-          </Card>
-        </div>
+        <Note tone="success" role="status">
+          <span data-testid="success-message">{successMessage}</span>
+        </Note>
       )}
 
       {/* Loading or Forms */}
@@ -344,47 +268,34 @@ export const BranchSettingsView: React.FC<BranchSettingsViewProps> = ({
           onHasUnsavedChanges={setHasUnsavedChanges}
         />
       ) : (
-        <Card padding="md">
-          <EmptyState
-            title="Ayar Bulunamadı"
-            description="Bu şube için kayıtlı ayar verisi yüklenemedi."
-          />
-        </Card>
+        <EmptyBlock
+          title="Ayar Bulunamadı"
+          description="Bu şube için kayıtlı ayar verisi yüklenemedi. Sayfayı yenileyin veya biraz sonra yeniden deneyin."
+        />
       )}
 
       {/* Mobile BottomSheet for Branch Summary */}
       <BottomSheet
         isOpen={isMobileSummaryOpen}
         onClose={() => setIsMobileSummaryOpen(false)}
-        title="Şube Operasyonel Özeti"
+        title="Şube özeti"
       >
-        <div style={{ padding: 'var(--ro-space-4)' }} data-testid="mobile-summary-sheet">
+        <div style={{ padding: 'var(--ro-space-2) 0' }} data-testid="mobile-summary-sheet">
           {settings && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-3)' }}>
+            <dl className="adm-summary">
+              <div><dt>Şube</dt><dd>{settings.displayName || settings.branchName}</dd></div>
+              <div><dt>Saat dilimi</dt><dd>{settings.timezone}</dd></div>
+              <div><dt>Para birimi</dt><dd>{settings.currency}</dd></div>
               <div>
-                <strong>Şube:</strong> {settings.displayName || settings.branchName}
+                <dt>Vergi oranı</dt>
+                <dd>%{(settings.defaultTaxRateBps / 100).toFixed(2)} {settings.pricesIncludeTax ? '(Dahil)' : '(Hariç)'}</dd>
               </div>
               <div>
-                <strong>Saat Dilimi:</strong> {settings.timezone}
+                <dt>Servis ücreti</dt>
+                <dd>{settings.isServiceChargeEnabled ? `%${(settings.serviceChargeRateBps / 100).toFixed(2)}` : 'Pasif'}</dd>
               </div>
-              <div>
-                <strong>Para Birimi:</strong> {settings.currency}
-              </div>
-              <div>
-                <strong>Vergi Oranı:</strong> %{(settings.defaultTaxRateBps / 100).toFixed(2)}{' '}
-                {settings.pricesIncludeTax ? '(Dahil)' : '(Hariç)'}
-              </div>
-              <div>
-                <strong>Servis Ücreti:</strong>{' '}
-                {settings.isServiceChargeEnabled
-                  ? `%${(settings.serviceChargeRateBps / 100).toFixed(2)}`
-                  : 'Pasif'}
-              </div>
-              <div>
-                <strong>Sipariş Kabulü:</strong>{' '}
-                {settings.isOrderTakingEnabled ? 'Açık' : 'Kapalı'}
-              </div>
-            </div>
+              <div><dt>Sipariş kabulü</dt><dd>{settings.isOrderTakingEnabled ? 'Açık' : 'Kapalı'}</dd></div>
+            </dl>
           )}
           <div style={{ marginTop: 'var(--ro-space-4)', display: 'flex', justifyContent: 'flex-end' }}>
             <Button variant="primary" size="sm" onClick={() => setIsMobileSummaryOpen(false)}>

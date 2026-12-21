@@ -1,12 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  Card,
-  Button,
-  Spinner,
-  EmptyState,
-  Badge,
-  BottomSheet,
-} from '@restaurant-order/ui';
+import { Button, Icon, Spinner, Badge, BottomSheet } from '@restaurant-order/ui';
+import { EmptyBlock, Note, PageHead, ReorderButtons } from '../layout/AdminPage';
 import {
   fetchWithCsrf,
   PreparationStationContract,
@@ -222,122 +216,79 @@ export const PreparationStationsView: React.FC<PreparationStationsViewProps> = (
   };
 
   return (
-    <div className="preparation-stations-view" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-4)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--ro-space-3)' }}>
-        <div>
-          <h2 style={{ margin: 0, fontSize: 'var(--ro-font-size-lg)', fontWeight: 'var(--ro-font-weight-bold)' }}>
-            Hazırlık İstasyonları (Preparation Stations)
-          </h2>
-          <p style={{ margin: 'var(--ro-space-1) 0 0', color: 'var(--ro-color-text-secondary)', fontSize: 'var(--ro-font-size-sm)' }}>
-            {selectedBranch?.name || 'Seçili Şube'} altındaki mutfak ve bar hazırlık istasyonları
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: 'var(--ro-space-2)' }}>
-          {onCancel && (
-            <Button variant="outline" size="sm" onClick={onCancel}>
-              Kapat
+    <div className="preparation-stations-view adm-page">
+      <PageHead
+        title="Hazırlık İstasyonları"
+        description={`${selectedBranch?.name || 'Seçili şube'} içindeki mutfak ve bar noktaları. Her ürün bir istasyona bağlanır; fişler ve ekranlar buna göre ayrılır.`}
+        actions={
+          <>
+            {onCancel && (
+              <Button variant="ghost" size="md" onClick={onCancel}>
+                Kapat
+              </Button>
+            )}
+            <Button variant="primary" size="md" onClick={handleOpenCreate} data-testid="add-station-button">
+              <Icon name="plus" size={18} /> İstasyon ekle
             </Button>
-          )}
-          <Button variant="primary" size="sm" onClick={handleOpenCreate} data-testid="add-station-button">
-            + Yeni İstasyon Ekle
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
-      {errorMessage && (
-        <Card padding="sm">
-          <div data-testid="station-error" style={{ color: 'var(--ro-color-danger)', fontSize: 'var(--ro-font-size-sm)' }}>
-            {errorMessage}
-          </div>
-        </Card>
-      )}
-
-      {successMessage && (
-        <Card padding="sm">
-          <div data-testid="station-success" style={{ color: 'var(--ro-color-success)', fontSize: 'var(--ro-font-size-sm)' }}>
-            {successMessage}
-          </div>
-        </Card>
-      )}
+      {errorMessage && <Note tone="error" data-testid="station-error">{errorMessage}</Note>}
+      {successMessage && <Note tone="success" role="status" data-testid="station-success">{successMessage}</Note>}
 
       {isLoading ? (
         <div data-testid="stations-loading" style={{ display: 'flex', justifyContent: 'center', padding: 'var(--ro-space-6)' }}>
           <Spinner size="lg" label="İstasyonlar yükleniyor..." />
         </div>
       ) : stations.length === 0 ? (
-        <Card padding="lg">
-          <EmptyState
-            title="Henüz Tanımlı İstasyon Yok"
-            description="Sipariş hazırlık süreçlerini ayrıştırmak için Mutfak, Sıcak Bar vb. istasyonlar oluşturabilirsiniz."
-            actionLabel="İlk İstasyonu Oluştur"
-            onAction={handleOpenCreate}
-          />
-        </Card>
+        <EmptyBlock
+          title="Henüz Tanımlı İstasyon Yok"
+          description="Siparişleri hazırlandığı yere göre ayırmak için ana mutfak, ızgara veya bar gibi istasyonlar oluşturun."
+          action={<Button variant="outline" onClick={handleOpenCreate}>İlk istasyonu oluştur</Button>}
+        />
       ) : (
-        <div className="stations-list" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-3)' }}>
+        <ol className="adm-list stations-list">
           {stations.map((station, idx) => (
-            <Card key={station.id} padding="md">
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 'var(--ro-space-3)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-3)' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <button
-                      type="button"
-                      aria-label="Yukarı taşı"
-                      disabled={idx === 0}
-                      onClick={() => handleMove(idx, 'up')}
-                      style={{ border: 'none', background: 'none', cursor: idx === 0 ? 'default' : 'pointer', opacity: idx === 0 ? 0.3 : 1 }}
-                    >
-                      ▲
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Aşağı taşı"
-                      disabled={idx === stations.length - 1}
-                      onClick={() => handleMove(idx, 'down')}
-                      style={{ border: 'none', background: 'none', cursor: idx === stations.length - 1 ? 'default' : 'pointer', opacity: idx === stations.length - 1 ? 0.3 : 1 }}
-                    >
-                      ▼
-                    </button>
-                  </div>
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-2)' }}>
-                      <strong style={{ fontSize: 'var(--ro-font-size-md)' }}>{station.displayName}</strong>
-                      <Badge variant="neutral">{station.code}</Badge>
-                      <Badge variant={station.isActive ? 'success' : 'warning'}>
-                        {station.isActive ? 'Aktif' : 'Pasif'}
-                      </Badge>
-                    </div>
-                    <span style={{ fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-text-secondary)' }}>
-                      Tür: {STATION_TYPES.find((t) => t.value === station.stationType)?.label || station.stationType}
-                    </span>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', gap: 'var(--ro-space-2)', alignItems: 'center' }}>
-                  <Button variant="outline" size="sm" onClick={() => handleOpenEdit(station)} data-testid={`edit-station-${station.id}`}>
-                    Düzenle
-                  </Button>
-                  <Button
-                    variant={station.isActive ? 'ghost' : 'outline'}
-                    size="sm"
-                    onClick={() => handleToggleActive(station)}
-                    data-testid={`toggle-station-${station.id}`}
-                  >
-                    {station.isActive ? 'Pasife Al' : 'Aktifleştir'}
-                  </Button>
+            <li key={station.id} className="adm-row">
+              <div className="adm-row__main" style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-4)' }}>
+                <ReorderButtons
+                  isFirst={idx === 0}
+                  isLast={idx === stations.length - 1}
+                  onUp={() => handleMove(idx, 'up')}
+                  onDown={() => handleMove(idx, 'down')}
+                />
+                <span aria-hidden="true" style={{ color: 'var(--ro-color-text-tertiary)' }}>
+                  <Icon name={station.stationType === 'Bar' ? 'cup' : station.stationType === 'Kitchen' ? 'flame' : 'station'} size={20} />
+                </span>
+                <div style={{ minWidth: 0 }}>
+                  <p className="adm-row__title" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--ro-space-2)' }}>
+                    <span>{station.displayName}</span>
+                    <Badge variant={station.isActive ? 'success' : 'warning'}>{station.isActive ? 'Aktif' : 'Pasif'}</Badge>
+                  </p>
+                  <p className="adm-row__meta" style={{ display: 'flex', flexWrap: 'wrap', gap: '0 var(--ro-space-4)' }}>
+                    <code className="adm-code">{station.code}</code>
+                    <span>{STATION_TYPES.find((t) => t.value === station.stationType)?.label || station.stationType}</span>
+                  </p>
                 </div>
               </div>
-            </Card>
+
+              <div className="adm-row__actions">
+                <Button variant="outline" size="sm" onClick={() => handleOpenEdit(station)} data-testid={`edit-station-${station.id}`}>
+                  <Icon name="pen" size={16} /> Düzenle
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleToggleActive(station)}
+                  data-testid={`toggle-station-${station.id}`}
+                >
+                  {station.isActive ? 'Pasife Al' : 'Aktifleştir'}
+                </Button>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       )}
 
       {/* Form BottomSheet / Dialog */}
@@ -346,9 +297,9 @@ export const PreparationStationsView: React.FC<PreparationStationsViewProps> = (
         onClose={handleCloseForm}
         title={editingStation ? 'İstasyonu Düzenle' : 'Yeni Hazırlık İstasyonu Oluştur'}
       >
-        <form onSubmit={handleSubmitForm} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-4)', padding: 'var(--ro-space-2)' }}>
+        <form onSubmit={handleSubmitForm} className="adm-plain-form">
           <div>
-            <label htmlFor="station-display-name-input" style={{ display: 'block', marginBottom: 'var(--ro-space-1)', fontWeight: 'var(--ro-font-weight-medium)', fontSize: 'var(--ro-font-size-sm)' }}>
+            <label htmlFor="station-display-name-input">
               Görünen Ad *
             </label>
             <input
@@ -359,13 +310,12 @@ export const PreparationStationsView: React.FC<PreparationStationsViewProps> = (
               value={formDisplayName}
               onChange={(e) => setFormDisplayName(e.target.value)}
               placeholder="Örn: Ana Mutfak, Sıcak İstasyon, Bar"
-              style={{ width: '100%', padding: 'var(--ro-space-2)', borderRadius: 'var(--ro-radius-md)', border: '1px solid var(--ro-color-border)' }}
             />
           </div>
 
           <div>
-            <label htmlFor="station-code-input" style={{ display: 'block', marginBottom: 'var(--ro-space-1)', fontWeight: 'var(--ro-font-weight-medium)', fontSize: 'var(--ro-font-size-sm)' }}>
-              İstasyon Kodu * {editingStation && <span style={{ color: 'var(--ro-color-text-secondary)' }}>(Değiştirilemez)</span>}
+            <label htmlFor="station-code-input">
+              İstasyon Kodu * {editingStation && <span className="adm-muted" style={{ display: 'inline' }}>(Değiştirilemez)</span>}
             </label>
             <input
               id="station-code-input"
@@ -376,12 +326,11 @@ export const PreparationStationsView: React.FC<PreparationStationsViewProps> = (
               value={formCode}
               onChange={(e) => setFormCode(e.target.value)}
               placeholder="Örn: KITCHEN-MAIN, BAR-01"
-              style={{ width: '100%', padding: 'var(--ro-space-2)', borderRadius: 'var(--ro-radius-md)', border: '1px solid var(--ro-color-border)', opacity: editingStation ? 0.7 : 1 }}
             />
           </div>
 
           <div>
-            <label htmlFor="station-type-select" style={{ display: 'block', marginBottom: 'var(--ro-space-1)', fontWeight: 'var(--ro-font-weight-medium)', fontSize: 'var(--ro-font-size-sm)' }}>
+            <label htmlFor="station-type-select">
               İstasyon Türü
             </label>
             <select
@@ -389,7 +338,6 @@ export const PreparationStationsView: React.FC<PreparationStationsViewProps> = (
               data-testid="station-type-select"
               value={formType}
               onChange={(e) => setFormType(e.target.value as PreparationStationType)}
-              style={{ width: '100%', padding: 'var(--ro-space-2)', borderRadius: 'var(--ro-radius-md)', border: '1px solid var(--ro-color-border)' }}
             >
               {STATION_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -399,7 +347,7 @@ export const PreparationStationsView: React.FC<PreparationStationsViewProps> = (
             </select>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--ro-space-2)', marginTop: 'var(--ro-space-4)' }}>
+          <div className="adm-plain-form__actions">
             <Button variant="ghost" size="md" onClick={handleCloseForm} type="button">
               İptal
             </Button>

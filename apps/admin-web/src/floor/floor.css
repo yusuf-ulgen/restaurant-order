@@ -1,25 +1,50 @@
 /* ==========================================================================
-   Floor & Table Layout & QR Generator Styles
-   Ahşap zeminde masa örtüsü; renkler tasarım değişkenlerinden gelir.
-   Minimum 44px touch targets; keyboard accessible; reduced motion; print styles.
+   Masa düzeni ve QR kodları
+   Plan beyaz bir çizim kâğıdıdır: ince ızgara, sade masa biçimleri,
+   büyük dar kesimli masa numarası. Durum renkleri yalnızca anlam taşır.
    ========================================================================== */
 
 .floor-container {
+  --floor-paper: var(--ro-color-surface);
+  --floor-grid: var(--ro-color-border-subtle);
+  --floor-table-fill: var(--ro-color-surface-subtle);
+  --floor-table-stroke: var(--ro-color-border-strong);
+  --floor-badge-free: var(--ro-color-success-subtle);
+  --floor-badge-free-text: var(--ro-color-success-text);
+  --floor-badge-inactive: var(--ro-color-bg-subtle);
+  --floor-badge-inactive-text: var(--ro-color-text-secondary);
+  --floor-badge-open: var(--ro-color-info-subtle);
+  --floor-badge-open-text: var(--ro-color-info-text);
+  --floor-badge-active: var(--ro-color-success);
+  --floor-badge-active-text: var(--ro-color-white);
+  --floor-badge-bill: var(--ro-color-accent);
+  --floor-badge-bill-text: var(--ro-color-accent-text);
+
   display: flex;
   flex-direction: column;
-  gap: var(--ro-space-4);
+  gap: var(--ro-space-5);
+  min-width: 0;
 }
 
 .floor-header-controls {
   display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-4);
+  min-width: 0;
+}
+
+/* QR ekranındaki üst şerit: masa seçici solda, toplu baskı sağda */
+.floor-container > .floor-header-controls.no-print {
+  flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ro-space-3);
-  padding: var(--ro-space-3);
-  background-color: var(--ro-color-surface);
-  border: 1px solid var(--ro-color-border);
-  border-radius: var(--ro-radius-md);
+}
+
+.floor-mode-tabs > button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ro-space-2);
 }
 
 .floor-tabs {
@@ -29,37 +54,47 @@
   gap: var(--ro-space-2);
 }
 
+.floor-area-strip {
+  padding-bottom: 2px;
+}
+
 .floor-tab-btn {
-  min-height: 44px;
-  min-width: 44px;
-  padding: var(--ro-space-2) var(--ro-space-4);
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 var(--ro-space-4);
   background-color: var(--ro-color-surface);
   color: var(--ro-color-text-secondary);
   border: 1px solid var(--ro-color-border);
-  border-radius: var(--ro-radius-md);
+  border-radius: var(--ro-radius-full);
+  font: inherit;
   font-size: var(--ro-font-size-sm);
   font-weight: var(--ro-font-weight-medium);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  gap: var(--ro-space-2);
+  transition: background-color var(--ro-transition-fast), color var(--ro-transition-fast), border-color var(--ro-transition-fast);
 }
 
 .floor-tab-btn:hover {
-  background-color: var(--ro-color-surface-hover);
+  border-color: var(--ro-color-border-strong);
   color: var(--ro-color-text-primary);
 }
 
 .floor-tab-btn:focus-visible {
-  outline: 2px solid var(--ro-color-primary);
+  outline: 2px solid var(--ro-color-focus);
   outline-offset: 2px;
 }
 
 .floor-tab-btn.active {
   background-color: var(--ro-color-primary);
-  color: var(--ro-color-white);
+  color: var(--ro-color-text-inverse);
   border-color: var(--ro-color-primary);
+}
+
+.floor-tab-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
 }
 
 .floor-actions-bar {
@@ -69,23 +104,24 @@
   gap: var(--ro-space-2);
 }
 
-/* Unsaved Changes Banner */
+/* Kaydedilmemiş yerleşim: safran kenar çizgili uyarı satırı */
 .floor-unsaved-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--ro-space-3);
   padding: var(--ro-space-3) var(--ro-space-4);
-  background-color: var(--ro-color-chrome);
-  color: #ffffff;
+  background-color: var(--ro-color-warning-subtle);
+  color: var(--ro-color-warning-text);
+  border: 1px solid var(--ro-color-warning-border);
+  border-left: 3px solid var(--ro-color-accent);
   border-radius: var(--ro-radius-md);
-  box-shadow: var(--ro-shadow-sm);
   flex-wrap: wrap;
 }
 
 .floor-unsaved-text {
   font-size: var(--ro-font-size-sm);
-  font-weight: var(--ro-font-weight-medium);
+  font-weight: var(--ro-font-weight-semibold);
   margin: 0;
 }
 
@@ -95,10 +131,10 @@
   gap: var(--ro-space-2);
 }
 
-/* Floor Canvas & Grid */
+/* Planı çizim kâğıdı */
 .floor-canvas-wrapper {
   position: relative;
-  background-color: var(--ro-color-surface);
+  background-color: var(--floor-paper);
   border: 1px solid var(--ro-color-border);
   border-radius: var(--ro-radius-lg);
   overflow: auto;
@@ -112,53 +148,54 @@
   min-width: 800px;
   height: 600px;
   user-select: none;
-  background-color: #fbe7c8;
+  background-color: var(--floor-paper);
 }
 
-/* SVG Table Elements */
+.floor-grid-line {
+  fill: none;
+  stroke: var(--floor-grid);
+  stroke-width: 1;
+}
+
 .floor-table-node {
   cursor: grab;
   outline: none;
-  transition: filter 100ms ease;
 }
 
 .floor-table-node:active {
   cursor: grabbing;
 }
 
-.floor-table-node:focus-visible rect,
+.floor-table-node:focus-visible rect:first-of-type,
 .floor-table-node:focus-visible circle {
   stroke: var(--ro-color-primary);
   stroke-width: 3px;
-  stroke-dasharray: 4 2;
+  stroke-dasharray: 5 3;
 }
 
-.floor-table-node.selected rect,
-.floor-table-node.selected circle {
+.floor-table-node.selected .table-shape-square,
+.floor-table-node.selected .table-shape-round {
   stroke: var(--ro-color-primary);
   stroke-width: 2.5px;
+  fill: var(--ro-color-primary-subtle);
 }
 
 .floor-table-node.inactive {
-  opacity: 0.45;
+  opacity: 0.5;
 }
 
-/* Table Shape Styles */
 .table-shape-square,
-.table-shape-rectangle {
-  fill: #fffaf0;
-  stroke: #a8694a;
-  stroke-width: 2px;
-}
-
+.table-shape-rectangle,
 .table-shape-round {
-  fill: #fffaf0;
-  stroke: #a8694a;
-  stroke-width: 2px;
+  fill: var(--floor-table-fill);
+  stroke: var(--floor-table-stroke);
+  stroke-width: 1.5px;
 }
 
 .table-label-number {
-  font-size: 13px;
+  font-family: var(--ro-font-display);
+  font-stretch: var(--ro-font-display-stretch);
+  font-size: 20px;
   font-weight: 700;
   fill: var(--ro-color-text-primary);
   text-anchor: middle;
@@ -174,56 +211,117 @@
   pointer-events: none;
 }
 
-.table-badge-text {
-  font-size: 9px;
-  font-weight: 600;
-  text-anchor: middle;
-  pointer-events: none;
+.table-badge {
+  fill: var(--floor-badge-free);
 }
 
-/* Selected Table Detail / Inspector Panel */
+.table-badge-text {
+  font-size: 9.5px;
+  font-weight: 650;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  fill: var(--floor-badge-free-text);
+}
+
+.table-badge--inactive { fill: var(--floor-badge-inactive); }
+.table-badge--open { fill: var(--floor-badge-open); }
+.table-badge--active { fill: var(--floor-badge-active); }
+.table-badge--bill { fill: var(--floor-badge-bill); }
+.table-badge-text--inactive { fill: var(--floor-badge-inactive-text); }
+.table-badge-text--open { fill: var(--floor-badge-open-text); }
+.table-badge-text--active { fill: var(--floor-badge-active-text); }
+.table-badge-text--bill { fill: var(--floor-badge-bill-text); }
+
+/* Seçili masa: plan altındaki ayrıntı paneli */
 .floor-inspector-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--ro-space-3);
-  padding: var(--ro-space-4);
+  gap: var(--ro-space-4);
+  padding: var(--ro-space-5);
   background-color: var(--ro-color-surface);
   border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-lg);
+}
+
+.floor-inspector-number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 64px;
+  height: 64px;
+  padding: 0 var(--ro-space-2);
   border-radius: var(--ro-radius-md);
+  background: var(--ro-color-primary-subtle);
+  color: var(--ro-color-primary);
+  font-size: 2rem;
+}
+
+.floor-inspector-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ro-space-4);
+  margin: var(--ro-space-1) 0 0;
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
 }
 
 .floor-coords-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: var(--ro-space-3);
+  padding-top: var(--ro-space-4);
+  border-top: 1px solid var(--ro-color-border-subtle);
+}
+
+.floor-coords-grid > label {
+  display: grid;
+  gap: var(--ro-space-1);
+}
+
+.floor-input-label,
+.floor-form-label {
+  display: block;
+  margin-bottom: var(--ro-space-1);
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-medium);
+  color: var(--ro-color-text-primary);
+}
+
+.floor-input-label {
+  margin-bottom: 0;
+  font-size: var(--ro-font-size-xs);
+  color: var(--ro-color-text-secondary);
 }
 
 .floor-input-control {
   min-height: 44px;
   padding: var(--ro-space-2) var(--ro-space-3);
   border: 1px solid var(--ro-color-border);
-  border-radius: var(--ro-radius-sm);
+  border-radius: var(--ro-radius-md);
   background-color: var(--ro-color-surface);
   color: var(--ro-color-text-primary);
+  font: inherit;
   font-size: var(--ro-font-size-sm);
+  font-variant-numeric: tabular-nums;
   width: 100%;
 }
 
 .floor-input-control:focus-visible {
-  outline: 2px solid var(--ro-color-primary);
+  outline: 2px solid var(--ro-color-focus);
   outline-offset: 1px;
 }
 
-/* QR Code Section */
+.floor-unsaved-discard {
+  background: transparent !important;
+}
+
+/* QR önizleme: kâğıda basılacak hâliyle */
 .qr-preview-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--ro-space-4);
-  background-color: #ffffff;
-  border: 1px solid var(--ro-color-border);
-  border-radius: var(--ro-radius-md);
+  padding: var(--ro-space-6) var(--ro-space-4);
   text-align: center;
   gap: var(--ro-space-2);
 }
@@ -232,12 +330,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #ffffff;
-  padding: var(--ro-space-3);
-  border-radius: var(--ro-radius-sm);
-  border: 1px solid #e0e0e0;
-  max-width: 240px;
-  max-height: 240px;
+  background-color: var(--ro-color-white);
+  padding: var(--ro-space-4);
+  border-radius: var(--ro-radius-md);
+  border: 1px solid var(--ro-color-border);
+  width: 240px;
+  height: 240px;
 }
 
 .qr-svg-wrapper svg {
@@ -249,22 +347,29 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-top: var(--ro-space-2);
+  margin-top: var(--ro-space-3);
 }
 
 .qr-label-branch {
-  font-size: var(--ro-font-size-xs);
-  font-weight: 500;
-  color: #757575;
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-medium);
+  color: var(--ro-color-text-secondary);
 }
 
 .qr-label-table {
-  font-size: var(--ro-font-size-md);
+  font-family: var(--ro-font-display);
+  font-stretch: var(--ro-font-display-stretch);
+  font-size: var(--ro-font-size-2xl);
   font-weight: 700;
-  color: #111111;
+  line-height: 1.1;
+  color: var(--ro-color-text-primary);
 }
 
-/* Print Output Grid */
+.qr-label-meta {
+  font-size: var(--ro-font-size-xs);
+  color: var(--ro-color-text-secondary);
+}
+
 .qr-print-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -276,15 +381,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--ro-space-4);
-  background-color: #ffffff;
-  border: 1px solid #dcdcdc;
-  border-radius: var(--ro-radius-sm);
+  padding: var(--ro-space-5) var(--ro-space-4);
+  background-color: var(--ro-color-white);
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-md);
   text-align: center;
   page-break-inside: avoid;
 }
 
-/* Reduced Motion */
+.qr-print-card .qr-label-table {
+  font-size: var(--ro-font-size-3xl);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .floor-tab-btn,
   .floor-table-node,
@@ -294,7 +402,7 @@
   }
 }
 
-/* Print Stylesheet for Real Print Output */
+/* Gerçek baskı çıktısı: yalnızca QR kartları, siyah beyaz */
 @media print {
   body * {
     visibility: hidden;
@@ -310,13 +418,13 @@
     width: 100%;
     margin: 0;
     padding: 10mm;
-    background: #ffffff !important;
+    background: var(--ro-color-white) !important;
   }
   .no-print {
     display: none !important;
   }
   .qr-print-card {
-    border: 1px solid #000000 !important;
+    border: 1px solid var(--ro-color-black) !important;
     box-shadow: none !important;
     margin-bottom: 5mm;
   }

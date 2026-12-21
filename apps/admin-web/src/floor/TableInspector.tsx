@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Button } from '@restaurant-order/ui';
+import { Button, Icon } from '@restaurant-order/ui';
 import type { RestaurantTableDto, TableShape } from '@restaurant-order/contracts';
 import { TABLE_LAYOUT_LIMITS } from '@restaurant-order/contracts';
 
@@ -20,6 +20,8 @@ export interface TableInspectorProps {
   onClose: () => void;
 }
 
+const SHAPE_LABELS: Record<string, string> = { Square: 'Kare', Rectangle: 'Dikdörtgen', Round: 'Yuvarlak' };
+
 export const TableInspector: React.FC<TableInspectorProps> = ({
   table,
   layout,
@@ -28,8 +30,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
   onClose,
 }) => {
   return (
-    <Card padding="md">
-      <div className="floor-inspector-panel" data-testid="table-inspector">
+    <section className="floor-inspector-panel" data-testid="table-inspector" aria-label={`Masa ${table.tableNumber} yerleşimi`}>
         <div
           style={{
             display: 'flex',
@@ -39,19 +40,18 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
             gap: 'var(--ro-space-2)',
           }}
         >
-          <div>
-            <h3 style={{ margin: 0, fontSize: 'var(--ro-font-size-md)', fontWeight: 700 }}>
-              Masa {table.tableNumber}: {table.name}
-            </h3>
-            <p
-              style={{
-                margin: '2px 0 0 0',
-                fontSize: 'var(--ro-font-size-xs)',
-                color: 'var(--ro-color-text-muted)',
-              }}
-            >
-              Kapasite: {table.capacity} kişi • Şekil: {layout.shape} • QR Sürüm: v{table.qrVersion}
-            </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-4)', minWidth: 0 }}>
+            <span className="ro-figure floor-inspector-number" aria-hidden="true">{table.tableNumber}</span>
+            <div style={{ minWidth: 0 }}>
+              <h3 style={{ margin: 0, fontSize: 'var(--ro-font-size-lg)' }}>
+                Masa {table.tableNumber}: {table.name}
+              </h3>
+              <p className="floor-inspector-facts">
+                <span>Kapasite: {table.capacity} kişi</span>
+                <span>Şekil: {SHAPE_LABELS[layout.shape] ?? layout.shape}</span>
+                <span>QR sürümü {table.qrVersion}</span>
+              </p>
+            </div>
           </div>
 
           <div style={{ display: 'flex', gap: 'var(--ro-space-2)' }}>
@@ -61,7 +61,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
               onClick={() => onEditDetails(table)}
               data-testid="edit-table-details-btn"
             >
-              Masa Bilgilerini Düzenle
+              <Icon name="pen" size={16} /> Masa Bilgilerini Düzenle
             </Button>
             <Button
               variant="ghost"
@@ -77,7 +77,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
         {/* Numeric and Accessible Position Controls */}
         <div className="floor-coords-grid">
           <label>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ro-color-text-secondary)' }}>X Koordinatı</span>
+            <span className="floor-input-label">X Koordinatı</span>
             <input
               type="number"
               className="floor-input-control"
@@ -97,7 +97,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
           </label>
 
           <label>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ro-color-text-secondary)' }}>Y Koordinatı</span>
+            <span className="floor-input-label">Y Koordinatı</span>
             <input
               type="number"
               className="floor-input-control"
@@ -117,7 +117,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
           </label>
 
           <label>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ro-color-text-secondary)' }}>Genişlik (px)</span>
+            <span className="floor-input-label">Genişlik (px)</span>
             <input
               type="number"
               className="floor-input-control"
@@ -137,7 +137,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
           </label>
 
           <label>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ro-color-text-secondary)' }}>Yükseklik (px)</span>
+            <span className="floor-input-label">Yükseklik (px)</span>
             <input
               type="number"
               className="floor-input-control"
@@ -157,7 +157,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
           </label>
 
           <label>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ro-color-text-secondary)' }}>Döndürme (Derece)</span>
+            <span className="floor-input-label">Döndürme (Derece)</span>
             <select
               className="floor-input-control"
               aria-label="Masa Döndürme Derecesi"
@@ -177,7 +177,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
           </label>
 
           <label>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ro-color-text-secondary)' }}>Şekil</span>
+            <span className="floor-input-label">Şekil</span>
             <select
               className="floor-input-control"
               aria-label="Masa Şekli"
@@ -194,7 +194,6 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
             </select>
           </label>
         </div>
-      </div>
-    </Card>
+    </section>
   );
 };

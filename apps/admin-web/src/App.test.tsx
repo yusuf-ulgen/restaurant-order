@@ -202,9 +202,10 @@ describe('Admin Web App - Authentication & Access Control', () => {
       expect(h1).toBeDefined();
       expect(h1.textContent).toBe('Yönetim Paneli');
 
-      const h2 = screen.getByRole('heading', { level: 2 });
-      expect(h2).toBeDefined();
-      expect(h2.textContent).toBe('Restoran Yönetim');
+      // Kenar çubuğu adı ve sayfa başlığı aynı düzeydedir.
+      const h2Texts = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+      expect(h2Texts).toContain('Restoran Yönetim');
+      expect(h2Texts).toContain('Genel Bakış');
     });
 
     it('has accessible navigation items with correct link and disabled semantics', () => {
@@ -253,7 +254,7 @@ describe('Admin Web App - Authentication & Access Control', () => {
 
     it('renders supported initial views', () => {
       const cases: Array<[NonNullable<AdminAppProps['initialView']>, RegExp]> = [
-        ['brand-settings', /Tema Ayarlar/],
+        ['brand-settings', /Marka ve görünüm/],
         ['dining-areas', /Masa Alan/],
         ['preparation-stations', /Haz.rl.k/],
         ['feature-settings', /Özellik Yönetimi/],

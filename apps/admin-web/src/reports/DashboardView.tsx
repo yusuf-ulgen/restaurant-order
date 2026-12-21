@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Card, PageHeader, Spinner, StatTile, tileGrid } from '@restaurant-order/ui';
+import { Button, Icon, Spinner } from '@restaurant-order/ui';
+import { Kpi, Note, PageHead } from '../layout/AdminPage';
 import { DashboardDto } from '@restaurant-order/contracts';
 import { apiRequest } from '../apiRequest';
 import { useAdminConfig } from '../config/AdminConfigContext';
@@ -37,38 +38,60 @@ export const DashboardView: React.FC = () => {
     };
   }, [load]);
 
+  const updatedAt = data ? new Date(data.generatedAtUtc).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : null;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-4)' }}>
-      <PageHeader
-        title="Genel Bakış" headingLevel={3}
-        subtitle={data ? `${selectedBranch?.name ?? ''} · son güncelleme ${new Date(data.generatedAtUtc).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` : selectedBranch?.name}
+    <div className="adm-page">
+      <PageHead
+        title="Genel Bakış"
+        description={
+          <>
+            {selectedBranch?.name && <strong style={{ fontWeight: 600, color: 'var(--ro-color-text-primary)' }}>{selectedBranch.name}</strong>}
+            {updatedAt && <span style={{ marginLeft: 'var(--ro-space-3)' }}>Son güncelleme {updatedAt}, 30 saniyede bir yenilenir.</span>}
+          </>
+        }
       />
       {isStale && (
-        <div role="alert" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-          <span>{data ? 'Bağlantı kurulamadı; gösterilen bilgiler güncel olmayabilir.' : 'Kontrol paneli yüklenemedi.'}</span>
-          <Button variant="outline" onClick={() => void load()} style={{ minHeight: '44px' }}>Tekrar Dene</Button>
-        </div>
+        <Note
+          tone={data ? 'warning' : 'error'}
+          role="alert"
+          icon={data ? 'wifiOff' : 'alert'}
+          action={<Button variant="outline" size="sm" onClick={() => void load()} style={{ minHeight: '44px' }}><Icon name="refresh" size={16} /> Tekrar Dene</Button>}
+        >
+          {data ? 'Bağlantı kurulamadı; gösterilen bilgiler güncel olmayabilir.' : 'Kontrol paneli yüklenemedi.'}
+        </Note>
       )}
-      {!data && !isStale && selectedBranchId && <Spinner size="md" />}
+      {!data && !isStale && selectedBranchId && <Spinner size="md" label="Kontrol paneli yükleniyor..." />}
       {data?.today && (
         <>
-          <div style={tileGrid}>
-            <StatTile label="Bugünkü satış" value={formatCurrency(data.today.totalSalesMinorUnits, data.today.currency)} note={`${data.today.billCount} kapanan hesap`} />
-            <StatTile label="Ortalama hesap" value={formatCurrency(data.today.averageBillMinorUnits, data.today.currency)} />
-            <StatTile label="Açık masa" value={`${data.openTableCount} / ${data.tableCount}`} note={data.billRequestedTableCount > 0 ? `${data.billRequestedTableCount} masa hesap bekliyor` : undefined} />
+          <div className="adm-kpis" aria-label="Bugünün göstergeleri" role="group">
+            <Kpi lead label="Bugünkü satış" value={formatCurrency(data.today.totalSalesMinorUnits, data.today.currency)} note={`${data.today.billCount} kapanan hesap`} />
+            <Kpi label="Ortalama hesap" value={formatCurrency(data.today.averageBillMinorUnits, data.today.currency)} tone="var(--ro-color-secondary)" />
+            <Kpi
+              label="Açık masa" value={`${data.openTableCount} / ${data.tableCount}`}
+              tone={data.billRequestedTableCount > 0 ? 'var(--ro-color-accent)' : 'var(--ro-color-secondary)'}
+              note={data.billRequestedTableCount > 0 ? `${data.billRequestedTableCount} masa hesap bekliyor` : undefined}
+            />
             {data.queues.map((q) => (
-              <StatTile
-                key={q.queue} label={q.queue === 'Kitchen' ? 'Mutfakta bekleyen fiş' : 'Barda bekleyen fiş'} value={String(q.waitingTicketCount)}
-                note={[
-                  q.waitingTicketCount > 0 ? `En eskisi ${q.oldestWaitMinutes} dk` : null,
-                  q.averagePreparationMinutes != null ? `Ortalama hazırlık ${q.averagePreparationMinutes} dk` : null,
-                ].filter(Boolean).join(' · ') || undefined}
+              <Kpi
+                key={q.queue}
+                label={q.queue === 'Kitchen' ? 'Mutfakta bekleyen fiş' : 'Barda bekleyen fiş'}
+                value={String(q.waitingTicketCount)}
+                tone={q.waitingTicketCount > 0 && q.oldestWaitMinutes >= 15 ? 'var(--ro-color-warning)' : 'var(--ro-color-info)'}
+                note={(q.waitingTicketCount > 0 || q.averagePreparationMinutes != null) ? (
+                  <>
+                    {q.waitingTicketCount > 0 && <span style={{ display: 'block' }}>En eskisi {q.oldestWaitMinutes} dk</span>}
+                    {q.averagePreparationMinutes != null && <span style={{ display: 'block' }}>Ortalama hazırlık {q.averagePreparationMinutes} dk</span>}
+                  </>
+                ) : undefined}
               />
             ))}
-            <StatTile label="Tükenen ürün" value={String(data.outOfStockItemCount)} />
+            <Kpi label="Tükenen ürün" value={String(data.outOfStockItemCount)} tone={data.outOfStockItemCount > 0 ? 'var(--ro-color-danger)' : 'var(--ro-color-success)'} />
           </div>
-          <Card padding="md"><HourlyChart report={data.today} /></Card>
-          <Card padding="md"><TopItemsTable report={data.today} /></Card>
+          <div className="adm-dash-panels">
+            <div className="adm-panel"><HourlyChart report={data.today} /></div>
+            <div className="adm-panel"><TopItemsTable report={data.today} /></div>
+          </div>
         </>
       )}
     </div>

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Card,
   Button,
   Input,
   Select,
@@ -9,6 +8,7 @@ import {
   FormError,
   Badge,
 } from '@restaurant-order/ui';
+import { ToggleRow } from '../layout/AdminPage';
 import {
   EffectiveBranchSettingsContract,
   UpdateBranchSettingsRequest,
@@ -147,251 +147,104 @@ export const BranchFinancialSettingsForm: React.FC<BranchFinancialSettingsFormPr
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate data-testid="branch-financial-form">
-      {hasChanges && (
-        <div style={{ marginBottom: 'var(--ro-space-3)' }}>
-          <Badge variant="warning">Kaydedilmemiş değişiklikler var</Badge>
+    <form onSubmit={handleSubmit} noValidate data-testid="branch-financial-form" className="adm-form">
+      {(hasChanges || validationError) && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-3)' }}>
+          {hasChanges && <div><Badge variant="warning">Kaydedilmemiş değişiklikler var</Badge></div>}
+          {validationError && <FormError id="financial-form-error">{validationError}</FormError>}
         </div>
       )}
 
-      {validationError && (
-        <div style={{ marginBottom: 'var(--ro-space-4)' }}>
-          <FormError id="financial-form-error">{validationError}</FormError>
+      <fieldset className="adm-fieldset">
+        <legend>Fiyat ve vergi</legend>
+        <p className="adm-fieldset__desc">Vergi dahil gösterim ve servis ücreti kuralları sipariş fiyatlandırmasında kullanılır.</p>
+        <div className="adm-grid-2">
+          <FormField label="Para Birimi" id="currency">
+            <Select id="currency" data-testid="input-currency" value={currency} onChange={(e) => setCurrency(e.target.value)}>
+              <option value="TRY">Türk Lirası (TRY)</option>
+              <option value="USD">Amerikan Doları (USD)</option>
+              <option value="EUR">Euro (EUR)</option>
+              <option value="GBP">İngiliz Sterlini (GBP)</option>
+            </Select>
+          </FormField>
+          <FormField label="Varsayılan Vergi Oranı (%)" id="taxRate">
+            <Input id="taxRate" data-testid="input-tax-rate" type="number" step="0.01" min="0" max="100" value={taxPercent} onChange={(e) => setTaxPercent(e.target.value)} />
+          </FormField>
         </div>
-      )}
+        <ToggleRow title="Vergiler fiyata dahil" description="Menüdeki fiyatlar vergi dahil gösterilir ve hesaplanır.">
+          <Switch checked={pricesIncludeTax} data-testid="switch-prices-include-tax" onCheckedChange={(checked) => setPricesIncludeTax(checked)} label="Vergi dahil fiyatlandırma" />
+        </ToggleRow>
+        <ToggleRow title="Servis ücreti uygula" description="Hesap toplamına otomatik servis bedeli eklenir.">
+          <Switch
+            checked={serviceChargeEnabled}
+            data-testid="switch-service-charge"
+            onCheckedChange={(checked) => {
+              setServiceChargeEnabled(checked);
+              if (!checked) setServiceChargePercent('0.00');
+            }}
+            label="Servis ücreti aktif"
+          />
+        </ToggleRow>
+        {serviceChargeEnabled && (
+          <FormField label="Servis Ücreti Oranı (%)" id="serviceChargeRate" style={{ maxWidth: '240px' }}>
+            <Input id="serviceChargeRate" data-testid="input-service-charge-rate" type="number" step="0.01" min="0" max="50" value={serviceChargePercent} onChange={(e) => setServiceChargePercent(e.target.value)} />
+          </FormField>
+        )}
+      </fieldset>
 
-      {/* Operasyonel Finans & Vergi */}
-      <div style={{ marginBottom: 'var(--ro-space-4)' }}>
-        <Card padding="md">
-          <h3 style={{ fontSize: 'var(--ro-font-size-md)', fontWeight: 600, marginTop: 0, marginBottom: 'var(--ro-space-3)' }}>
-            Finansal ve Fiyatlandırma Ayarları
-          </h3>
-          <p style={{ color: 'var(--ro-color-text-muted)', fontSize: 'var(--ro-font-size-xs)', marginBottom: 'var(--ro-space-4)' }}>
-            Vergi dahil gösterim ve servis ücreti kuralları sipariş fiyatlandırma motoru tarafından referans alınır.
-          </p>
+      <fieldset className="adm-fieldset">
+        <legend>Dil, saat ve sipariş kabulü</legend>
+        <div className="adm-grid-2">
+          <FormField label="Şube Saat Dilimi (Timezone)" id="timezone">
+            <Select id="timezone" data-testid="input-timezone" value={timezone} onChange={(e) => setTimezone(e.target.value)}>
+              <option value="Europe/Istanbul">Europe/Istanbul (UTC+3)</option>
+              <option value="Europe/London">Europe/London (UTC+0 / UTC+1)</option>
+              <option value="Europe/Berlin">Europe/Berlin (UTC+1 / UTC+2)</option>
+              <option value="America/New_York">America/New_York (UTC-5 / UTC-4)</option>
+              <option value="Asia/Dubai">Asia/Dubai (UTC+4)</option>
+            </Select>
+          </FormField>
+          <FormField label="Varsayılan Dil (Locale)" id="defaultLocale">
+            <Select id="defaultLocale" data-testid="input-default-locale" value={defaultLocale} onChange={(e) => setDefaultLocale(e.target.value)}>
+              <option value="tr-TR">Türkçe (tr-TR)</option>
+              <option value="en-US">İngilizce (en-US)</option>
+              <option value="en-GB">İngilizce Birleşik Krallık (en-GB)</option>
+              <option value="de-DE">Almanca (de-DE)</option>
+              <option value="fr-FR">Fransızca (fr-FR)</option>
+            </Select>
+          </FormField>
+        </div>
+        <FormField label="Desteklenen Diller (virgülle ayırın)" id="supportedLocales">
+          <Input id="supportedLocales" data-testid="input-supported-locales" value={supportedLocalesInput} onChange={(e) => setSupportedLocalesInput(e.target.value)} placeholder="tr-TR, en-US" />
+        </FormField>
+        <ToggleRow title="Sipariş kabulü açık" description="Kapatıldığında müşteriler QR menüden yeni sipariş veremez.">
+          <Switch checked={orderTakingEnabled} data-testid="switch-order-taking" onCheckedChange={(checked) => setOrderTakingEnabled(checked)} label="Sipariş kabul açık" />
+        </ToggleRow>
+      </fieldset>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--ro-space-4)' }}>
-            <FormField label="Para Birimi" id="currency">
-              <Select
-                id="currency"
-                data-testid="input-currency"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-              >
-                <option value="TRY">Türk Lirası (TRY)</option>
-                <option value="USD">Amerikan Doları (USD)</option>
-                <option value="EUR">Euro (EUR)</option>
-                <option value="GBP">İngiliz Sterlini (GBP)</option>
-              </Select>
-            </FormField>
+      <fieldset className="adm-fieldset">
+        <legend>Kimlik ve iletişim</legend>
+        <div className="adm-grid-2">
+          <FormField label="Şube Görünen Adı" id="displayName">
+            <Input id="displayName" data-testid="input-display-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder={settings.branchName} />
+          </FormField>
+          <FormField label="Telefon Numarası" id="phoneNumber">
+            <Input id="phoneNumber" data-testid="input-phone-number" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+90 212 555 0100" />
+          </FormField>
+          <FormField label="İletişim E-posta" id="email">
+            <Input id="email" data-testid="input-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="sube@restoran.com" />
+          </FormField>
+          <FormField label="Fiziksel Adres" id="address">
+            <Input id="address" data-testid="input-address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Bağdat Cad. No: 123 Kadıköy / İstanbul" />
+          </FormField>
+        </div>
+      </fieldset>
 
-            <FormField label="Varsayılan Vergi Oranı (%)" id="taxRate">
-              <Input
-                id="taxRate"
-                data-testid="input-tax-rate"
-                type="number"
-                step="0.01"
-                min="0"
-                max="100"
-                value={taxPercent}
-                onChange={(e) => setTaxPercent(e.target.value)}
-              />
-            </FormField>
-          </div>
-
-          <div style={{ marginTop: 'var(--ro-space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-3)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ro-space-2) 0' }}>
-              <div>
-                <span style={{ fontWeight: 500, fontSize: 'var(--ro-font-size-sm)' }}>Vergiler Fiyata Dahil</span>
-                <p style={{ color: 'var(--ro-color-text-muted)', fontSize: 'var(--ro-font-size-xs)', margin: 0 }}>
-                  Menüde görüntülenen fiyatların vergi dahil olarak hesaplanması
-                </p>
-              </div>
-              <Switch
-                checked={pricesIncludeTax}
-                data-testid="switch-prices-include-tax"
-                onCheckedChange={(checked) => setPricesIncludeTax(checked)}
-                label="Vergi dahil fiyatlandırma"
-              />
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'var(--ro-space-2) 0', borderTop: '1px solid var(--ro-color-border)' }}>
-              <div>
-                <span style={{ fontWeight: 500, fontSize: 'var(--ro-font-size-sm)' }}>Servis Ücreti Uygula</span>
-                <p style={{ color: 'var(--ro-color-text-muted)', fontSize: 'var(--ro-font-size-xs)', margin: 0 }}>
-                  Sipariş toplamı üzerinden otomatik servis bedeli eklenmesi
-                </p>
-              </div>
-              <Switch
-                checked={serviceChargeEnabled}
-                data-testid="switch-service-charge"
-                onCheckedChange={(checked) => {
-                  setServiceChargeEnabled(checked);
-                  if (!checked) setServiceChargePercent('0.00');
-                }}
-                label="Servis ücreti aktif"
-              />
-            </div>
-
-            {serviceChargeEnabled && (
-              <div style={{ paddingLeft: 'var(--ro-space-4)', marginTop: 'var(--ro-space-2)' }}>
-                <FormField label="Servis Ücreti Oranı (%)" id="serviceChargeRate">
-                  <Input
-                    id="serviceChargeRate"
-                    data-testid="input-service-charge-rate"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="50"
-                    value={serviceChargePercent}
-                    onChange={(e) => setServiceChargePercent(e.target.value)}
-                  />
-                </FormField>
-              </div>
-            )}
-          </div>
-        </Card>
-      </div>
-
-      {/* Yerelleştirme & Operasyonel Durum */}
-      <div style={{ marginBottom: 'var(--ro-space-4)' }}>
-        <Card padding="md">
-          <h3 style={{ fontSize: 'var(--ro-font-size-md)', fontWeight: 600, marginTop: 0, marginBottom: 'var(--ro-space-3)' }}>
-            Yerelleştirme ve Sipariş Kabul
-          </h3>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--ro-space-4)' }}>
-            <FormField label="Şube Saat Dilimi (Timezone)" id="timezone">
-              <Select
-                id="timezone"
-                data-testid="input-timezone"
-                value={timezone}
-                onChange={(e) => setTimezone(e.target.value)}
-              >
-                <option value="Europe/Istanbul">Europe/Istanbul (UTC+3)</option>
-                <option value="Europe/London">Europe/London (UTC+0 / UTC+1)</option>
-                <option value="Europe/Berlin">Europe/Berlin (UTC+1 / UTC+2)</option>
-                <option value="America/New_York">America/New_York (UTC-5 / UTC-4)</option>
-                <option value="Asia/Dubai">Asia/Dubai (UTC+4)</option>
-              </Select>
-            </FormField>
-
-            <FormField label="Varsayılan Dil (Locale)" id="defaultLocale">
-              <Select
-                id="defaultLocale"
-                data-testid="input-default-locale"
-                value={defaultLocale}
-                onChange={(e) => setDefaultLocale(e.target.value)}
-              >
-                <option value="tr-TR">Türkçe (tr-TR)</option>
-                <option value="en-US">İngilizce (en-US)</option>
-                <option value="en-GB">İngilizce Birleşik Krallık (en-GB)</option>
-                <option value="de-DE">Almanca (de-DE)</option>
-                <option value="fr-FR">Fransızca (fr-FR)</option>
-              </Select>
-            </FormField>
-          </div>
-
-          <div style={{ marginTop: 'var(--ro-space-3)' }}>
-            <FormField label="Desteklenen Diller (virgülle ayırın)" id="supportedLocales">
-              <Input
-                id="supportedLocales"
-                data-testid="input-supported-locales"
-                value={supportedLocalesInput}
-                onChange={(e) => setSupportedLocalesInput(e.target.value)}
-                placeholder="tr-TR, en-US"
-              />
-            </FormField>
-          </div>
-
-          <div style={{ marginTop: 'var(--ro-space-4)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--ro-color-border)', paddingTop: 'var(--ro-space-3)' }}>
-            <div>
-              <span style={{ fontWeight: 500, fontSize: 'var(--ro-font-size-sm)' }}>Sipariş Kabulü Aktif</span>
-              <p style={{ color: 'var(--ro-color-text-muted)', fontSize: 'var(--ro-font-size-xs)', margin: 0 }}>
-                Kapatıldığında müşteriler QR menüden yeni sipariş veremez
-              </p>
-            </div>
-            <Switch
-              checked={orderTakingEnabled}
-              data-testid="switch-order-taking"
-              onCheckedChange={(checked) => setOrderTakingEnabled(checked)}
-              label="Sipariş kabul açık"
-            />
-          </div>
-        </Card>
-      </div>
-
-      {/* Şube İletişim & Görünen Ad */}
-      <div style={{ marginBottom: 'var(--ro-space-4)' }}>
-        <Card padding="md">
-          <h3 style={{ fontSize: 'var(--ro-font-size-md)', fontWeight: 600, marginTop: 0, marginBottom: 'var(--ro-space-3)' }}>
-            Şube Kimlik ve İletişim Bilgileri
-          </h3>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--ro-space-4)' }}>
-            <FormField label="Şube Görünen Adı" id="displayName">
-              <Input
-                id="displayName"
-                data-testid="input-display-name"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder={settings.branchName}
-              />
-            </FormField>
-
-            <FormField label="Telefon Numarası" id="phoneNumber">
-              <Input
-                id="phoneNumber"
-                data-testid="input-phone-number"
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                placeholder="+90 212 555 0100"
-              />
-            </FormField>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'var(--ro-space-4)', marginTop: 'var(--ro-space-3)' }}>
-            <FormField label="İletişim E-posta" id="email">
-              <Input
-                id="email"
-                data-testid="input-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="sube@restoran.com"
-              />
-            </FormField>
-
-            <FormField label="Fiziksel Adres" id="address">
-              <Input
-                id="address"
-                data-testid="input-address"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="Bağdat Cad. No: 123 Kadıköy / İstanbul"
-              />
-            </FormField>
-          </div>
-        </Card>
-      </div>
-
-      {/* Form Butonları */}
-      <div style={{ display: 'flex', gap: 'var(--ro-space-3)', justifyContent: 'flex-end', marginTop: 'var(--ro-space-4)' }}>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onReset}
-          disabled={isSubmitting || !hasChanges}
-        >
+      <div className="adm-form-actions">
+        <Button type="button" variant="outline" onClick={onReset} disabled={isSubmitting || !hasChanges}>
           Sıfırla
         </Button>
-        <Button
-          type="submit"
-          variant="primary"
-          loading={isSubmitting}
-          disabled={isSubmitting}
-          data-testid="btn-save-financial"
-        >
+        <Button type="submit" variant="primary" loading={isSubmitting} disabled={isSubmitting} data-testid="btn-save-financial">
           Finansal Ayarları Kaydet
         </Button>
       </div>

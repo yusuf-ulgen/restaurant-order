@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, FormField, Input, ShopCard, Storefront } from '@restaurant-order/ui';
+import { Button, FormField, Icon, Input, ShopCard, Storefront } from '@restaurant-order/ui';
 import { apiRequest, ApiRequestError } from '../apiRequest';
 
 export type AccountLink = { kind: 'invitation' | 'reset'; token: string } | { kind: 'forgot' };
@@ -57,16 +57,17 @@ export const AccountLinkView: React.FC<{ link: AccountLink; onDone: () => void }
   };
 
   return (
-    <Storefront>
-      <ShopCard sign="🔑">
-        <h1 style={{ margin: '0 0 0.5rem', fontSize: '1.5rem' }}>{text.title}</h1>
+    <Storefront mark="Yönetim">
+      <ShopCard>
+        <span className="adm-login-icon"><Icon name={link.kind === 'invitation' ? 'user' : 'key'} size={22} /></span>
+        <h1 className="adm-login-title">{text.title}</h1>
         {isDone ? (
-          <p role="status">{text.done}</p>
+          <div className="adm-note adm-note--success" role="status"><Icon name="check" size={18} /><span>{text.done}</span></div>
         ) : isMissingToken ? (
-          <p role="alert">Bağlantı eksik. E-postadaki bağlantının tamamını açın.</p>
+          <div className="adm-note adm-note--error" role="alert"><Icon name="alert" size={18} /><span>Bağlantı eksik. E-postadaki bağlantının tamamını açın.</span></div>
         ) : (
-          <form onSubmit={(e) => void handleSubmit(e)} noValidate>
-            <p>{text.intro}</p>
+          <form onSubmit={(e) => void handleSubmit(e)} noValidate style={{ display: 'flex', flexDirection: 'column' }}>
+            <p className="adm-login-lede">{text.intro}</p>
             {link.kind === 'forgot' ? (
               <>
                 <FormField id="account-email" label="E-posta"><Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></FormField>
@@ -78,11 +79,13 @@ export const AccountLinkView: React.FC<{ link: AccountLink; onDone: () => void }
                 <FormField id="account-repeat" label="Parola (tekrar)"><Input type="password" autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} /></FormField>
               </>
             )}
-            {error && <p role="alert" style={{ color: 'var(--ro-color-error)' }}>{error}</p>}
-            <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy} style={{ width: '100%', minHeight: '44px' }}>{text.submit}</Button>
+            {error && <div className="adm-note adm-note--error" role="alert" style={{ marginBottom: 'var(--ro-space-4)' }}><Icon name="alert" size={18} /><span>{error}</span></div>}
+            <Button type="submit" variant="primary" size="lg" loading={isBusy} disabled={isBusy} style={{ width: '100%' }}>{text.submit}</Button>
           </form>
         )}
-        <Button variant="outline" onClick={onDone} style={{ width: '100%', minHeight: '44px', marginTop: 'var(--ro-space-3)' }}>Giriş ekranına git</Button>
+        <Button variant="ghost" onClick={onDone} style={{ width: '100%', minHeight: '44px', marginTop: 'var(--ro-space-3)' }}>
+          <Icon name="arrowLeft" size={18} /> Giriş ekranına git
+        </Button>
       </ShopCard>
     </Storefront>
   );

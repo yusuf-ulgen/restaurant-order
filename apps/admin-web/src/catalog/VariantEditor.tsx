@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button } from '@restaurant-order/ui';
+import { Button, Icon } from '@restaurant-order/ui';
 import type { MenuItemContract, VariantContract } from '@restaurant-order/contracts';
 import { catalogApi } from './catalogApi';
 import { formatCurrency } from './currencyUtils';
@@ -97,33 +97,36 @@ export const VariantEditor: React.FC<Props> = ({
     }
   };
 
-  return <section className="catalog-panel" aria-labelledby="variant-title">
+  return <section className="catalog-subsection" aria-labelledby="variant-title">
     <div className="catalog-section-heading"><h3 id="variant-title">Porsiyon ve varyantlar</h3></div>
     <div className="catalog-list">
       {variants.map((variant, index) => <div className="catalog-row" key={variant.id}>
-        <span className="catalog-wrap">
-          {variant.name} · {variant.code} · {formatCurrency(variant.absolutePriceMinorUnits, currency)}{variant.isDefault ? ' · Varsayılan' : ''}
+        <span className="catalog-wrap catalog-variant">
+          <strong>{variant.name}</strong>
+          <code>{variant.code}</code>
+          <span className="ro-figure">{formatCurrency(variant.absolutePriceMinorUnits, currency)}</span>
+          {variant.isDefault && <span className="catalog-hidden-tag">Varsayılan</span>}
         </span>
         <div className="catalog-actions">
           {canManage && variants.length > 1 && (
             <div className="catalog-actions" role="group" aria-label={`${variant.name} sırasını değiştir`}>
-              <Button size="sm" variant="outline" aria-label="Yukarı taşı" disabled={index === 0 || reordering} onClick={() => moveVariant(index, -1)}>↑</Button>
-              <Button size="sm" variant="outline" aria-label="Aşağı taşı" disabled={index === variants.length - 1 || reordering} onClick={() => moveVariant(index, 1)}>↓</Button>
+              <Button size="sm" variant="outline" aria-label="Yukarı taşı" disabled={index === 0 || reordering} onClick={() => moveVariant(index, -1)}><Icon name="chevronDown" size={16} style={{ transform: 'rotate(180deg)' }} /></Button>
+              <Button size="sm" variant="outline" aria-label="Aşağı taşı" disabled={index === variants.length - 1 || reordering} onClick={() => moveVariant(index, 1)}><Icon name="chevronDown" size={16} /></Button>
             </div>
           )}
-          {canManage && <Button size="md" variant="outline" onClick={() => begin(variant)}>Düzenle</Button>}
+          {canManage && <Button size="sm" variant="ghost" onClick={() => begin(variant)}>Düzenle</Button>}
         </div>
       </div>)}
-      {variants.length === 0 && <p role="status">Henüz varyant yok; ürün temel fiyatıyla satılır.</p>}
+      {variants.length === 0 && <p role="status" className="catalog-help">Henüz varyant yok; ürün temel fiyatıyla satılır.</p>}
     </div>
-    {canManage && <form className="catalog-list" onSubmit={submit}>
+    {canManage && <form className="catalog-list catalog-inline-form" onSubmit={submit}>
       <h4>{editing ? 'Varyantı düzenle' : 'Varyant ekle'}</h4>
       <label className="catalog-field">Varyant adı<input value={name} onChange={(event) => setName(event.target.value)} required maxLength={80} /></label>
       <label className="catalog-field">Kod<input value={code} onChange={(event) => setCode(event.target.value)} required pattern="[A-Za-z0-9_-]+" maxLength={32} /></label>
       <label className="catalog-field">{`Fiyat (${currency})`}<input type="number" min="0" step="0.01" value={price} disabled={!canPrice} onChange={(event) => setPrice(event.target.value)} aria-describedby={!canPrice ? 'variant-price-lock' : undefined} /></label>
-      {!canPrice && <small id="variant-price-lock">Fiyatı değiştirmek için fiyat yönetimi izni gerekir.</small>}
+      {!canPrice && <small id="variant-price-lock" className="catalog-help">Fiyatı değiştirmek için fiyat yönetimi izni gerekir.</small>}
       <label className="catalog-check"><input type="checkbox" checked={isDefault} onChange={(event) => setIsDefault(event.target.checked)} />Varsayılan varyant</label>
-      {!canPrice && !editing && <small>Yeni varyantın ilk fiyatını belirlemek için fiyat yönetimi izni gerekir.</small>}
+      {!canPrice && !editing && <small className="catalog-help">Yeni varyantın ilk fiyatını belirlemek için fiyat yönetimi izni gerekir.</small>}
       {error && <p role="alert" className="catalog-message catalog-error">{error}</p>}
       <div className="catalog-actions"><Button type="submit" loading={busy} disabled={!canPrice && !editing}>Varyantı kaydet</Button>{editing && <Button type="button" variant="outline" onClick={() => begin()}>Vazgeç</Button>}</div>
     </form>}

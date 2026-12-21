@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Button, FormField, Input, Select } from '@restaurant-order/ui';
+import { Note } from '../layout/AdminPage';
 import { StaffMemberDto, StaffRole } from '@restaurant-order/contracts';
 
 export const ROLE_LABELS: Record<StaffRole, string> = {
@@ -36,7 +37,7 @@ export const StaffForm: React.FC<{ staff?: StaffMemberDto; roles: StaffRole[]; i
   };
 
   return (
-    <form onSubmit={handleSubmit} aria-label={staff ? 'Personeli düzenle' : 'Personel davet et'} noValidate>
+    <form onSubmit={handleSubmit} aria-label={staff ? 'Personeli düzenle' : 'Personel davet et'} noValidate className="adm-sheet-form">
       {!staff && (
         <FormField id="staff-email" label="E-posta" description="Hesap kurulum bağlantısı bu adrese gönderilir">
           <Input type="email" value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} />
@@ -48,11 +49,14 @@ export const StaffForm: React.FC<{ staff?: StaffMemberDto; roles: StaffRole[]; i
       <FormField id="staff-role" label="Rol" description={staff ? 'Rol değişirse kişinin açık oturumları kapanır' : undefined}>
         <Select value={values.role} onChange={(e) => setValues({ ...values, role: e.target.value as StaffRole })} options={roles.map((r) => ({ value: r, label: ROLE_LABELS[r] }))} />
       </FormField>
-      {error && <p role="alert" style={{ color: 'var(--ro-color-error)' }}>{error}</p>}
+      {error && <Note tone="error" role="alert">{error}</Note>}
       <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy} style={{ width: '100%', minHeight: '44px' }}>{staff ? 'Kaydet' : 'Davet Gönder'}</Button>
     </form>
   );
 };
+
+/** PIN rakamları büyük ve dar kesimli; aralıklı yazılır. */
+const PIN_STYLE: React.CSSProperties = { fontSize: '1.75rem', letterSpacing: '0.4em', minHeight: '56px', maxWidth: '220px' };
 
 export const PinForm: React.FC<{ isBusy: boolean; onSubmit: (pin: string) => void }> = ({ isBusy, onSubmit }) => {
   const [pin, setPin] = useState('');
@@ -69,10 +73,11 @@ export const PinForm: React.FC<{ isBusy: boolean; onSubmit: (pin: string) => voi
   };
 
   return (
-    <form onSubmit={handleSubmit} aria-label="PIN belirle" noValidate>
-      <FormField id="staff-pin" label="Yeni PIN"><Input type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(digits(e.target.value))} /></FormField>
-      <FormField id="staff-pin-repeat" label="Yeni PIN (tekrar)"><Input type="password" inputMode="numeric" autoComplete="off" value={repeat} onChange={(e) => setRepeat(digits(e.target.value))} /></FormField>
-      {error && <p role="alert" style={{ color: 'var(--ro-color-error)' }}>{error}</p>}
+    <form onSubmit={handleSubmit} aria-label="PIN belirle" noValidate className="adm-sheet-form">
+      <p className="adm-muted">Personel bu 4 haneli PIN ile tablet ve kasa ekranlarında oturum açar.</p>
+      <FormField id="staff-pin" label="Yeni PIN"><Input type="password" inputMode="numeric" autoComplete="off" className="ro-figure" style={PIN_STYLE} value={pin} onChange={(e) => setPin(digits(e.target.value))} /></FormField>
+      <FormField id="staff-pin-repeat" label="Yeni PIN (tekrar)"><Input type="password" inputMode="numeric" autoComplete="off" className="ro-figure" style={PIN_STYLE} value={repeat} onChange={(e) => setRepeat(digits(e.target.value))} /></FormField>
+      {error && <Note tone="error" role="alert">{error}</Note>}
       <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy} style={{ width: '100%', minHeight: '44px' }}>PIN'i Kaydet</Button>
     </form>
   );

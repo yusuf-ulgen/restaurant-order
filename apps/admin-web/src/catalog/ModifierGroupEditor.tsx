@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button } from '@restaurant-order/ui';
+import { Button, Icon } from '@restaurant-order/ui';
 import type { MenuItemContract, ModifierGroupContract, ModifierOptionContract } from '@restaurant-order/contracts';
 import { catalogApi } from './catalogApi';
 import { formatCurrency } from './currencyUtils';
@@ -100,43 +100,43 @@ export const ModifierGroupEditor: React.FC<Props> = ({
       : catalogApi.assignModifierGroup(branchId, menuId, item, target.id));
   };
 
-  return <section className="catalog-panel" aria-labelledby="modifier-title">
-    <h3 id="modifier-title">Seçenek grupları</h3>
-    {!item && <p>Seçenek gruplarını ürünü kaydettikten sonra ürüne bağlayabilirsiniz.</p>}
+  return <section className="catalog-subsection" aria-labelledby="modifier-title">
+    <div className="catalog-section-heading"><h3 id="modifier-title">Seçenek grupları</h3></div>
+    {!item && <p className="catalog-help">Seçenek gruplarını ürünü kaydettikten sonra ürüne bağlayabilirsiniz.</p>}
     {item && <div className="catalog-list">
       {groups.map((entry) => <label className="catalog-check" key={entry.id}>
         <input type="checkbox" checked={assigned.has(entry.id)} disabled={!canManage || busy} onChange={(event) => toggleAssignment(entry, event.target.checked)} />
-        {entry.name} ({entry.minSelections}–{entry.maxSelections})
+        {entry.name} <span className="catalog-hidden-tag">en az {entry.minSelections}, en çok {entry.maxSelections}</span>
       </label>)}
     </div>}
-    {canManage && <form className="catalog-list" onSubmit={saveGroup}>
+    {canManage && <form className="catalog-list catalog-inline-form" onSubmit={saveGroup}>
       <h4>{group ? 'Seçenek grubunu düzenle' : 'Yeni seçenek grubu'}</h4>
       <label className="catalog-field">Grup adı<input value={groupName} onChange={(event) => setGroupName(event.target.value)} maxLength={100} required /></label>
-      <div className="catalog-toolbar">
+      <div className="catalog-toolbar" style={{ justifyContent: 'flex-start' }}>
         <label className="catalog-field">En az seçim<input type="number" min="0" value={min} onChange={(event) => setMin(Number(event.target.value))} /></label>
         <label className="catalog-field">En çok seçim<input type="number" min="0" value={max} onChange={(event) => setMax(Number(event.target.value))} /></label>
       </div>
       <div className="catalog-actions"><Button type="submit" loading={busy}>Grubu kaydet</Button>{group && <Button type="button" variant="outline" onClick={() => setGroup(null)}>Yeni grup</Button>}</div>
     </form>}
-    {groups.map((entry) => <div className="catalog-panel" key={entry.id}>
-      <div className="catalog-row"><strong>{entry.name}</strong>{canManage && <Button size="md" variant="outline" onClick={() => { setGroup(entry); setGroupName(entry.name); setMin(entry.minSelections); setMax(entry.maxSelections); }}>Düzenle</Button>}</div>
+    {groups.map((entry) => <div className="catalog-group" key={entry.id}>
+      <div className="catalog-row"><strong>{entry.name}</strong>{canManage && <Button size="sm" variant="ghost" onClick={() => { setGroup(entry); setGroupName(entry.name); setMin(entry.minSelections); setMax(entry.maxSelections); }}>Düzenle</Button>}</div>
       {(entry.options ?? []).map((entryOption, idx) => <div className="catalog-row" key={entryOption.id}>
-        <span className="catalog-wrap">{entryOption.name} · +{formatCurrency(entryOption.priceDeltaMinorUnits, currency)}</span>
+        <span className="catalog-wrap catalog-variant"><span>{entryOption.name}</span><span className="ro-figure">+{formatCurrency(entryOption.priceDeltaMinorUnits, currency)}</span></span>
         <div className="catalog-actions">
           {canManage && (entry.options?.length ?? 0) > 1 && (
             <div className="catalog-actions" role="group" aria-label={`${entryOption.name} sırasını değiştir`}>
-              <Button size="sm" variant="outline" aria-label="Yukarı taşı" disabled={idx === 0 || reorderingOption || busy} onClick={() => moveOption(entry, idx, -1)}>↑</Button>
-              <Button size="sm" variant="outline" aria-label="Aşağı taşı" disabled={idx === (entry.options?.length ?? 0) - 1 || reorderingOption || busy} onClick={() => moveOption(entry, idx, 1)}>↓</Button>
+              <Button size="sm" variant="outline" aria-label="Yukarı taşı" disabled={idx === 0 || reorderingOption || busy} onClick={() => moveOption(entry, idx, -1)}><Icon name="chevronDown" size={16} style={{ transform: 'rotate(180deg)' }} /></Button>
+              <Button size="sm" variant="outline" aria-label="Aşağı taşı" disabled={idx === (entry.options?.length ?? 0) - 1 || reorderingOption || busy} onClick={() => moveOption(entry, idx, 1)}><Icon name="chevronDown" size={16} /></Button>
             </div>
           )}
-          {canManage && <Button size="md" variant="outline" onClick={() => { setGroup(entry); setOption(entryOption); setOptionName(entryOption.name); setOptionPrice((entryOption.priceDeltaMinorUnits / 100).toFixed(2)); }}>Seçeneği düzenle</Button>}
+          {canManage && <Button size="sm" variant="ghost" onClick={() => { setGroup(entry); setOption(entryOption); setOptionName(entryOption.name); setOptionPrice((entryOption.priceDeltaMinorUnits / 100).toFixed(2)); }}>Seçeneği düzenle</Button>}
         </div>
       </div>)}
-      {canManage && group?.id === entry.id && <form className="catalog-list" onSubmit={saveOption}>
+      {canManage && group?.id === entry.id && <form className="catalog-list catalog-inline-form" onSubmit={saveOption}>
         <h4>{option ? 'Seçeneği düzenle' : 'Seçenek ekle'}</h4>
         <label className="catalog-field">Seçenek adı<input value={optionName} onChange={(event) => setOptionName(event.target.value)} required maxLength={100} /></label>
         <label className="catalog-field">{`Fiyat farkı (${currency})`}<input type="number" min="0" step="0.01" value={optionPrice} disabled={!canPrice} onChange={(event) => setOptionPrice(event.target.value)} /></label>
-        {!canPrice && <small>Fiyat farkı düzenlemek için fiyat yönetimi izni gerekir.</small>}
+        {!canPrice && <small className="catalog-help">Fiyat farkı düzenlemek için fiyat yönetimi izni gerekir.</small>}
         <div className="catalog-actions"><Button type="submit" loading={busy}>Seçeneği kaydet</Button><Button type="button" variant="outline" onClick={() => { setOption(null); setOptionName(''); setOptionPrice('0.00'); }}>Seçenek ekle</Button></div>
       </form>}
     </div>)}

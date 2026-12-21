@@ -174,7 +174,7 @@ describe('menu catalog management', () => {
     vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => { requests.push({ url, init }); return defaultFetch(url, init); }));
     renderCatalog();
     await screen.findByText('Köfte');
-    fireEvent.click(screen.getByRole('button', { name: /86 · Stokta yok/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tükendi işaretle' }));
     fireEvent.click(screen.getByRole('button', { name: 'Stokta yok olarak işaretle' }));
     await screen.findByText('Ürün stok durumu güncellendi.');
     expect(requests.some((entry) => entry.url.endsWith('/quick-86') && entry.init?.method === 'POST')).toBe(true);

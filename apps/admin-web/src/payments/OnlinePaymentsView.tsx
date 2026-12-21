@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Badge, Button, Card, EmptyState, Spinner } from '@restaurant-order/ui';
+import { Badge, Button, Icon, Spinner } from '@restaurant-order/ui';
+import { EmptyBlock, Note, PageHead, Section } from '../layout/AdminPage';
 import { OnlinePaymentListItemDto, OnlinePaymentStatus } from '@restaurant-order/contracts';
 import { apiRequest } from '../apiRequest';
 import { useAuth } from '../auth/AuthContext';
@@ -17,21 +18,36 @@ const STATUS: Record<OnlinePaymentStatus, { label: string; variant: 'success' | 
   Reversed: { label: 'Karta geri gönderildi', variant: 'neutral' },
 };
 
+const when = (iso: string) => new Date(iso).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
+
 const PaymentRow: React.FC<{ payment: OnlinePaymentListItemDto }> = ({ payment }) => (
-  <li style={{ borderTop: '1px solid var(--ro-color-border)', padding: 'var(--ro-space-3) 0', overflowWrap: 'anywhere' }}>
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ro-space-2)', alignItems: 'center' }}>
-      <strong>{formatCurrency(payment.amountMinorUnits, payment.currency)}</strong>
-      {payment.tipMinorUnits > 0 && <span>+ {formatCurrency(payment.tipMinorUnits, payment.currency)} bahşiş</span>}
+  <li className="adm-row" style={payment.needsAttention ? { boxShadow: 'inset 3px 0 0 var(--ro-color-error)' } : undefined}>
+    <div className="adm-row__main" style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--ro-space-5)', flexWrap: 'wrap' }}>
+      <div style={{ minWidth: '120px' }}>
+        <span className="ro-figure" style={{ fontSize: 'var(--ro-font-size-2xl)' }}>{formatCurrency(payment.amountMinorUnits, payment.currency)}</span>
+        {payment.tipMinorUnits > 0 && <span className="adm-row__meta" style={{ display: 'block' }}>+ {formatCurrency(payment.tipMinorUnits, payment.currency)} bahşiş</span>}
+      </div>
+      <div style={{ minWidth: 0, flex: '1 1 220px' }}>
+        <p className="adm-row__title" style={{ fontWeight: 500 }}>
+          Masa <span className="ro-figure">{payment.tableNumber}</span>
+          <span style={{ marginLeft: 'var(--ro-space-3)', color: 'var(--ro-color-text-secondary)' }}>{when(payment.createdAtUtc)}</span>
+        </p>
+        <p className="adm-row__meta" style={{ display: 'flex', flexWrap: 'wrap', gap: '0 var(--ro-space-4)', overflowWrap: 'anywhere' }}>
+          {payment.commissionMinorUnits > 0 && <span>platform komisyonu {formatCurrency(payment.commissionMinorUnits, payment.currency)}</span>}
+          {payment.providerPaymentId && <span>iyzico no {payment.providerPaymentId}</span>}
+          {payment.failureCode && <span>kod {payment.failureCode}</span>}
+        </p>
+        {payment.needsAttention && (
+          <p role="note" className="adm-row__meta" style={{ color: 'var(--ro-color-error-text)' }}>
+            Para çekilmiş olabilir ama işlem tamamlanamadı. Otomatik deneme sürüyor; iyzico panelinden kontrol edin.
+          </p>
+        )}
+      </div>
+    </div>
+    <div className="adm-row__actions">
       <Badge variant={STATUS[payment.status].variant}>{STATUS[payment.status].label}</Badge>
       {payment.needsAttention && <Badge variant="danger">İncelenmeli</Badge>}
     </div>
-    <div style={{ color: 'var(--ro-color-text-secondary)' }}>
-      Masa {payment.tableNumber} · {new Date(payment.createdAtUtc).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}
-      {payment.commissionMinorUnits > 0 && ` · platform komisyonu ${formatCurrency(payment.commissionMinorUnits, payment.currency)}`}
-      {payment.providerPaymentId && ` · iyzico no ${payment.providerPaymentId}`}
-      {payment.failureCode && ` · kod ${payment.failureCode}`}
-    </div>
-    {payment.needsAttention && <div role="note">Para çekilmiş olabilir ama işlem tamamlanamadı. Otomatik deneme sürüyor; iyzico panelinden kontrol edin.</div>}
   </li>
 );
 
@@ -58,24 +74,23 @@ export const OnlinePaymentsView: React.FC = () => {
   }, [load]);
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--ro-space-4)' }}>
-      <div>
-        <h2 style={{ margin: 0 }}>Çevrim İçi Ödeme</h2>
-        <p style={{ margin: 0, color: 'var(--ro-color-text-secondary)' }}>Müşteri hesabını telefondan kartla öder; para iyzico üzerinden kendi hesabınıza geçer.</p>
-      </div>
+    <div className="adm-page">
+      <PageHead
+        title="Çevrim İçi Ödeme"
+        description="Müşteri hesabını telefondan kartla öder; para iyzico üzerinden doğrudan işletmenin hesabına geçer."
+      />
       {user?.role === 'RestaurantAdmin' && <PaymentAccountCard />}
-      <Card padding="md">
-        <section aria-label="Son ödemeler">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--ro-space-3)' }}>
-            <h3 style={{ margin: 0 }}>Son ödemeler{selectedBranch ? ` · ${selectedBranch.name}` : ''}</h3>
-            <Button variant="outline" onClick={() => void load()} style={{ minHeight: '44px' }}>Yenile</Button>
-          </div>
-          {hasError && <p role="alert" style={{ color: 'var(--ro-color-error)' }}>Ödemeler yüklenemedi.</p>}
-          {payments === null ? !hasError && <Spinner label="Ödemeler yükleniyor..." /> : payments.length === 0
-            ? <EmptyState title="Henüz ödeme yok" description="Çevrim içi ödeme, Özellik Yönetimi ekranından şube için açılır." />
-            : <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>{payments.map((p) => <PaymentRow key={p.id} payment={p} />)}</ul>}
-        </section>
-      </Card>
+      <Section
+        aria-label="Son ödemeler"
+        title="Son ödemeler"
+        description={selectedBranch?.name}
+        actions={<Button variant="outline" onClick={() => void load()} style={{ minHeight: '44px' }}><Icon name="refresh" size={18} /> Yenile</Button>}
+      >
+        {hasError && <Note tone="error" role="alert">Ödemeler yüklenemedi.</Note>}
+        {payments === null ? !hasError && <Spinner label="Ödemeler yükleniyor..." /> : payments.length === 0
+          ? <EmptyBlock title="Henüz ödeme yok" description="Çevrim içi ödeme, Özellik Yönetimi ekranından şube için açılır." />
+          : <ul className="adm-list">{payments.map((p) => <PaymentRow key={p.id} payment={p} />)}</ul>}
+      </Section>
     </div>
   );
 };

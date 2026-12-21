@@ -1,5 +1,4 @@
 import React from 'react';
-import { Badge } from '@restaurant-order/ui';
 
 export interface LiveThemePreviewProps {
   backgroundColor: string;
@@ -14,6 +13,10 @@ export interface LiveThemePreviewProps {
   footerText?: string;
 }
 
+/**
+ * Temanın küçük ölçekli kabuk önizlemesi. Kullanıcının seçtiği renkler dışında
+ * her renk tasarım belirteçlerinden gelir; sabit hex yoktur.
+ */
 export const LiveThemePreview: React.FC<LiveThemePreviewProps> = ({
   backgroundColor,
   surfaceColor,
@@ -26,105 +29,41 @@ export const LiveThemePreview: React.FC<LiveThemePreviewProps> = ({
   footerBranchInfo,
   footerText,
 }) => {
+  const title = shellTitle || displayName || 'Restoran Yönetim Paneli';
+  const initial = (displayName || shellTitle || 'R').trim().charAt(0).toLocaleUpperCase('tr-TR');
+
   return (
-    <div
-      data-testid="branding-preview"
-      style={{
-        border: '1px solid var(--ro-color-border)',
-        borderRadius: 'var(--ro-radius-md)',
-        overflow: 'hidden',
-        backgroundColor,
-      }}
-    >
-      <div
-        style={{
-          padding: 'var(--ro-space-3) var(--ro-space-4)',
-          backgroundColor: surfaceColor,
-          borderBottom: '1px solid var(--ro-color-border)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-3)' }}>
-          {logoUrl ? (
-            <img
-              src={logoUrl}
-              alt="Logo"
-              style={{ maxHeight: '28px', maxWidth: '28px', objectFit: 'contain' }}
-            />
-          ) : (
-            <div
-              style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: 'var(--ro-radius-sm)',
-                backgroundColor: primaryColor,
-                color: '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '0.75rem',
-                fontWeight: 'bold',
-              }}
-            >
-              R
-            </div>
-          )}
-          <div>
-            <div style={{ fontWeight: 'bold', fontSize: 'var(--ro-font-size-sm)', color: '#2e1710' }}>
-              {shellTitle || displayName || 'Restoran Yönetim Paneli'}
-            </div>
-            {shellSubtitle && (
-              <div style={{ fontSize: 'var(--ro-font-size-xs)', color: '#6d4636' }}>
-                {shellSubtitle}
-              </div>
-            )}
+    <div data-testid="branding-preview" className="adm-theme-preview" style={{ backgroundColor }}>
+      <div className="adm-theme-preview__bar ro-on-chrome">
+        {logoUrl ? (
+          <img src={logoUrl} alt="Logo" className="adm-theme-preview__logo" />
+        ) : (
+          <span className="adm-theme-preview__mark ro-figure" style={{ backgroundColor: primaryColor }} aria-hidden="true">
+            {initial}
+          </span>
+        )}
+        <div style={{ minWidth: 0 }}>
+          <div className="adm-theme-preview__title">{title}</div>
+          {shellSubtitle && <div className="adm-theme-preview__subtitle">{shellSubtitle}</div>}
+        </div>
+      </div>
+
+      <div className="adm-theme-preview__body">
+        <div className="adm-theme-preview__surface" style={{ backgroundColor: surfaceColor }}>
+          <span className="adm-theme-preview__label">Bugünkü satış</span>
+          <span className="ro-figure adm-theme-preview__figure">₺18.420</span>
+          <div className="adm-theme-preview__actions">
+            <button type="button" tabIndex={-1} className="adm-theme-preview__primary" style={{ backgroundColor: primaryColor }}>
+              Ana düğme
+            </button>
+            <span className="adm-theme-preview__accent" style={{ backgroundColor: accentColor }}>
+              Vurgu
+            </span>
           </div>
         </div>
-        <Badge variant="primary">Önizleme</Badge>
       </div>
 
-      <div style={{ padding: 'var(--ro-space-4)', display: 'flex', gap: 'var(--ro-space-3)', flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          style={{
-            backgroundColor: primaryColor,
-            color: '#ffffff',
-            padding: '8px 16px',
-            borderRadius: '6px',
-            border: 'none',
-            fontWeight: 500,
-            cursor: 'pointer',
-          }}
-        >
-          Primary Buton
-        </button>
-        <button
-          type="button"
-          style={{
-            backgroundColor: accentColor,
-            color: '#2e1710',
-            padding: '8px 16px',
-            borderRadius: '6px',
-            border: 'none',
-            fontWeight: 500,
-            cursor: 'pointer',
-          }}
-        >
-          Accent Vurgu
-        </button>
-      </div>
-
-      <div
-        style={{
-          padding: 'var(--ro-space-2) var(--ro-space-4)',
-          backgroundColor: surfaceColor,
-          borderTop: '1px solid var(--ro-color-border)',
-          fontSize: 'var(--ro-font-size-xs)',
-          color: '#6d4636',
-        }}
-      >
+      <div className="adm-theme-preview__footer" style={{ backgroundColor: surfaceColor }}>
         {footerBranchInfo || footerText || '© 2026 Restaurant Order Platform'}
       </div>
     </div>

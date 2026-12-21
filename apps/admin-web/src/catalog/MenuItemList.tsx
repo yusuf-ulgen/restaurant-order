@@ -1,5 +1,6 @@
 import React from 'react';
-import { Button, Badge, ConfirmationDialog } from '@restaurant-order/ui';
+import { Button, Badge, ConfirmationDialog, Icon, getMenuVisual } from '@restaurant-order/ui';
+import { isSafeCatalogImageUrl } from './catalogValidation';
 import type { MenuItemContract, AvailabilityContract } from '@restaurant-order/contracts';
 import { ItemAvailabilityControl } from './ItemAvailabilityControl';
 import { formatCurrency } from './currencyUtils';
@@ -18,6 +19,9 @@ interface Props {
   onReorder?: (items: MenuItemContract[]) => Promise<void>;
   onError: (error: unknown) => void;
 }
+
+/** Fotoğrafsız ürünün karosunda adın baş harfleri yazılır (emoji yok). */
+const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toLocaleUpperCase('tr-TR')).join('');
 
 export const MenuItemList: React.FC<Props> = ({
   items,
@@ -58,32 +62,35 @@ export const MenuItemList: React.FC<Props> = ({
   return <section aria-labelledby="catalog-item-title">
     <div className="catalog-section-heading">
       <h2 id="catalog-item-title">Ürünler</h2>
-      {canManage && <Button size="md" onClick={onCreate} disabled={!canPrice} aria-describedby={!canPrice ? 'catalog-price-permission' : undefined}>Ürün ekle</Button>}
+      {canManage && <Button size="sm" onClick={onCreate} disabled={!canPrice} aria-describedby={!canPrice ? 'catalog-price-permission' : undefined}><Icon name="plus" size={16} /> Ürün ekle</Button>}
     </div>
-    {!canPrice && canManage && <p id="catalog-price-permission">Ürün oluşturmak için ayrıca fiyat yönetimi izni gerekir.</p>}
-    {items.length === 0 ? <p role="status">Bu kategoride henüz ürün yok.</p> : <div>
+    {!canPrice && canManage && <p id="catalog-price-permission" className="catalog-help">Ürün oluşturmak için ayrıca fiyat yönetimi izni gerekir.</p>}
+    {items.length === 0 ? <p role="status" className="catalog-help" style={{ padding: 'var(--ro-space-6) 0' }}>Bu kategoride henüz ürün yok. Ürün ekleyerek menüyü doldurun.</p> : <div>
       {items.map((item, index) => {
         const state = availability.find((entry) => entry.menuItemId === item.id && entry.itemVariantId === null);
-        return <article className="catalog-item-card" key={item.id}>
-          <div className="catalog-wrap">
+        return <article className="catalog-item-card" key={item.id} aria-label={item.name}>
+          <span className="catalog-item-tile ro-figure" aria-hidden="true" style={{ background: getMenuVisual(item.name).background }}>
+            {item.imageUrl && isSafeCatalogImageUrl(item.imageUrl) ? <img src={item.imageUrl} alt="" loading="lazy" /> : initials(item.name)}
+          </span>
+          <div className="catalog-wrap catalog-item-body">
             <strong>{item.name}</strong>
-            <p>{item.shortDescription}</p>
-            <div className="catalog-actions">
+            {item.shortDescription && <p>{item.shortDescription}</p>}
+            <div className="catalog-item-meta">
               <Badge variant={item.isActive ? 'success' : 'neutral'}>{item.isActive ? 'Aktif' : 'Gizli'}</Badge>
-              <span>{formatCurrency(item.basePriceMinorUnits, currency)}</span>
               {(item.variants?.length ?? 0) > 0 && <span>{item.variants?.length} varyant</span>}
             </div>
           </div>
-          <div className="catalog-actions">
+          <span className="catalog-item-price ro-figure">{formatCurrency(item.basePriceMinorUnits, currency)}</span>
+          <div className="catalog-actions catalog-item-actions">
             {canManage && onReorder && items.length > 1 && (
               <div className="catalog-actions" role="group" aria-label={`${item.name} sırasını değiştir`}>
-                <Button size="sm" variant="outline" aria-label="Yukarı taşı" disabled={index === 0 || reordering} onClick={() => handleMove(index, -1)}>↑</Button>
-                <Button size="sm" variant="outline" aria-label="Aşağı taşı" disabled={index === items.length - 1 || reordering} onClick={() => handleMove(index, 1)}>↓</Button>
+                <Button size="sm" variant="outline" aria-label="Yukarı taşı" disabled={index === 0 || reordering} onClick={() => handleMove(index, -1)}><Icon name="chevronDown" size={16} style={{ transform: 'rotate(180deg)' }} /></Button>
+                <Button size="sm" variant="outline" aria-label="Aşağı taşı" disabled={index === items.length - 1 || reordering} onClick={() => handleMove(index, 1)}><Icon name="chevronDown" size={16} /></Button>
               </div>
             )}
             {canManage && <>
-              <Button size="md" variant="outline" onClick={() => onEdit(item)}>Düzenle</Button>
-              <Button size="md" variant="outline" onClick={() => setPending(item)}>{item.isActive ? 'Gizle' : 'Yayınla'}</Button>
+              <Button size="sm" variant="outline" onClick={() => onEdit(item)}><Icon name="pen" size={16} /> Düzenle</Button>
+              <Button size="sm" variant="ghost" onClick={() => setPending(item)}>{item.isActive ? 'Gizle' : 'Yayınla'}</Button>
             </>}
             <ItemAvailabilityControl item={item} availability={state} canQuick86={canQuick86} onChanged={onAvailabilityChanged} onError={onError} />
           </div>
