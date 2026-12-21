@@ -32,6 +32,7 @@ export const TerminalActivationModal: React.FC<TerminalActivationModalProps> = (
       title="Cihaz Aktivasyonu (Terminal Kaydı)"
       description="Yönetici panelinden oluşturulan 8 haneli tek kullanımlık aktivasyon kodunu girin."
       size="sm"
+      className="ops-sheet-modal"
     >
       {error && (
         <div role="alert" className="ops-note ops-note--danger" style={{ marginBottom: 'var(--ro-space-4)' }}>

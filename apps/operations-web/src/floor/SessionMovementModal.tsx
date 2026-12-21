@@ -130,6 +130,7 @@ export const SessionMovementModal: React.FC<SessionMovementModalProps> = ({
       title="Masa Taşıma / Birleştirme"
       description={`Kaynak Masa: ${sourceTable.table.tableNumber} - ${sourceTable.table.name}`}
       size="sm"
+      className="ops-sheet-modal"
     >
       <div className="ops-stack">
         {/* Hata Alanı */}

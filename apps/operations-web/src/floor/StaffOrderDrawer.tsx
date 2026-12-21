@@ -305,7 +305,7 @@ export const StaffOrderDrawer: React.FC<StaffOrderDrawerProps> = ({
 
   return (
     <div role="dialog" aria-labelledby="staff-order-drawer-title" aria-modal="true" className="ops-backdrop ops-backdrop--side">
-      <div className="ops-panel ops-panel--side">
+      <div className="ops-panel ops-panel--side ops-panel--order">
         <div className="ops-panel__header">
           <div style={{ minWidth: 0 }}>
             <h2 id="staff-order-drawer-title" className="ops-panel__title">

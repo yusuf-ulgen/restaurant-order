@@ -225,7 +225,8 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={`${table.tableNumber} - ${table.name}`}
-      size="md"
+      size="lg"
+      className="ops-drawer"
     >
       <div className="ops-stack" style={{ paddingBottom: 'var(--ro-space-6)' }}>
         {/* Oturum özeti: durum, kapasite ve oturma süresi */}

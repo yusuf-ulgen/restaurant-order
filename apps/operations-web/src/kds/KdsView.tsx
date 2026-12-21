@@ -42,6 +42,7 @@ export const KdsView: React.FC<KdsViewProps> = ({ onExit }) => {
       variant="operations"
       maxWidth="full"
       header={{
+        className: 'kds-header',
         title: <h1 className="title">{QUEUE_LABELS[queue]} Ekranı</h1>,
         subtitle: <p className="subtitle">{`${terminal?.terminalName ? `${terminal.terminalName}, ` : ''}${board.totalCount} açık fiş`}</p>,
         actions: (
@@ -56,7 +57,7 @@ export const KdsView: React.FC<KdsViewProps> = ({ onExit }) => {
               }}
             >
               <Icon name="lock" size={18} />
-              Kilitle
+              <span className="ops-header-label">Kilitle</span>
             </Button>
           </div>
         ),

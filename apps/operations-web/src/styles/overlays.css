@@ -1,0 +1,214 @@
+/* ==========================================================================
+   Diyaloglar: kendi çizdiğimiz arka perde ve paneller (sipariş çekmecesi,
+   ürün seçici, iptal) ile ortak Modal/Drawer'ın ekran boyuna göre davranışı.
+   - Telefon (<640): ortadaki diyaloglar alttan açılan sayfaya dönüşür (başparmak erişimi).
+   - Tablet ve üstü (≥768): ortada kart ya da sağ yan panel.
+   ========================================================================== */
+
+/* Kendi çizdiğimiz diyaloglar için arka perde */
+.ops-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  background: color-mix(in srgb, var(--ro-color-bg-inverse) 55%, transparent);
+}
+
+.ops-backdrop--side {
+  justify-content: flex-end;
+  z-index: var(--ro-z-modal);
+}
+
+.ops-backdrop--bottom {
+  align-items: flex-end;
+  justify-content: center;
+  z-index: calc(var(--ro-z-modal) + 10);
+}
+
+.ops-backdrop--center {
+  align-items: center;
+  justify-content: center;
+  padding: var(--ro-space-4);
+  z-index: calc(var(--ro-z-modal) + 20);
+}
+
+.ops-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--ro-color-surface);
+  color: var(--ro-color-text-primary);
+  box-shadow: var(--ro-shadow-xl);
+}
+
+.ops-panel--side {
+  max-width: 720px;
+  height: 100%;
+  height: 100dvh;
+}
+
+.ops-panel--bottom {
+  max-width: 560px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  border-radius: var(--ro-radius-xl) var(--ro-radius-xl) 0 0;
+  overflow: hidden;
+}
+
+.ops-panel--center {
+  max-width: 480px;
+  max-height: calc(100dvh - 32px);
+  border-radius: var(--ro-radius-lg);
+  overflow: hidden;
+}
+
+.ops-panel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-4) var(--ro-space-5);
+  border-bottom: 1px solid var(--ro-color-border);
+}
+
+.ops-panel__title {
+  margin: 0;
+  font-size: var(--ro-font-size-xl);
+}
+
+.ops-panel__meta {
+  margin: 2px 0 0;
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.ops-panel__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--ro-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-5);
+}
+
+.ops-panel__footer {
+  display: flex;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-4) var(--ro-space-5);
+  border-top: 1px solid var(--ro-color-border);
+}
+
+.ops-panel__footer > * {
+  min-height: 48px;
+}
+
+.ops-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--ro-touch-target-min);
+  height: var(--ro-touch-target-min);
+  margin: -6px -10px 0 0;
+  border: 0;
+  border-radius: var(--ro-radius-md);
+  background: transparent;
+  color: var(--ro-color-text-secondary);
+  cursor: pointer;
+}
+
+.ops-close:hover {
+  background: var(--ro-color-surface-hover);
+  color: var(--ro-color-text-primary);
+}
+
+/* Telefon: panel iç boşlukları daralır, başlık küçülür. */
+@media (max-width: 479px) {
+  .ops-panel__header {
+    padding: var(--ro-space-3) var(--ro-space-4);
+  }
+
+  .ops-panel__body {
+    padding: var(--ro-space-4);
+    gap: var(--ro-space-4);
+  }
+
+  .ops-panel__footer {
+    padding: var(--ro-space-3) var(--ro-space-4);
+  }
+
+  .ops-panel__title {
+    font-size: var(--ro-font-size-lg);
+  }
+}
+
+/* Telefon: ortadaki diyalog (ürün iptali) alttan sayfa olur; düğmeler eşit genişlikte. */
+@media (max-width: 639px) {
+  .ops-backdrop--center {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .ops-panel--center {
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: var(--ro-radius-xl) var(--ro-radius-xl) 0 0;
+  }
+
+  .ops-panel--center .ops-panel__footer,
+  .ops-panel--bottom .ops-panel__footer {
+    padding-bottom: calc(var(--ro-space-3) + var(--ro-safe-area-bottom));
+  }
+
+  .ops-panel--center .ops-panel__footer > *,
+  .ops-panel--bottom .ops-panel__footer > * {
+    flex: 1 1 0;
+  }
+}
+
+/* Tablet ve üstü: ürün seçici alttan değil, ortada kart olarak açılır. */
+@media (min-width: 768px) {
+  .ops-backdrop--bottom {
+    align-items: center;
+    padding: var(--ro-space-6);
+  }
+
+  .ops-panel--bottom {
+    max-height: min(88dvh, 820px);
+    border-radius: var(--ro-radius-xl);
+  }
+}
+
+/* Ortak Modal (çağrılar, masa taşıma): mobil tarayıcı çubuğunu hesaba katan yükseklik;
+   telefonda alttan açılan sayfa. Modal satır içi stil kullandığı için !important gerekir. */
+.ops-sheet-modal {
+  max-height: calc(100dvh - 32px) !important;
+}
+
+@media (max-width: 639px) {
+  [data-testid='overlay-backdrop']:has(> .ops-sheet-modal) {
+    align-items: flex-end !important;
+  }
+
+  .ops-sheet-modal {
+    margin: 0 !important;
+    max-width: 100% !important;
+    max-height: 92dvh !important;
+    border-bottom: 0 !important;
+    border-radius: var(--ro-radius-xl) var(--ro-radius-xl) 0 0 !important;
+    padding-bottom: var(--ro-safe-area-bottom);
+  }
+}
+
+/* Ortak Drawer (masa detayı, gün sonu, yazdırma, KDS listeleri):
+   telefonda tam genişlik, tablet ve üstünde sağ yan panel. */
+.ops-drawer {
+  padding-bottom: var(--ro-safe-area-bottom);
+}
+
+@media (max-width: 767px) {
+  .ops-drawer {
+    max-width: 100% !important;
+    border-left: 0 !important;
+  }
+}

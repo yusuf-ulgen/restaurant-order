@@ -231,3 +231,39 @@
   color: var(--ro-color-text-secondary);
 }
 
+
+/* Telefon: oturum çekmecesi zaten kayar; turlar listesinde iç içe kaydırma olmaz.
+   Satır düğmeleri parmak boyutunda, dar satırda fiyat ve düğmeler alta iner. */
+@media (max-width: 767px) {
+  .ops-rounds {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .ops-line-btn {
+    min-height: var(--ro-touch-target-min);
+  }
+
+  .ops-facts {
+    gap: var(--ro-space-5);
+  }
+
+  .ops-session-summary > button {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 479px) {
+  .ops-round__line {
+    flex-wrap: wrap;
+    row-gap: var(--ro-space-1);
+  }
+
+  .ops-round__side {
+    margin-left: auto;
+  }
+
+  .ops-open-session {
+    padding: var(--ro-space-4);
+  }
+}

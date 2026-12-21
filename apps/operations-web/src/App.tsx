@@ -106,8 +106,14 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
         actions: (
           <div className="ops-header-actions">
             <RealtimeStatusBadge status={realtimeStatus} />
-            <Badge variant="primary">{staffUser?.role || 'Garson'}</Badge>
-            {terminal && <Badge variant="neutral">{terminal.terminalName}</Badge>}
+            <span className="ops-header-role">
+              <Badge variant="primary">{staffUser?.role || 'Garson'}</Badge>
+            </span>
+            {terminal && (
+              <span className="ops-header-terminal">
+                <Badge variant="neutral">{terminal.terminalName}</Badge>
+              </span>
+            )}
             <Button
               variant={pendingCallsCount > 0 ? 'primary' : 'outline'}
               size="sm"
@@ -116,22 +122,26 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
               data-testid="operations-calls-drawer-toggle"
             >
               <Icon name="serviceBell" size={18} />
-              Çağrılar ({pendingCallsCount})
+              {/* Dar ekranda yalnızca sayı görünür; erişilebilir ad "Çağrılar (n)" olarak kalır. */}
+              <span className="ops-header-label">Çağrılar ({pendingCallsCount})</span>
+              <span className="ops-header-short" aria-hidden="true">
+                {pendingCallsCount}
+              </span>
               {readyItemsCount > 0 && <span className="ops-ready-count">{`${readyItemsCount} hazır`}</span>}
             </Button>
             {onOpenKds && (
-              <Button variant="outline" size="sm" onClick={onOpenKds}>
+              <Button variant="outline" size="sm" onClick={onOpenKds} title="Mutfak / Bar ekranı">
                 <Icon name="flame" size={18} />
-                Mutfak / Bar
+                <span className="ops-header-label">Mutfak / Bar</span>
               </Button>
             )}
             {terminal && (
               <PrintingIndicator branchId={terminal.branchId} revision={notifications.find((n) => n.eventType === 'print.job_failed')?.id} />
             )}
             {canCloseDay && (
-              <Button variant="outline" size="sm" onClick={() => setIsDayClosingOpen(true)}>
+              <Button variant="outline" size="sm" onClick={() => setIsDayClosingOpen(true)} title="Gün sonu raporu">
                 <Icon name="receipt" size={18} />
-                Gün Sonu
+                <span className="ops-header-label">Gün Sonu</span>
               </Button>
             )}
             <Button
@@ -154,7 +164,7 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
               title="Vardiya oturumunu kilitle ve PIN ekranına dön"
             >
               <Icon name="lock" size={18} />
-              Kilitle
+              <span className="ops-header-label">Kilitle</span>
             </Button>
           </div>
         ),

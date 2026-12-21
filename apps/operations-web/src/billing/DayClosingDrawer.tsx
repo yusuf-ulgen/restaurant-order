@@ -144,7 +144,7 @@ export const DayClosingDrawer: React.FC<DayClosingDrawerProps> = ({ isOpen, onCl
   };
 
   return (
-    <Drawer isOpen={isOpen} onClose={onClose} title="Gün Sonu">
+    <Drawer isOpen={isOpen} onClose={onClose} title="Gün Sonu" size="lg" className="ops-drawer">
       <div className="ops-stack">
         {error && (
           <div role="alert" className="ops-note ops-note--danger">

@@ -313,3 +313,64 @@
   font-size: var(--ro-font-size-xs);
   color: var(--ro-color-text-secondary);
 }
+
+/* --------------------------------------------------------------------------
+   KDS ekran boyları. Asıl hedef duvardaki yatay tablet / ekran (1024–1920):
+   sütunlar ~300 px'ten dolar (tablette 2–3, geniş ekranda 4–6).
+   Telefonda tek sütun ve sarılan araç çubuğu.
+   -------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  .kds {
+    gap: var(--ro-space-3);
+  }
+
+  .kds-toolbar__spacer {
+    display: none;
+  }
+
+  .kds-toolbar > .ops-segmented {
+    flex: 1 1 100%;
+  }
+
+  .kds-toolbar > .ops-segmented > button {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  .kds-toolbar > button {
+    flex: 1 1 auto;
+  }
+
+  .kds-board {
+    gap: var(--ro-space-3);
+  }
+
+  .kds-ticket__head {
+    padding: var(--ro-space-3);
+  }
+
+  .kds-ticket__meta,
+  .kds-ticket__flags,
+  .kds-items {
+    padding-inline: var(--ro-space-3);
+  }
+
+  .kds-ticket__foot {
+    padding: var(--ro-space-3);
+  }
+
+  .kds-timer__value {
+    font-size: var(--ro-font-size-3xl);
+  }
+}
+
+@media (max-width: 359px) {
+  .kds-item {
+    grid-template-columns: 2.2rem 1fr;
+  }
+
+  .kds-item__action {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

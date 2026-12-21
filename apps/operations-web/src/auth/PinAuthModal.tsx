@@ -31,6 +31,7 @@ export const PinAuthModal: React.FC<PinAuthModalProps> = ({
       title="Personel Hızlı Geçiş"
       description="4 haneli PIN kodunuzu girerek vardiya oturumu başlatın."
       size="sm"
+      className="ops-sheet-modal"
     >
       <PinPad
         onSubmit={handlePinSubmit}

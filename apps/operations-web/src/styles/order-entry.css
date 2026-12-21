@@ -283,3 +283,120 @@
   text-align: center;
 }
 
+
+/* --------------------------------------------------------------------------
+   Hızlı sipariş düzeni.
+   Telefon (<768): menü tam ekran, sepet alt kenarda özet çubuğu; satırlar
+   "Satırları göster" ile açılır. Tablet ve üstü: menü solda, sepet sağ sütunda.
+   -------------------------------------------------------------------------- */
+.ops-cart__toggle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .ops-menu-bar {
+    padding: var(--ro-space-3) var(--ro-space-4);
+  }
+
+  .ops-menu-bar .ro-scroll-strip {
+    margin-inline: calc(-1 * var(--ro-space-4));
+    padding-inline: var(--ro-space-4);
+  }
+
+  .ops-menu-scroll {
+    padding: var(--ro-space-3) var(--ro-space-4);
+  }
+
+  .ops-cart {
+    gap: var(--ro-space-2);
+    padding: var(--ro-space-3) var(--ro-space-4) calc(var(--ro-space-3) + var(--ro-safe-area-bottom));
+    box-shadow: 0 -10px 24px -20px rgba(0, 0, 0, 0.6);
+  }
+
+  .ops-cart__head {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .ops-cart__head .ops-section__title {
+    flex: 1 1 100%;
+  }
+
+  .ops-cart__toggle {
+    display: inline-flex;
+    margin-left: calc(-1 * var(--ro-space-2));
+  }
+
+  .ops-cart__toggle[aria-expanded='true'] > svg {
+    transform: rotate(180deg);
+  }
+
+  .ops-cart[data-expanded='false'] .ops-cart__lines,
+  .ops-cart[data-expanded='false'] .ops-cart__totals {
+    display: none;
+  }
+
+  .ops-cart__lines {
+    max-height: min(240px, 38dvh);
+  }
+
+  .ops-text-btn {
+    min-height: var(--ro-touch-target-min);
+  }
+}
+
+@media (min-width: 768px) {
+  .ops-panel--order {
+    max-width: min(1180px, 100%);
+  }
+
+  .ops-panel--order:has(> .ops-cart) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 36%, 400px);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .ops-panel--order > .ops-panel__header {
+    grid-column: 1 / -1;
+  }
+
+  .ops-panel--order > .ops-menu {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .ops-panel--order > .ops-cart {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    overflow-y: auto;
+    border-top: 0;
+    border-left: 1px solid var(--ro-color-border-strong);
+    background: var(--ro-color-surface-subtle);
+  }
+
+  .ops-panel--order .ops-cart__lines {
+    flex: 1 1 auto;
+    max-height: none;
+    min-height: 96px;
+  }
+
+  .ops-panel--order .ops-cart--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Sütun düzeninde arama kutusu araç çubuğundaki gibi esnemez; yalnız kendi yüksekliğini alır. */
+.ops-menu-bar {
+  flex-shrink: 0;
+}
+
+.ops-menu-bar > .ops-search {
+  flex: none;
+}
+
+.ops-stack > .ops-search {
+  flex: none;
+}

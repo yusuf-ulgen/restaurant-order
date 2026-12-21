@@ -1,6 +1,8 @@
 @import '@restaurant-order/ui/src/tokens.css';
 @import '@restaurant-order/ui/src/base.css';
 @import './styles/panels.css';
+@import './styles/header.css';
+@import './styles/overlays.css';
 @import './styles/auth.css';
 @import './styles/floor.css';
 @import './styles/orders.css';
@@ -13,15 +15,4 @@
   --ro-color-chrome: #1e2622;
   --ro-color-chrome-text: #f2f4ef;
   --ro-color-bg: #e9ebe6;
-}
-
-/* Dar ekranda işlem düğmeleri başlığın altına iner; aksi halde ekran dışında kalıp erişilemez olurlar. */
-@media (max-width: 1023px) {
-  .operations-header {
-    flex-wrap: wrap;
-  }
-
-  .operations-header [data-testid='header-actions'] {
-    flex: 1 1 100% !important;
-  }
 }

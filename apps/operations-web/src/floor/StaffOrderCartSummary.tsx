@@ -24,6 +24,11 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
   isSubmitting,
   errorMessage,
 }) => {
+  // Telefonda sepet alt kenarda ince bir özet çubuğudur; satırlar istenince açılır.
+  // Tablet ve üstünde yan sütunda her zaman açıktır (düğme CSS ile gizlenir).
+  const [isExpanded, setIsExpanded] = React.useState(false);
+  const linesId = React.useId();
+
   // Pure authoritative financial calculation matching storage & submission exactly
   const totals = React.useMemo(() => {
     return calculateStaffOrderFinancials(lines, runtimeMenu);
@@ -32,22 +37,32 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
   const money = (minor: number) => `₺${(minor / 100).toFixed(2)}`;
 
   if (lines.length === 0) {
-    return <div className="ops-cart ops-cart--empty">Sepet boş. Yukarıdan bir ürüne dokunarak siparişe ekleyin.</div>;
+    return <div className="ops-cart ops-cart--empty">Sepet boş. Menüden bir ürüne dokunarak siparişe ekleyin.</div>;
   }
 
   return (
-    <div className="ops-cart">
-      <div className="ops-section__head">
+    <div className="ops-cart" data-expanded={isExpanded}>
+      <div className="ops-section__head ops-cart__head">
         <h3 className="ops-section__title" style={{ fontSize: 'var(--ro-font-size-md)' }}>
           Sipariş Taslağı ({lines.reduce((s, l) => s + l.quantity, 0)} Kalem)
         </h3>
-        <button type="button" className="ops-text-btn ops-text-btn--danger" disabled={isSubmitting} onClick={onClearCart}>
+        <button
+          type="button"
+          className="ops-text-btn ops-cart__toggle"
+          aria-expanded={isExpanded}
+          aria-controls={linesId}
+          onClick={() => setIsExpanded((v) => !v)}
+        >
+          <Icon name="chevronDown" size={16} />
+          {isExpanded ? 'Satırları gizle' : 'Satırları göster'}
+        </button>
+        <button type="button" className="ops-text-btn ops-text-btn--danger ops-cart__clear" disabled={isSubmitting} onClick={onClearCart}>
           <Icon name="trash" size={16} />
           Taslağı temizle
         </button>
       </div>
 
-      <ul className="ops-cart__lines">
+      <ul id={linesId} className="ops-cart__lines">
         {lines.map((line) => (
           <li key={line.id} className="ops-cart__line">
             <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
@@ -86,7 +101,7 @@ export const StaffOrderCartSummary: React.FC<StaffOrderCartSummaryProps> = ({
         ))}
       </ul>
 
-      <div className="ops-rows">
+      <div className="ops-rows ops-cart__totals">
         <div className="ops-row">
           <span>Ara toplam (net)</span>
           <span>{money(totals.netSubtotalMinorUnits)}</span>
