@@ -1,0 +1,374 @@
+/* ==========================================================================
+   Platform konsolu: sık satırlı tablolar, tek satırlık süzgeç çubuğu,
+   nokta ve metinle durum, dar kesimli büyük rakamlar. Süs yok.
+   ========================================================================== */
+
+/* --- Sayfa başlığı ------------------------------------------------------- */
+.pc-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-5);
+  min-width: 0;
+}
+
+.pc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ro-space-3) var(--ro-space-6);
+}
+
+.pc-head h2 {
+  margin: 0;
+  font-size: var(--ro-font-size-3xl);
+  line-height: var(--ro-line-height-none);
+}
+
+.pc-head p {
+  margin: var(--ro-space-2) 0 0;
+  max-width: 64ch;
+  color: var(--ro-color-text-secondary);
+  font-size: var(--ro-font-size-sm);
+}
+
+/* --- Panel: tablo, süzgeç çubuğu ve alt bilgi tek yüzeyde ----------------- */
+.pc-panel {
+  min-width: 0;
+  background: var(--ro-color-surface);
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-lg);
+  box-shadow: var(--ro-shadow-xs);
+  overflow: hidden;
+}
+
+.pc-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ro-space-2) var(--ro-space-4);
+  padding: var(--ro-space-4) var(--ro-space-5) var(--ro-space-3);
+}
+
+.pc-panel-head h3 {
+  margin: 0;
+  font-size: var(--ro-font-size-lg);
+}
+
+.pc-panel-head p {
+  margin: 0;
+  color: var(--ro-color-text-secondary);
+  font-size: var(--ro-font-size-sm);
+}
+
+.pc-panel-body {
+  padding: var(--ro-space-4) var(--ro-space-5);
+}
+
+.pc-panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-3) var(--ro-space-5);
+  border-top: 1px solid var(--ro-color-border-subtle);
+  color: var(--ro-color-text-secondary);
+  font-size: var(--ro-font-size-sm);
+}
+
+/* --- Süzgeç çubuğu ------------------------------------------------------- */
+.pc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-4) var(--ro-space-5);
+  border-bottom: 1px solid var(--ro-color-border);
+  background: var(--ro-color-surface-subtle);
+}
+
+.pc-toolbar > div {
+  margin-bottom: 0 !important;
+  flex: 0 1 200px;
+  min-width: 160px;
+}
+
+.pc-toolbar > .pc-grow {
+  flex: 1 1 260px;
+}
+
+.pc-toolbar-end {
+  margin-left: auto;
+  align-self: center;
+  color: var(--ro-color-text-secondary);
+  font-size: var(--ro-font-size-sm);
+  white-space: nowrap;
+}
+
+/* --- Tablo --------------------------------------------------------------- */
+.pc-scroll {
+  overflow-x: auto;
+}
+
+.pc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ro-font-size-sm);
+}
+
+.pc-table caption {
+  text-align: left;
+}
+
+.pc-table thead th {
+  padding: var(--ro-space-2) var(--ro-space-4);
+  border-bottom: 1px solid var(--ro-color-border);
+  color: var(--ro-color-text-tertiary);
+  font-size: var(--ro-font-size-xs);
+  font-weight: var(--ro-font-weight-semibold);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.pc-table td,
+.pc-table tbody th {
+  padding: var(--ro-space-3) var(--ro-space-4);
+  border-top: 1px solid var(--ro-color-border-subtle);
+  text-align: left;
+  vertical-align: middle;
+  font-weight: var(--ro-font-weight-regular);
+}
+
+.pc-table tbody tr:first-child > * {
+  border-top: 0;
+}
+
+.pc-table th:first-child,
+.pc-table td:first-child {
+  padding-left: var(--ro-space-5);
+}
+
+.pc-table th:last-child,
+.pc-table td:last-child {
+  padding-right: var(--ro-space-5);
+}
+
+@media (hover: hover) {
+  .pc-table tbody tr:hover > * {
+    background: var(--ro-color-surface-hover);
+  }
+}
+
+.pc-table .pc-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-table tfoot td,
+.pc-table tfoot th {
+  padding: var(--ro-space-3) var(--ro-space-4);
+  border-top: 1px solid var(--ro-color-border);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.pc-name {
+  display: block;
+  color: var(--ro-color-text-primary);
+  font-weight: var(--ro-font-weight-semibold);
+  overflow-wrap: break-word;
+  min-width: 9rem;
+}
+
+.pc-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--ro-color-text-tertiary);
+  font-size: var(--ro-font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.pc-code {
+  font-family: var(--ro-font-mono);
+  font-size: var(--ro-font-size-xs);
+  color: var(--ro-color-text-secondary);
+}
+
+.pc-muted {
+  color: var(--ro-color-text-tertiary);
+}
+
+.pc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ro-space-2);
+}
+
+/* --- Durum: nokta ve metin ---------------------------------------------- */
+.pc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-medium);
+  white-space: nowrap;
+  color: var(--pc-tone-text, var(--ro-color-text-secondary));
+}
+
+.pc-status::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--ro-radius-full);
+  background: var(--pc-tone, var(--ro-color-border-strong));
+}
+
+.pc-status[data-tone='success'] { --pc-tone: var(--ro-color-success); --pc-tone-text: var(--ro-color-success-text); }
+.pc-status[data-tone='warning'] { --pc-tone: var(--ro-color-warning); --pc-tone-text: var(--ro-color-warning-text); }
+.pc-status[data-tone='danger'] { --pc-tone: var(--ro-color-danger); --pc-tone-text: var(--ro-color-error-text); }
+.pc-status[data-tone='info'] { --pc-tone: var(--ro-color-primary); --pc-tone-text: var(--ro-color-primary); }
+
+/* Bekleyen sorun: nokta halkayla vurgulanır (hareket yok). */
+.pc-status[data-tone='danger']::before,
+.pc-status[data-tone='warning']::before {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc-tone) 22%, transparent);
+}
+
+/* --- Göstergeler: çizgiyle ayrılmış sayılar ------------------------------ */
+.pc-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.pc-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-2);
+  min-width: 0;
+  padding: var(--ro-space-5);
+  box-shadow: inset 1px 0 0 var(--ro-color-border-subtle), inset 0 1px 0 var(--ro-color-border-subtle);
+}
+
+.pc-metric-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ro-space-2);
+  color: var(--ro-color-text-secondary);
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-medium);
+}
+
+.pc-metric-value {
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  color: var(--ro-color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.pc-metric-note {
+  color: var(--ro-color-text-tertiary);
+  font-size: var(--ro-font-size-xs);
+}
+
+/* Paneli dolduran gösterge ızgarasında dış kenar çizgileri gizlenir. */
+.pc-panel > .pc-metrics {
+  margin: -1px 0 0 -1px;
+}
+
+/* --- Genel durum satırı (sistem sağlığı) -------------------------------- */
+.pc-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ro-space-2) var(--ro-space-6);
+  padding: var(--ro-space-5);
+  border-bottom: 1px solid var(--ro-color-border);
+}
+
+.pc-verdict .pc-status {
+  font-size: var(--ro-font-size-xl);
+  font-weight: var(--ro-font-weight-semibold);
+  gap: var(--ro-space-3);
+}
+
+.pc-verdict .pc-status::before {
+  width: 12px;
+  height: 12px;
+}
+
+.pc-verdict p {
+  margin: 0;
+  color: var(--ro-color-text-secondary);
+  font-size: var(--ro-font-size-sm);
+}
+
+/* --- Bildirim ve boş durum ---------------------------------------------- */
+.pc-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--ro-space-2);
+  margin: 0;
+  padding: var(--ro-space-3) var(--ro-space-4);
+  border: 1px solid var(--ro-color-success-border);
+  border-radius: var(--ro-radius-md);
+  background: var(--ro-color-success-subtle);
+  color: var(--ro-color-success-text);
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-medium);
+}
+
+.pc-problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-3) var(--ro-space-4);
+  border: 1px solid var(--ro-color-error-border);
+  border-radius: var(--ro-radius-md);
+  background: var(--ro-color-error-subtle);
+}
+
+.pc-problem [role='alert'] {
+  margin: 0 !important;
+}
+
+.pc-empty {
+  margin: 0;
+  padding: var(--ro-space-10) var(--ro-space-5);
+  color: var(--ro-color-text-secondary);
+  text-align: center;
+}
+
+.pc-loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--ro-space-10) var(--ro-space-5);
+}
+
+.pc-footnote {
+  margin: 0;
+  max-width: 78ch;
+  color: var(--ro-color-text-tertiary);
+  font-size: var(--ro-font-size-xs);
+  line-height: var(--ro-line-height-normal);
+}
+
+/* İşlem düğmeleri kendi satırında kırılmaz; dar ekranda alt alta dizilir. */
+.pc-actions > * {
+  white-space: nowrap;
+}
+
+@media (max-width: 1280px) {
+  .pc-table thead th,
+  .pc-table td,
+  .pc-table tbody th {
+    padding-left: var(--ro-space-3);
+    padding-right: var(--ro-space-3);
+  }
+}

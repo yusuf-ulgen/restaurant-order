@@ -53,29 +53,46 @@ export const TenantForm: React.FC<TenantFormProps> = ({ plans, isBusy, error, on
 
   return (
     <form onSubmit={handleSubmit} aria-label="Yeni işletme" noValidate>
-      <FormField id="tenant-name" label="İşletme adı" required error={errors.name}><Input maxLength={200} {...field('name')} /></FormField>
-      <FormField id="tenant-slug" label="İşletme kodu" required error={errors.slug} description="Personel girişte bu kodu yazar. Sonradan değiştirilemez.">
-        <Input
-          maxLength={64} value={slug}
-          onChange={(e) => {
-            setIsSlugEdited(true);
-            setValues({ ...values, slug: e.target.value });
-          }}
-        />
-      </FormField>
-      <FormField id="tenant-brand" label="Marka adı" description="Boş bırakılırsa işletme adı kullanılır"><Input maxLength={200} {...field('brandName')} /></FormField>
-      <FormField id="tenant-branch" label="İlk şube" required error={errors.branchName}><Input maxLength={200} {...field('branchName')} /></FormField>
-      <FormField id="tenant-timezone" label="Saat dilimi"><Select options={TIMEZONES} {...field('timezone')} /></FormField>
-      <FormField id="tenant-currency" label="Para birimi"><Select options={CURRENCIES} {...field('currency')} /></FormField>
-      <FormField id="tenant-plan" label="Plan">
-        <Select options={[{ value: '', label: 'Sonra seçilecek' }, ...plans.filter((p) => p.isActive).map((p) => ({ value: p.id, label: p.name }))]} {...field('planId')} />
-      </FormField>
-      <FormField id="tenant-admin-email" label="Yönetici e-postası" required error={errors.adminEmail} description="Hesap kurulum bağlantısı bu adrese gönderilir">
-        <Input type="email" {...field('adminEmail')} />
-      </FormField>
-      <FormField id="tenant-admin-name" label="Yönetici adı"><Input maxLength={80} {...field('adminName')} /></FormField>
+      <fieldset className="pc-form-group">
+        <legend>İşletme bilgileri</legend>
+        <FormField id="tenant-name" label="İşletme adı" required error={errors.name}><Input maxLength={200} {...field('name')} /></FormField>
+        <div className="pc-form-row">
+          <FormField id="tenant-slug" label="İşletme kodu" required error={errors.slug} description="Personel girişte bu kodu yazar. Sonradan değiştirilemez.">
+            <Input
+              maxLength={64} value={slug} style={{ fontFamily: 'var(--ro-font-mono)' }}
+              onChange={(e) => {
+                setIsSlugEdited(true);
+                setValues({ ...values, slug: e.target.value });
+              }}
+            />
+          </FormField>
+          <FormField id="tenant-brand" label="Marka adı" description="Boş bırakılırsa işletme adı kullanılır"><Input maxLength={200} {...field('brandName')} /></FormField>
+        </div>
+      </fieldset>
+      <fieldset className="pc-form-group">
+        <legend>Şube ve bölge</legend>
+        <FormField id="tenant-branch" label="İlk şube" required error={errors.branchName}><Input maxLength={200} {...field('branchName')} /></FormField>
+        <div className="pc-form-row">
+          <FormField id="tenant-timezone" label="Saat dilimi"><Select options={TIMEZONES} {...field('timezone')} /></FormField>
+          <FormField id="tenant-currency" label="Para birimi"><Select options={CURRENCIES} {...field('currency')} /></FormField>
+        </div>
+      </fieldset>
+      <fieldset className="pc-form-group">
+        <legend>Plan ve yönetici</legend>
+        <FormField id="tenant-plan" label="Plan">
+          <Select options={[{ value: '', label: 'Sonra seçilecek' }, ...plans.filter((p) => p.isActive).map((p) => ({ value: p.id, label: p.name }))]} {...field('planId')} />
+        </FormField>
+        <div className="pc-form-row">
+          <FormField id="tenant-admin-email" label="Yönetici e-postası" required error={errors.adminEmail} description="Hesap kurulum bağlantısı bu adrese gönderilir">
+            <Input type="email" {...field('adminEmail')} />
+          </FormField>
+          <FormField id="tenant-admin-name" label="Yönetici adı"><Input maxLength={80} {...field('adminName')} /></FormField>
+        </div>
+      </fieldset>
       {error && <ErrorText>{error}</ErrorText>}
-      <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy} style={{ width: '100%', minHeight: '44px' }}>İşletmeyi Aç</Button>
+      <div className="pc-form-actions">
+        <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy}>İşletmeyi aç</Button>
+      </div>
     </form>
   );
 };

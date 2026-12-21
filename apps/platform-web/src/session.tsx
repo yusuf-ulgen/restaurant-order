@@ -61,15 +61,18 @@ export const SignInForm: React.FC<{ onSignIn: (email: string, password: string) 
   };
 
   return (
-    <Storefront as="main">
-      <ShopCard sign="🏪">
-        <h1 style={{ margin: '0 0 var(--ro-space-5)', fontSize: '1.625rem', textAlign: 'center' }}>Platform Yönetimi</h1>
-        <form onSubmit={handleSubmit}>
-          <FormField id="email" label="E-posta" required><Input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></FormField>
-          <FormField id="password" label="Parola" required><Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></FormField>
-          {error && <ErrorText>{error}</ErrorText>}
-          <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy} style={{ width: '100%', minHeight: '44px' }}>Giriş Yap</Button>
-        </form>
+    <Storefront as="main" mark="Platform">
+      <ShopCard>
+        <div className="pc-signin">
+          <h1>Platform yönetimi</h1>
+          <p>Süper yönetici hesabıyla girin. Restoran personeli kendi uygulamasından giriş yapar.</p>
+          <form onSubmit={handleSubmit}>
+            <FormField id="email" label="E-posta" required><Input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></FormField>
+            <FormField id="password" label="Parola" required><Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></FormField>
+            {error && <ErrorText>{error}</ErrorText>}
+            <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy} style={{ width: '100%', marginTop: 'var(--ro-space-2)' }}>Giriş yap</Button>
+          </form>
+        </div>
       </ShopCard>
     </Storefront>
   );

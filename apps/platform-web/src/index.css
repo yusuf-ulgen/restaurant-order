@@ -1,9 +1,10 @@
 @import '@restaurant-order/ui/src/tokens.css';
 @import '@restaurant-order/ui/src/base.css';
+@import './console.css';
+@import './console-forms.css';
 
-/* Çini mavisi: platform yönetimi */
+/* Platform: restoranlardan ayrışsın diye petrol mavisi. */
 :root {
-  /* Platform: restoranlardan ayrışsın diye petrol mavisi. */
   --ro-color-primary: #1f5466;
   --ro-color-primary-hover: #173f4d;
   --ro-color-primary-subtle: #e3edf0;

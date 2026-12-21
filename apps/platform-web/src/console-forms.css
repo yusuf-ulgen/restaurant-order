@@ -1,0 +1,97 @@
+/* Platform konsolu: pencere içi formlar, giriş ekranı, kabuk ve yardımcı sınıflar. */
+
+/* --- Formlar (pencere içi) ---------------------------------------------- */
+.pc-form-lead {
+  margin: 0 0 var(--ro-space-4);
+  color: var(--ro-color-text-secondary);
+  font-size: var(--ro-font-size-sm);
+  line-height: var(--ro-line-height-normal);
+}
+
+.pc-form-group {
+  margin: 0 0 var(--ro-space-2);
+  padding: 0;
+  border: 0;
+}
+
+.pc-form-group + .pc-form-group {
+  padding-top: var(--ro-space-4);
+  border-top: 1px solid var(--ro-color-border-subtle);
+}
+
+.pc-form-group legend {
+  padding: 0;
+  margin-bottom: var(--ro-space-3);
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-semibold);
+  color: var(--ro-color-text-primary);
+}
+
+.pc-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0 var(--ro-space-3);
+}
+
+.pc-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ro-space-2);
+  margin-top: var(--ro-space-2);
+}
+
+.pc-warning {
+  margin: 0 0 var(--ro-space-4);
+  padding: var(--ro-space-3) var(--ro-space-4);
+  border-left: 3px solid var(--ro-color-warning);
+  background: var(--ro-color-warning-subtle);
+  color: var(--ro-color-warning-text);
+  font-size: var(--ro-font-size-sm);
+}
+
+/* --- Giriş --------------------------------------------------------------- */
+.pc-signin h1 {
+  margin: 0;
+  font-size: var(--ro-font-size-3xl);
+  line-height: var(--ro-line-height-none);
+}
+
+.pc-signin > p {
+  margin: var(--ro-space-2) 0 var(--ro-space-6);
+  color: var(--ro-color-text-secondary);
+  font-size: var(--ro-font-size-sm);
+}
+
+/* --- Kabuk --------------------------------------------------------------- */
+.pc-brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ro-space-2);
+  margin: 0;
+  font-size: var(--ro-font-size-md);
+}
+
+.pc-panel > .pc-problem {
+  margin: var(--ro-space-4) var(--ro-space-5);
+}
+
+.pc-dialog-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--ro-color-text-secondary);
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-regular);
+  font-stretch: 100%;
+}
+
+.pc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

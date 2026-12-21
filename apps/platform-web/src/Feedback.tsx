@@ -1,19 +1,40 @@
 import React from 'react';
-import { Button, Card, Spinner } from '@restaurant-order/ui';
+import { Button, Icon, Spinner } from '@restaurant-order/ui';
 import { errorText } from './api';
 
 export const PageTitle: React.FC<{ title: string; description: string; action?: React.ReactNode }> = ({ title, description, action }) => (
-  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--ro-space-3)', marginBottom: 'var(--ro-space-4)' }}>
+  <header className="pc-head">
     <div>
-      <h2 style={{ margin: 0 }}>{title}</h2>
-      <p style={{ margin: '4px 0 0', color: 'var(--ro-color-text-secondary)' }}>{description}</p>
+      <h2>{title}</h2>
+      <p>{description}</p>
     </div>
     {action}
-  </div>
+  </header>
 );
 
 export const ErrorText: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p role="alert" style={{ color: 'var(--ro-color-error-text)', margin: 'var(--ro-space-2) 0' }}>{children}</p>
+  <p role="alert" style={{ color: 'var(--ro-color-error-text)', margin: 'var(--ro-space-2) 0', fontSize: 'var(--ro-font-size-sm)' }}>{children}</p>
+);
+
+export type Tone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+
+/** Durum: renkli nokta ve metin. Renk tek başına anlam taşımaz; metin her zaman yazılır. */
+export const Status: React.FC<{ tone: Tone; children: React.ReactNode }> = ({ tone, children }) => (
+  <span className="pc-status" data-tone={tone}>{children}</span>
+);
+
+/** Başarılı işlemden sonra listenin üstünde kalan kısa bildirim. */
+export const Notice: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p role="status" className="pc-notice"><Icon name="check" size={18} />{children}</p>
+);
+
+/** Tek sayılık gösterge: etiket, dar kesimli büyük rakam, kısa açıklama. */
+export const Metric: React.FC<{ label: string; value: string; note?: string; status?: React.ReactNode }> = ({ label, value, note, status }) => (
+  <div className="pc-metric">
+    <div className="pc-metric-label"><span>{label}</span>{status}</div>
+    <div className="pc-metric-value ro-figure">{value}</div>
+    {note && <div className="pc-metric-note">{note}</div>}
+  </div>
 );
 
 interface RemoteProps<T> {
@@ -26,14 +47,14 @@ export function Remote<T>({ remote, children }: RemoteProps<T>) {
   return (
     <>
       {remote.error !== undefined && (
-        <Card padding="md" style={{ marginBottom: 'var(--ro-space-3)' }}>
+        <div className="pc-problem">
           <ErrorText>{errorText(remote.error)}</ErrorText>
-          <Button variant="outline" onClick={remote.reload}>Tekrar Dene</Button>
-        </Card>
+          <Button variant="outline" size="sm" onClick={remote.reload}><Icon name="refresh" size={16} />Tekrar dene</Button>
+        </div>
       )}
-      {remote.data !== undefined ? children(remote.data) : remote.error === undefined && <Spinner label="Yükleniyor..." />}
+      {remote.data !== undefined
+        ? children(remote.data)
+        : remote.error === undefined && <div className="pc-loading"><Spinner label="Yükleniyor..." /></div>}
     </>
   );
 }
-
-export const cellStyle: React.CSSProperties = { textAlign: 'left', padding: '10px 12px 10px 0', verticalAlign: 'top' };
