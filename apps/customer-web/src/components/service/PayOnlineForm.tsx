@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Button, FormField, Input } from '@restaurant-order/ui';
+import { Button, FormField, Icon, Input } from '@restaurant-order/ui';
+import { Alert } from '../common/Alert';
 import type { OnlinePaymentOptionsDto } from '@restaurant-order/contracts';
 import { onlinePaymentApi, onlinePaymentMessage, paymentNavigation } from '../../api/onlinePaymentApi';
 import { formatCurrency } from '../../utils/menuUtils';
@@ -65,26 +66,29 @@ export const PayOnlineForm: React.FC<PayOnlineFormProps> = ({ options, currency,
         <FormField id="pay-amount" label="Ödemek istediğiniz tutar"><Input inputMode="decimal" value={amountText} onChange={(e) => setAmountText(e.target.value)} /></FormField>
       )}
       {options.tipsEnabled && (
-        <fieldset style={{ border: 0, padding: 0, margin: '0 0 var(--ro-space-4)' }}>
-          <legend style={{ fontWeight: 500, marginBottom: 'var(--ro-space-1)' }}>Bahşiş</legend>
-          <div style={{ display: 'flex', gap: 'var(--ro-space-2)' }}>
+        <fieldset className="cw-tips">
+          <legend>Bahşiş</legend>
+          <div className="cw-tips__grid">
             {TIP_RATES.map((rate) => (
-              <Button key={rate} type="button" variant={rate === tipRate ? 'primary' : 'outline'} aria-pressed={rate === tipRate} onClick={() => setTipRate(rate)} style={{ flex: 1, minHeight: '44px' }}>
+              <button key={rate} type="button" className="cw-chip" aria-pressed={rate === tipRate} onClick={() => setTipRate(rate)} style={{ justifyContent: 'center' }}>
                 {rate === 0 ? 'Yok' : `%${rate}`}
-              </Button>
+              </button>
             ))}
           </div>
         </fieldset>
       )}
-      <FormField id="pay-name" label="Ad" required><Input autoComplete="given-name" maxLength={60} {...field('name')} /></FormField>
-      <FormField id="pay-surname" label="Soyad" required><Input autoComplete="family-name" maxLength={60} {...field('surname')} /></FormField>
+      <div className="cw-pay__grid">
+        <FormField id="pay-name" label="Ad" required><Input autoComplete="given-name" maxLength={60} {...field('name')} /></FormField>
+        <FormField id="pay-surname" label="Soyad" required><Input autoComplete="family-name" maxLength={60} {...field('surname')} /></FormField>
+      </div>
       <FormField id="pay-email" label="E-posta" required><Input type="email" autoComplete="email" maxLength={120} {...field('email')} /></FormField>
       <FormField id="pay-phone" label="Telefon" required><Input type="tel" autoComplete="tel" maxLength={20} {...field('phone')} /></FormField>
-      <p style={{ color: 'var(--ro-color-text-secondary)', fontSize: 'var(--ro-font-size-sm)' }}>
-        Kart bilgilerinizi iyzico&apos;nun güvenli sayfasında gireceksiniz. Bu bilgiler yalnızca ödeme için iyzico&apos;ya iletilir, burada saklanmaz.
+      <p className="cw-fineprint" style={{ display: 'flex', gap: 'var(--ro-space-2)', margin: 'var(--ro-space-2) 0 var(--ro-space-3)' }}>
+        <Icon name="lock" size={14} />
+        <span>Kart bilgilerinizi iyzico&apos;nun güvenli sayfasında gireceksiniz. Bu bilgiler yalnızca ödeme için iyzico&apos;ya iletilir, burada saklanmaz.</span>
       </p>
-      {error && <p role="alert" style={{ color: 'var(--ro-color-error-text)' }}>{error}</p>}
-      <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy} style={{ width: '100%', minHeight: '48px' }}>
+      {error && <Alert tone="danger" role="alert" style={{ marginBottom: 'var(--ro-space-3)' }}>{error}</Alert>}
+      <Button type="submit" variant="primary" size="lg" loading={isBusy} disabled={isBusy} className="cw-block">
         {amount ? `${formatCurrency(amount + tip, currency)} Öde` : 'Öde'}
       </Button>
     </form>

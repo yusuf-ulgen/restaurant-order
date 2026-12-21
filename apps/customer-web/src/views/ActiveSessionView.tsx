@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import type { CustomerSessionDto, RuntimeMenuReadModel, CustomerOrderResponseDto } from '@restaurant-order/contracts';
 import {
-  Card,
   Button,
+  Icon,
+  type IconName,
   RealtimeStatusBadge,
   PushNotificationBanner,
   registerPushDevice,
@@ -27,6 +28,12 @@ export interface ActiveSessionViewProps {
   initialMenuData?: RuntimeMenuReadModel | null;
   initialTab?: 'menu' | 'table';
 }
+
+const HOME_ROWS: { label: string; icon: IconName; testId: string; action: 'history' | 'bill' | 'service' }[] = [
+  { label: 'Masa Siparişlerim', icon: 'list', testId: 'view-orders-tab-btn', action: 'history' },
+  { label: 'Hesabım', icon: 'receipt', testId: 'view-bill-btn', action: 'bill' },
+  { label: 'Garson Çağır', icon: 'serviceBell', testId: 'request-service-btn', action: 'service' },
+];
 
 const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
   session,
@@ -126,7 +133,7 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
         display: 'flex',
         flexDirection: 'column',
         minHeight: '100%',
-        paddingBottom: '80px',
+        paddingBottom: 'calc(72px + var(--ro-safe-area-bottom))',
         boxSizing: 'border-box',
       }}
       data-testid="customer-active-session"
@@ -145,78 +152,55 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
           onMenuLoaded={setRuntimeMenuData}
         />
       ) : (
-        <div
-          style={{
-            maxWidth: '520px',
-            margin: '0 auto',
-            padding: 'var(--ro-space-4)',
-            width: '100%',
-            boxSizing: 'border-box',
-          }}
-          data-testid="table-overview-tab"
-        >
-          <div data-testid="session-welcome-view">
+        <div className="cw-home" data-testid="table-overview-tab">
+          <div data-testid="session-welcome-view" className="cw-home__intro">
             <PushNotificationBanner
               onPermissionGranted={async (installationId) => {
                 return registerPushDevice('', undefined, installationId);
               }}
             />
-            <Card padding="md">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--ro-space-2)' }}>
-                <h2 className="customer-card-title" style={{ margin: 0 }}>Hoş Geldiniz</h2>
-                <RealtimeStatusBadge status={realtimeStatus} data-testid="customer-realtime-badge" />
-              </div>
-              <p className="customer-card-text">
-                <strong>Masa {session.tableNumber} ({session.tableName})</strong> için oturumunuz aktif.
-                Menüyü inceleyebilir, ürünleri sepetinize ekleyip sipariş verebilir ve servis talebinde bulunabilirsiniz.
-              </p>
-            <div
-              className="customer-actions"
-              style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-3)' }}
-            >
-              <Button
-                variant="primary"
-                size="md"
-                className="customer-action-btn-primary"
-                onClick={() => setActiveTab('menu')}
-                data-testid="goto-menu-btn"
-                style={{ minHeight: '44px' }}
-              >
-                Menüyü İncele
-              </Button>
-              <Button
-                variant="secondary"
-                size="md"
-                className="customer-action-btn-secondary"
-                onClick={() => setIsHistoryOpen(true)}
-                data-testid="view-orders-tab-btn"
-                style={{ minHeight: '44px' }}
-              >
-                Masa Siparişlerim
-              </Button>
-              <Button
-                variant="secondary"
-                size="md"
-                className="customer-action-btn-secondary"
-                onClick={() => setIsBillOpen(true)}
-                data-testid="view-bill-btn"
-                style={{ minHeight: '44px' }}
-              >
-                Hesabım
-              </Button>
-              <Button
-                variant="secondary"
-                size="md"
-                className="customer-action-btn-secondary"
-                onClick={() => setIsServiceSheetOpen(true)}
-                data-testid="request-service-btn"
-                style={{ minHeight: '44px' }}
-              >
-                Garson Çağır
-              </Button>
+            <div className="cw-home__title-row">
+              <h2>Hoş Geldiniz</h2>
+              <RealtimeStatusBadge status={realtimeStatus} data-testid="customer-realtime-badge" />
             </div>
-          </Card>
+            <p className="cw-muted">
+              <strong>Masa {session.tableNumber} ({session.tableName})</strong> için oturumunuz açık. Menüden seçin,
+              siparişiniz doğrudan mutfağa ve bu masaya gelsin.
+            </p>
           </div>
+
+          <Button
+            variant="primary"
+            size="lg"
+            className="cw-home__cta"
+            onClick={() => setActiveTab('menu')}
+            data-testid="goto-menu-btn"
+          >
+            Menüyü İncele
+          </Button>
+
+          <ul className="cw-rows" aria-label="Masa işlemleri">
+            {HOME_ROWS.map((row) => (
+              <li key={row.testId}>
+                <button
+                  type="button"
+                  className="cw-row"
+                  onClick={() => {
+                    if (row.action === 'history') setIsHistoryOpen(true);
+                    else if (row.action === 'bill') setIsBillOpen(true);
+                    else setIsServiceSheetOpen(true);
+                  }}
+                  data-testid={row.testId}
+                >
+                  <span className="cw-row__icon" aria-hidden="true">
+                    <Icon name={row.icon} size={20} />
+                  </span>
+                  <span className="cw-row__label">{row.label}</span>
+                  <Icon name="chevronRight" size={18} className="cw-row__chevron" />
+                </button>
+              </li>
+            ))}
+          </ul>
 
           <ActiveOrderStatusCard orders={activeOrders} />
         </div>
@@ -290,146 +274,58 @@ const ActiveSessionContent: React.FC<ActiveSessionViewProps> = ({
         onSessionUpdated={setCurrentSession}
       />
 
-      {/* Mobile Bottom Navigation Bar with 44px min touch targets */}
-      <nav
-        aria-label="Müşteri Alt Gezinme Çubuğu"
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: '60px',
-          backgroundColor: 'var(--ro-color-surface)',
-          borderTop: '3px solid var(--ro-color-accent)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-around',
-          zIndex: 100,
-          boxShadow: 'var(--ro-shadow-md)',
-          padding: '0 var(--ro-space-2)',
-        }}
-        data-testid="customer-bottom-nav"
-      >
+      {/* Alt gezinti: dört hedef, 60px yükseklik */}
+      <nav aria-label="Müşteri Alt Gezinme Çubuğu" className="cw-nav" data-testid="customer-bottom-nav">
         <button
           type="button"
+          className="cw-nav__btn"
           onClick={() => setActiveTab('menu')}
           aria-label="Dijital Menü"
           aria-current={activeTab === 'menu' ? 'page' : undefined}
           data-testid="bottom-nav-menu-btn"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'transparent',
-            border: 'none',
-            color: activeTab === 'menu' ? 'var(--ro-color-primary)' : 'var(--ro-color-text-muted)',
-            fontWeight: activeTab === 'menu' ? 'var(--ro-font-weight-bold)' : 'var(--ro-font-weight-regular)',
-            fontSize: 'var(--ro-font-size-xs)',
-            cursor: 'pointer',
-            minHeight: '44px',
-            minWidth: '60px',
-            gap: '2px',
-          }}
         >
-          <span style={{ fontSize: '22px', lineHeight: 1.1 }} aria-hidden="true">🍽️</span>
+          <Icon name="utensils" size={22} />
           <span>Menü</span>
         </button>
 
         <button
           type="button"
+          className="cw-nav__btn"
           onClick={cart.openCart}
           aria-label={`Sepetim, ${cart.totalItemsCount} ürün`}
           data-testid="bottom-nav-cart-btn"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'transparent',
-            border: 'none',
-            color: 'var(--ro-color-text-primary)',
-            fontWeight: 'var(--ro-font-weight-regular)',
-            fontSize: 'var(--ro-font-size-xs)',
-            cursor: 'pointer',
-            minHeight: '44px',
-            minWidth: '60px',
-            gap: '2px',
-            position: 'relative',
-          }}
         >
-          <span style={{ fontSize: '22px', lineHeight: 1.1 }} aria-hidden="true">🛒</span>
+          <span className="cw-nav__icon">
+            <Icon name="cart" size={22} />
+            {cart.totalItemsCount > 0 && (
+              <span className="cw-nav__badge ro-figure" data-testid="cart-badge-count">
+                {cart.totalItemsCount}
+              </span>
+            )}
+          </span>
           <span>Sepet</span>
-          {cart.totalItemsCount > 0 && (
-            <span
-              style={{
-                position: 'absolute',
-                top: '2px',
-                right: '12px',
-                backgroundColor: 'var(--ro-color-primary)',
-                color: 'var(--ro-color-white)',
-                borderRadius: 'var(--ro-radius-full)',
-                fontSize: '10px',
-                fontWeight: 'var(--ro-font-weight-bold)',
-                padding: '1px 5px',
-                minWidth: '16px',
-                textAlign: 'center',
-              }}
-              data-testid="cart-badge-count"
-            >
-              {cart.totalItemsCount}
-            </span>
-          )}
         </button>
 
         <button
           type="button"
+          className="cw-nav__btn"
           onClick={() => setIsServiceSheetOpen(true)}
           aria-label="Garson servisi"
           data-testid="bottom-nav-waiter-btn"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'transparent',
-            border: 'none',
-            color: 'var(--ro-color-text-muted)',
-            fontWeight: 'var(--ro-font-weight-regular)',
-            fontSize: 'var(--ro-font-size-xs)',
-            cursor: 'pointer',
-            minHeight: '44px',
-            minWidth: '60px',
-            gap: '2px',
-          }}
         >
-          <span style={{ fontSize: '22px', lineHeight: 1.1 }} aria-hidden="true">🛎️</span>
+          <Icon name="serviceBell" size={22} />
           <span>Garson</span>
         </button>
 
         <button
           type="button"
+          className="cw-nav__btn"
           onClick={() => setActiveTab('table')}
           aria-label="Masa Bilgisi"
           aria-current={activeTab === 'table' ? 'page' : undefined}
           data-testid="bottom-nav-table-btn"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'transparent',
-            border: 'none',
-            color: activeTab === 'table' ? 'var(--ro-color-primary)' : 'var(--ro-color-text-muted)',
-            fontWeight: activeTab === 'table' ? 'var(--ro-font-weight-bold)' : 'var(--ro-font-weight-regular)',
-            fontSize: 'var(--ro-font-size-xs)',
-            cursor: 'pointer',
-            minHeight: '44px',
-            minWidth: '60px',
-            gap: '2px',
-          }}
         >
-          <span style={{ fontSize: '22px', lineHeight: 1.1 }} aria-hidden="true">🪑</span>
+          <Icon name="table" size={22} />
           <span>Masa</span>
         </button>
       </nav>

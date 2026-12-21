@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import type { RuntimeMenuReadModel } from '@restaurant-order/contracts';
 import { calculateCartFinancialSummary } from '@restaurant-order/contracts';
-import { BottomSheet, Button } from '@restaurant-order/ui';
+import { BottomSheet, Button, Icon } from '@restaurant-order/ui';
+import { Alert } from '../common/Alert';
 import { useCart } from '../../cart/CartContext';
 import { verifyCartAgainstRuntimeMenu } from '../../cart/cartValidator';
 import { CartItemRow } from './CartItemRow';
@@ -89,333 +90,167 @@ export const CartSheet: React.FC<CartSheetProps> = ({
     acceptPriceChanges(updates, runtimeMenu.pricingPolicyFingerprint);
   };
 
+  const warningTitle = verification.hasBlockingIssues
+    ? 'Menü Güncellemesi Tespit Edildi'
+    : isPolicyReconfirmationNeeded && !verification.hasPriceChanges
+    ? 'Politika Güncellemesi'
+    : 'Fiyat Bilgilendirmesi';
+  const warningText = verification.hasBlockingIssues
+    ? 'Sepetinizdeki bazı ürünler veya seçenekler değişti ya da tükendi. Siparişi göndermeden önce işaretli satırları düzenleyin.'
+    : isPolicyReconfirmationNeeded && !verification.hasPriceChanges
+    ? 'Restoranın vergi veya servis ücreti koşulları değişti. Devam etmek için yeni koşulları onaylayın.'
+    : 'Sepetinizdeki bazı ürünlerin fiyatları güncellendi. Devam etmek için yeni fiyatları onaylayın.';
+
   return (
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-2)' }}>
-          <span>Sipariş Sepetim</span>
-          <span
-            style={{
-              fontSize: 'var(--ro-font-size-xs)',
-              fontWeight: 'var(--ro-font-weight-regular)',
-              color: 'var(--ro-color-text-muted)',
-            }}
-          >
-            ({totalItemsCount} ürün)
-          </span>
-        </div>
-      }
-      description={
-        tableInfo
-          ? `Masa ${tableInfo.tableNumber} (${tableInfo.tableName})`
-          : 'Seçtiğiniz lezzetleri gözden geçirin'
-      }
+      title={`Sepetim (${totalItemsCount} ürün)`}
+      description={tableInfo ? `Masa ${tableInfo.tableNumber} (${tableInfo.tableName})` : 'Seçtiğiniz ürünleri gözden geçirin'}
     >
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          height: '100%',
-          maxHeight: '75vh',
-          boxSizing: 'border-box',
-        }}
-        data-testid="customer-cart-sheet"
-      >
-        {/* Menu Refresh Error Alert */}
+      <div className="cw-sheet" data-testid="customer-cart-sheet">
         {menuError && (
-          <div
-            role="alert"
-            style={{
-              padding: 'var(--ro-space-3)',
-              backgroundColor: 'var(--ro-color-error-subtle)',
-              color: 'var(--ro-color-error-text)',
-              borderRadius: 'var(--ro-radius-md)',
-              marginBottom: 'var(--ro-space-3)',
-              fontSize: 'var(--ro-font-size-xs)',
-              border: '1px solid var(--ro-color-error-border)',
-            }}
-            data-testid="cart-menu-error-alert"
-          >
-            <div style={{ fontWeight: 'var(--ro-font-weight-bold)', marginBottom: '4px' }}>
-              Menü Güncelleme Hatası
-            </div>
-            <div>{menuError}</div>
+          <Alert tone="danger" role="alert" title="Menü güncellenemedi" data-testid="cart-menu-error-alert">
+            <span>{menuError}</span>
             {onRetryMenu && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={onRetryMenu}
-                data-testid="cart-menu-retry-btn"
-                style={{ marginTop: 'var(--ro-space-2)', minHeight: '36px' }}
-              >
-                Tekrar Dene
-              </Button>
+              <div className="cw-alert__actions">
+                <Button type="button" variant="outline" size="sm" onClick={onRetryMenu} data-testid="cart-menu-retry-btn">
+                  Tekrar Dene
+                </Button>
+              </div>
             )}
-          </div>
+          </Alert>
         )}
 
-        {/* Blocking or Price/Policy Changes Warning Alert */}
         {(verification.issues.length > 0 || isPolicyReconfirmationNeeded) && (
-          <div
+          <Alert
+            tone={verification.hasBlockingIssues ? 'danger' : 'warning'}
             role="alert"
-            style={{
-              padding: 'var(--ro-space-3)',
-              backgroundColor: verification.hasBlockingIssues
-                ? 'var(--ro-color-error-subtle)'
-                : 'var(--ro-color-warning-subtle)',
-              color: verification.hasBlockingIssues
-                ? 'var(--ro-color-error-text)'
-                : 'var(--ro-color-warning-text)',
-              borderRadius: 'var(--ro-radius-md)',
-              marginBottom: 'var(--ro-space-3)',
-              fontSize: 'var(--ro-font-size-xs)',
-            }}
+            title={warningTitle}
             data-testid="cart-staleness-warning"
           >
-            <div style={{ fontWeight: 'var(--ro-font-weight-bold)', marginBottom: '2px' }}>
-              {verification.hasBlockingIssues
-                ? 'Menü Güncellemesi Tespit Edildi'
-                : isPolicyReconfirmationNeeded && !verification.hasPriceChanges
-                ? 'Politika Güncellemesi'
-                : 'Fiyat Bilgilendirmesi'}
-            </div>
-            <div>
-              {verification.hasBlockingIssues
-                ? 'Sepetinizdeki bazı ürünler veya seçenekler güncellendi/tükendi. Lütfen sipariş vermeden önce ilgili satırları düzenleyin.'
-                : isPolicyReconfirmationNeeded && !verification.hasPriceChanges
-                ? 'Restoran vergi veya servis ücreti politikası güncellendi. Devam etmek için yeni koşulları onaylamanız gerekmektedir.'
-                : 'Sepetinizdeki bazı ürünlerin fiyatları güncellendi. Devam etmek için yeni fiyatları onaylamanız gerekmektedir.'}
-            </div>
+            <span>{warningText}</span>
             {isPolicyReconfirmationNeeded && !verification.hasBlockingIssues && runtimeMenu && (
-              <div
-                style={{
-                  marginTop: 'var(--ro-space-2)',
-                  paddingTop: 'var(--ro-space-2)',
-                  borderTop: '1px dashed var(--ro-color-border)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '4px',
-                }}
-                data-testid="policy-change-breakdown"
-              >
-                <div>
-                  <strong>KDV:</strong>{' '}
-                  {runtimeMenu.defaultTaxRateBps > 0 ? `%${runtimeMenu.defaultTaxRateBps / 100}` : '%0'}{' '}
-                  ({runtimeMenu.pricesIncludeTax ? 'Fiyatlara Dahil' : 'Fiyatlara Hariç'})
-                </div>
+              <div className="cw-alert__detail" data-testid="policy-change-breakdown">
+                <span>
+                  KDV {runtimeMenu.defaultTaxRateBps > 0 ? `%${runtimeMenu.defaultTaxRateBps / 100}` : '%0'},{' '}
+                  {runtimeMenu.pricesIncludeTax ? 'fiyatlara dahil' : 'fiyatlara hariç'}
+                </span>
                 {runtimeMenu.isServiceChargeEnabled && runtimeMenu.serviceChargeRateBps > 0 && (
-                  <div>
-                    <strong>Servis Ücreti:</strong> %{runtimeMenu.serviceChargeRateBps / 100}
-                  </div>
+                  <span>Servis Ücreti %{runtimeMenu.serviceChargeRateBps / 100}</span>
                 )}
                 {currentFinancials && (
-                  <div>
-                    <strong>Güncel Tahmini Toplam:</strong>{' '}
-                    {formatCurrency(currentFinancials.grandTotalMinorUnits, currency)}
-                  </div>
+                  <span>
+                    Güncel tahmini toplam <strong>{formatCurrency(currentFinancials.grandTotalMinorUnits, currency)}</strong>
+                  </span>
                 )}
               </div>
             )}
             {verification.hasPriceChanges && (
-              <div style={{ marginTop: 'var(--ro-space-2)' }}>
+              <div className="cw-alert__detail">
                 {verification.issues
                   .filter((i) => i.type === 'price_changed')
                   .map((i) => (
-                    <div key={i.lineSignature} style={{ marginBottom: '4px' }}>
+                    <span key={i.lineSignature}>
                       {i.message}{' '}
                       <strong>
                         {i.previousUnitPriceMinorUnits !== undefined &&
                           formatCurrency(i.previousUnitPriceMinorUnits, currency)}{' '}
-                        ➔{' '}
+                        →{' '}
                         {i.currentUnitPriceMinorUnits !== undefined &&
                           formatCurrency(i.currentUnitPriceMinorUnits, currency)}
                       </strong>
-                    </div>
+                    </span>
                   ))}
               </div>
             )}
             {(verification.hasPriceChanges || isPolicyReconfirmationNeeded) && canAcceptChanges && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={handleAcceptPriceChanges}
-                data-testid="accept-price-changes-btn"
-                style={{ marginTop: 'var(--ro-space-2)', minHeight: '36px' }}
-              >
-                {isPolicyReconfirmationNeeded && !verification.hasPriceChanges
-                  ? 'Yeni Koşulları Kabul Et'
-                  : 'Yeni Fiyatları Kabul Et'}
-              </Button>
+              <div className="cw-alert__actions">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={handleAcceptPriceChanges}
+                  data-testid="accept-price-changes-btn"
+                  style={{ minHeight: '44px' }}
+                >
+                  {isPolicyReconfirmationNeeded && !verification.hasPriceChanges
+                    ? 'Yeni Koşulları Kabul Et'
+                    : 'Yeni Fiyatları Kabul Et'}
+                </Button>
+              </div>
             )}
-          </div>
+          </Alert>
         )}
 
-        {/* Cart items list or empty state */}
-        <div
-          style={{
-            flex: 1,
-            overflowY: 'auto',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 'var(--ro-space-3)',
-            paddingRight: 'var(--ro-space-1)',
-          }}
-          data-testid="cart-items-scroll-container"
-        >
+        <div className="cw-lines" data-testid="cart-items-scroll-container">
           {isEmpty ? (
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: 'var(--ro-space-8) var(--ro-space-4)',
-                textAlign: 'center',
-                gap: 'var(--ro-space-3)',
-              }}
-              data-testid="cart-empty-state"
-            >
-              <span style={{ fontSize: '48px' }} role="img" aria-label="Sepet Boş">
-                🛒
+            <div className="cw-empty" data-testid="cart-empty-state">
+              <span className="cw-empty__icon" aria-hidden="true">
+                <Icon name="cart" size={26} />
               </span>
-              <div>
-                <h3
-                  style={{
-                    margin: '0 0 var(--ro-space-1) 0',
-                    fontSize: 'var(--ro-font-size-base)',
-                    fontWeight: 'var(--ro-font-weight-bold)',
-                  }}
-                >
-                  Sepetiniz Henüz Boş
-                </h3>
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: 'var(--ro-font-size-sm)',
-                    color: 'var(--ro-color-text-muted)',
-                  }}
-                >
-                  Menüden dilediğiniz lezzetleri seçerek sepetinize ekleyebilirsiniz.
-                </p>
-              </div>
-
+              <h3>Sepetiniz Henüz Boş</h3>
+              <p className="cw-muted">Menüden bir ürün seçin, burada toplanır.</p>
               <Button
                 type="button"
                 variant="primary"
-                size="md"
+                size="lg"
                 onClick={() => {
                   onClose();
                   onNavigateToMenu?.();
                 }}
                 data-testid="cart-browse-menu-btn"
-                style={{ minHeight: '44px', marginTop: 'var(--ro-space-2)' }}
               >
                 Menüyü İncele
               </Button>
             </div>
           ) : (
-            lines.map((line) => {
-              const lineIssue = verification.issues.find(
-                (i) => i.lineSignature === line.configurationSignature
-              );
-
-              return (
-                <CartItemRow
-                  key={line.configurationSignature}
-                  line={line}
-                  runtimeMenu={runtimeMenu}
-                  issue={lineIssue}
-                  onUpdateQuantity={updateQuantity}
-                  onRemoveLine={removeLine}
-                  currency={currency}
-                />
-              );
-            })
+            lines.map((line) => (
+              <CartItemRow
+                key={line.configurationSignature}
+                line={line}
+                runtimeMenu={runtimeMenu}
+                issue={verification.issues.find((i) => i.lineSignature === line.configurationSignature)}
+                onUpdateQuantity={updateQuantity}
+                onRemoveLine={removeLine}
+                currency={currency}
+              />
+            ))
           )}
         </div>
 
-        {/* Footer: Subtotal and Phase 8 Gated CTA */}
         {!isEmpty && (
-          <div
-            style={{
-              borderTop: '1px solid var(--ro-color-border)',
-              paddingTop: 'var(--ro-space-3)',
-              marginTop: 'var(--ro-space-3)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 'var(--ro-space-2)',
-            }}
-            data-testid="cart-summary-footer"
-          >
-            {/* Subtotal row */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <span
-                style={{
-                  fontSize: 'var(--ro-font-size-sm)',
-                  color: 'var(--ro-color-text-secondary)',
-                }}
-              >
-                Ara Toplam ({totalItemsCount} ürün):
-              </span>
-              <span
-                style={{
-                  fontSize: 'var(--ro-font-size-lg)',
-                  fontWeight: 'var(--ro-font-weight-bold)',
-                  color: 'var(--ro-color-text-primary)',
-                }}
-                data-testid="cart-subtotal-display"
-              >
+          <div className="cw-totals" data-testid="cart-summary-footer">
+            <div className="cw-totals__grand">
+              <span>Ara toplam</span>
+              <span className="ro-figure" data-testid="cart-subtotal-display">
                 {formatCurrency(subtotalMinorUnits, currency)}
               </span>
             </div>
-
-            {/* Clear Cart Button */}
-            <button
-              type="button"
-              onClick={clearCart}
-              data-testid="clear-entire-cart-btn"
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--ro-color-text-muted)',
-                fontSize: 'var(--ro-font-size-xs)',
-                cursor: 'pointer',
-                textAlign: 'right',
-                padding: '4px 0',
-              }}
-            >
-              Tüm Sepeti Temizle
-            </button>
-
-            {/* Order Confirmation CTA */}
+            <div className="cw-totals__row">
+              <span>Vergi ve servis ücreti onay adımında gösterilir.</span>
+              <button
+                type="button"
+                className="cw-text-btn cw-text-btn--quiet"
+                onClick={clearCart}
+                data-testid="clear-entire-cart-btn"
+              >
+                Tüm Sepeti Temizle
+              </button>
+            </div>
             <Button
               type="button"
               variant="primary"
               size="lg"
+              className="cw-cta"
               disabled={isOrderBlocked}
               aria-disabled={isOrderBlocked}
-              onClick={() => {
-                onProceedToConfirmation?.();
-              }}
+              onClick={() => onProceedToConfirmation?.()}
               data-testid="submit-order-cta-btn"
-              style={{
-                minHeight: '48px',
-                width: '100%',
-                opacity: isOrderBlocked ? 0.6 : 1,
-                cursor: isOrderBlocked ? 'not-allowed' : 'pointer',
-              }}
+              style={{ marginTop: 'var(--ro-space-3)' }}
             >
-              Siparişi Onayla • {formatCurrency(subtotalMinorUnits, currency)}
+              <span>Siparişi Onayla</span>
+              <span className="ro-figure">{formatCurrency(subtotalMinorUnits, currency)}</span>
             </Button>
           </div>
         )}

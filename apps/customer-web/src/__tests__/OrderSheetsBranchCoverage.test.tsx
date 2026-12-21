@@ -138,7 +138,7 @@ describe('Order Sheets & UI Coverage Tests', () => {
       );
 
       await waitFor(() => {
-        expect(screen.getByText('Masa 10 (Teras) • Sipariş Geçmişi')).toBeDefined();
+        expect(screen.getByText('Masa 10 (Teras)')).toBeDefined();
         expect(screen.getByText('Mutfak Onayı Bekliyor')).toBeDefined();
         expect(screen.getByText('Hazırlanıyor')).toBeDefined();
         expect(screen.getByText('Hazır')).toBeDefined();

@@ -1,0 +1,223 @@
+/* ==========================================================================
+   Müşteri uygulaması: masa ekranı, satır listesi, durum etiketleri, oturum durumları.
+   ========================================================================== */
+
+/* ---------- Masa ekranı (oturum ana sayfası) ---------- */
+.cw-home {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--ro-space-6) var(--ro-space-4) var(--ro-space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-6);
+}
+
+.cw-home__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-2);
+}
+
+.cw-home__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+}
+
+.cw-home__title-row h2 {
+  margin: 0;
+  font-size: var(--ro-font-size-4xl);
+}
+
+.cw-home__cta {
+  width: 100%;
+  min-height: 52px;
+}
+
+/* Satır listesi: tek beyaz yüzey, satırlar ince çizgiyle ayrılır. */
+.cw-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--ro-color-surface);
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-lg);
+  overflow: hidden;
+}
+
+.cw-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ro-space-3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--ro-space-3) var(--ro-space-4);
+  border: 0;
+  border-top: 1px solid var(--ro-color-border-subtle);
+  background: none;
+  color: var(--ro-color-text-primary);
+  font-size: var(--ro-font-size-base);
+  font-weight: var(--ro-font-weight-medium);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cw-rows > :first-child,
+.cw-rows > :first-child > .cw-row {
+  border-top: 0;
+}
+
+.cw-row:hover {
+  background: var(--ro-color-surface-hover);
+}
+
+.cw-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.cw-row__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--ro-radius-md);
+  background: var(--ro-color-primary-subtle);
+  color: var(--ro-color-primary);
+}
+
+.cw-row__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.cw-row__chevron {
+  color: var(--ro-color-text-tertiary);
+}
+
+/* Son sipariş: gerçek bir nesne olduğu için kart. */
+.cw-latest {
+  background: var(--ro-color-surface);
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-lg);
+  padding: var(--ro-space-4);
+}
+
+.cw-latest__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+  margin-bottom: var(--ro-space-2);
+}
+
+.cw-latest__head h3 {
+  margin: 0;
+  font-size: var(--ro-font-size-lg);
+}
+
+.cw-latest__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-2) 0;
+  border-top: 1px solid var(--ro-color-border-subtle);
+  font-size: var(--ro-font-size-sm);
+}
+
+/* Durum etiketi: renk yalnızca durumu anlatır. */
+.cw-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--ro-radius-full);
+  border: 1px solid var(--ro-color-border);
+  background: var(--ro-color-surface-subtle);
+  color: var(--ro-color-text-secondary);
+  font-size: var(--ro-font-size-xs);
+  font-weight: var(--ro-font-weight-semibold);
+  white-space: nowrap;
+}
+
+.cw-status[data-tone='info'] {
+  background: var(--ro-color-info-subtle);
+  border-color: var(--ro-color-info-border);
+  color: var(--ro-color-info-text);
+}
+
+.cw-status[data-tone='warning'] {
+  background: var(--ro-color-warning-subtle);
+  border-color: var(--ro-color-warning-border);
+  color: var(--ro-color-warning-text);
+}
+
+.cw-status[data-tone='success'] {
+  background: var(--ro-color-success-subtle);
+  border-color: var(--ro-color-success-border);
+  color: var(--ro-color-success-text);
+}
+
+.cw-status[data-tone='danger'] {
+  background: var(--ro-color-error-subtle);
+  border-color: var(--ro-color-error-border);
+  color: var(--ro-color-error-text);
+}
+
+.cw-status.cw-status--plain {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* ---------- Oturum durumları: yükleniyor, hata, süresi doldu ---------- */
+.cw-state {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: var(--ro-space-8) var(--ro-space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ro-space-3);
+  background: var(--ro-color-surface);
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-lg);
+  box-shadow: var(--ro-shadow-xl);
+}
+
+.cw-state h2 {
+  margin: 0;
+  font-size: var(--ro-font-size-2xl);
+}
+
+.cw-state__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--ro-radius-md);
+  background: var(--ro-color-primary-subtle);
+  color: var(--ro-color-primary);
+}
+
+.cw-state__icon[data-tone='danger'] {
+  background: var(--ro-color-error-subtle);
+  color: var(--ro-color-error-text);
+}
+
+.cw-state--center {
+  align-items: center;
+  text-align: center;
+}
+
+.cw-block {
+  width: 100%;
+  min-height: 48px;
+}
+

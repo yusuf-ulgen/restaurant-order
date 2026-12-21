@@ -1,11 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import {
-  Card,
-  Badge,
-  EmptyState,
-  AppShell,
-  Storefront,
-} from '@restaurant-order/ui';
+import { EmptyState, AppShell, Storefront } from '@restaurant-order/ui';
 import type { QrExchangeResponse, RuntimeMenuReadModel } from '@restaurant-order/contracts';
 import { useCustomerSession } from '../session/CustomerSessionContext';
 import { ActiveSessionView } from '../views/ActiveSessionView';
@@ -14,6 +8,7 @@ import { SessionLoadingView } from '../views/SessionLoadingView';
 import { SessionErrorView } from '../views/SessionErrorView';
 import { TableWelcomeView } from '../TableWelcomeView';
 import { UnauthenticatedQrView } from '../views/UnauthenticatedQrView';
+import { CustomerHeader } from './CustomerHeader';
 
 export interface CustomerAppShellProps {
   hasActiveSession?: boolean;
@@ -90,10 +85,6 @@ export const CustomerAppShell: React.FC<CustomerAppShellProps> = ({
     tableName: welcomeSession.tableName,
   } : null);
 
-  const headerSubtitle = currentDisplaySession
-    ? `Masa ${currentDisplaySession.tableNumber} • ${currentDisplaySession.tableName}`
-    : 'Masa seçilmedi';
-
   const isSessionActive = !isArrivingByQr && (status === 'active' || Boolean(welcomeSession));
 
   const content = isResolvingSession ? (
@@ -126,12 +117,12 @@ export const CustomerAppShell: React.FC<CustomerAppShellProps> = ({
     <ExpiredSessionView onScanNewQr={resetToUnauthenticated} />
   ) : status === 'unauthenticated' ? (
     !hasActiveSession ? (
-      <Card padding="md">
+      <div className="cw-state cw-state--center">
         <EmptyState
           title="Aktif Sipariş Bulunmuyor"
-          description="Masada henüz aktif bir siparişiniz bulunmamaktadır. Menü ve sipariş özellikleri Faz 7 ve Faz 8 kapsamında etkinleşecektir."
+          description="Bu masada açık bir siparişiniz yok. Sipariş vermek için masadaki QR kodu telefonunuzla okutun."
         />
-      </Card>
+      </div>
     ) : (
       <UnauthenticatedQrView />
     )
@@ -149,21 +140,15 @@ export const CustomerAppShell: React.FC<CustomerAppShellProps> = ({
   return (
     <AppShell
       variant="customer"
-      maxWidth={isSessionActive ? 'md' : 'full'}
-      contentPadding={isSessionActive ? 'md' : 'none'}
-      header={{
-        title: <h1 className="title">Restoran Sipariş</h1>,
-        subtitle: <p className="subtitle">{headerSubtitle}</p>,
-        actions: (
-          <Badge variant={isSessionActive ? 'success' : 'neutral'}>
-            {isSessionActive ? 'Oturum Açık' : 'Oturum Yok'}
-          </Badge>
-        ),
-      }}
-      footer={{
-        copyright: '© 2026 Restaurant Order',
-        businessText: currentDisplaySession?.tableName,
-      }}
+      maxWidth="full"
+      contentPadding="none"
+      customHeader={
+        <CustomerHeader
+          tableNumber={currentDisplaySession?.tableNumber}
+          tableName={currentDisplaySession?.tableName}
+          isSessionActive={isSessionActive}
+        />
+      }
     >
       {children}
       {isSessionActive ? content : <Storefront isFullScreen={false}>{content}</Storefront>}

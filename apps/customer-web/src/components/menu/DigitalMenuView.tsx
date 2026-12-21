@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import type { RuntimeMenuReadModel, RuntimeMenuItem, DraftCartLine } from '@restaurant-order/contracts';
-import { Card, EmptyState, Button, Spinner } from '@restaurant-order/ui';
+import { Button, Icon, Spinner } from '@restaurant-order/ui';
 import { runtimeMenuApi, RuntimeMenuApiError } from '../../api/runtimeMenuApi';
 import { normalizeTurkishText } from '../../utils/menuUtils';
 import { MenuCategoryBar, CategoryItem } from './MenuCategoryBar';
@@ -177,53 +177,26 @@ export const DigitalMenuView: React.FC<DigitalMenuViewProps> = ({
   const currency = menuData?.currency || 'TRY';
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        width: '100%',
-        maxWidth: '1024px',
-        margin: '0 auto',
-        padding: 'var(--ro-space-4)',
-        boxSizing: 'border-box',
-      }}
-      data-testid="digital-menu-view"
-    >
-      {/* Branch & Table Banner */}
+    <div className="cw-menu" data-testid="digital-menu-view">
       {tableInfo && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 'var(--ro-space-3)',
-            padding: 'var(--ro-space-2) var(--ro-space-3)',
-            backgroundColor: 'var(--ro-color-surface)',
-            border: '1px solid var(--ro-color-border)',
-            borderRadius: 'var(--ro-radius-md)',
-            fontSize: 'var(--ro-font-size-xs)',
-          }}
-          data-testid="menu-table-banner"
-        >
-          <div>
-            <strong>Masa {tableInfo.tableNumber}</strong> • {tableInfo.tableName}
-          </div>
+        <div className="cw-menu__table" data-testid="menu-table-banner">
+          <span>
+            <strong>Masa {tableInfo.tableNumber}</strong> {tableInfo.tableName}
+          </span>
           {onCallWaiter && (
-            <Button
+            <button
               type="button"
-              variant="outline"
-              size="sm"
+              className="cw-text-btn"
               onClick={onCallWaiter}
               data-testid="menu-call-waiter-btn"
-              style={{ minHeight: '36px' }}
             >
+              <Icon name="serviceBell" size={18} />
               Garson Çağır
-            </Button>
+            </button>
           )}
         </div>
       )}
 
-      {/* Search and Filter Bar */}
       <MenuSearchAndFilterBar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -233,7 +206,6 @@ export const DigitalMenuView: React.FC<DigitalMenuViewProps> = ({
         hasActiveFilters={hasActiveFilters}
       />
 
-      {/* Category Pills Bar */}
       {allCategories.length > 0 && (
         <MenuCategoryBar
           categories={allCategories}
@@ -243,134 +215,62 @@ export const DigitalMenuView: React.FC<DigitalMenuViewProps> = ({
         />
       )}
 
-      {/* Content Rendering by State */}
       {status === 'loading' ? (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 'var(--ro-space-8) var(--ro-space-4)',
-            gap: 'var(--ro-space-3)',
-          }}
-          data-testid="menu-loading-state"
-        >
+        <div className="cw-menu-state cw-menu-state--bare" data-testid="menu-loading-state">
           <Spinner size="lg" />
-          <p style={{ color: 'var(--ro-color-text-muted)', fontSize: 'var(--ro-font-size-sm)' }}>
-            Menü lezzetleri yükleniyor...
-          </p>
+          <p className="cw-muted">Menü yükleniyor...</p>
         </div>
       ) : status === 'error' ? (
-        <div
-          style={{
-            padding: 'var(--ro-space-6) 0',
-          }}
-          data-testid="menu-error-state"
-        >
-          <Card padding="lg">
-            <EmptyState
-              title="Menü Yüklenemedi"
-              description={error?.message || 'Menü bilgileri alınırken bir problem oluştu.'}
-            />
-            {error?.retryAfterSeconds && (
-              <p
-                style={{
-                  textAlign: 'center',
-                  fontSize: 'var(--ro-font-size-xs)',
-                  color: 'var(--ro-color-warning-text)',
-                  marginTop: 'var(--ro-space-2)',
-                }}
-              >
-                Lütfen {error.retryAfterSeconds} saniye sonra tekrar deneyin.
-              </p>
-            )}
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                marginTop: 'var(--ro-space-4)',
-              }}
-            >
-              <Button
-                type="button"
-                variant="primary"
-                size="md"
-                onClick={() => fetchMenu()}
-                data-testid="retry-menu-btn"
-                style={{ minHeight: '44px' }}
-              >
-                Yeniden Dene
-              </Button>
-            </div>
-          </Card>
+        <div className="cw-menu-state" data-testid="menu-error-state">
+          <span className="cw-state__icon" data-tone="danger" aria-hidden="true">
+            <Icon name="wifiOff" size={24} />
+          </span>
+          <h3>Menü Yüklenemedi</h3>
+          <p className="cw-muted">{error?.message || 'Menü bilgileri alınamadı. Bağlantınızı kontrol edip yeniden deneyin.'}</p>
+          {error?.retryAfterSeconds && (
+            <p className="cw-muted" style={{ color: 'var(--ro-color-warning-text)' }}>
+              Lütfen {error.retryAfterSeconds} saniye sonra tekrar deneyin.
+            </p>
+          )}
+          <Button type="button" variant="primary" size="lg" onClick={() => fetchMenu()} data-testid="retry-menu-btn">
+            Yeniden Dene
+          </Button>
         </div>
       ) : allItemsWithCategory.length === 0 ? (
-        <div style={{ padding: 'var(--ro-space-6) 0' }} data-testid="menu-empty-state">
-          <Card padding="lg">
-            <EmptyState
-              title="Menü Henüz Hazırlanmadı"
-              description="Bu şubede henüz yayında olan bir menü bulunmamaktadır. Lütfen servis görevlisine danışınız."
-            />
-          </Card>
+        <div className="cw-menu-state" data-testid="menu-empty-state">
+          <span className="cw-state__icon" aria-hidden="true">
+            <Icon name="utensils" size={24} />
+          </span>
+          <h3>Menü Henüz Hazırlanmadı</h3>
+          <p className="cw-muted">Bu şubede yayında bir menü yok. Sipariş için garsonunuza seslenebilirsiniz.</p>
         </div>
       ) : filteredItems.length === 0 ? (
-        <div style={{ padding: 'var(--ro-space-6) 0' }} data-testid="menu-no-results-state">
-          <Card padding="lg">
-            <EmptyState
-              title="Sonuç Bulunamadı"
-              description="Arama kriterlerinize veya seçili filtrelerinize uygun ürün bulunamadı. Filtreleri temizleyerek tekrar deneyebilirsiniz."
-            />
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                marginTop: 'var(--ro-space-4)',
-              }}
-            >
-              <Button
-                type="button"
-                variant="outline"
-                size="md"
-                onClick={handleClearAllFilters}
-                data-testid="empty-clear-filters-btn"
-                style={{ minHeight: '44px' }}
-              >
-                Filtreleri Temizle
-              </Button>
-            </div>
-          </Card>
+        <div className="cw-menu-state" data-testid="menu-no-results-state">
+          <span className="cw-state__icon" aria-hidden="true">
+            <Icon name="search" size={24} />
+          </span>
+          <h3>Sonuç Bulunamadı</h3>
+          <p className="cw-muted">Aramanıza veya filtrelerinize uyan ürün yok. Filtreleri temizleyip tüm menüyü görün.</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={handleClearAllFilters}
+            data-testid="empty-clear-filters-btn"
+          >
+            Filtreleri Temizle
+          </Button>
         </div>
       ) : (
         <>
-          {/* Out of stock category alert if all matching items are out of stock */}
           {filteredItems.every((item) => !item.isAvailable) && (
-            <div
-              role="alert"
-              data-testid="all-items-out-of-stock-alert"
-              style={{
-                marginBottom: 'var(--ro-space-3)',
-                padding: 'var(--ro-space-3)',
-                backgroundColor: 'var(--ro-color-warning-subtle)',
-                color: 'var(--ro-color-warning-text)',
-                borderRadius: 'var(--ro-radius-md)',
-                fontSize: 'var(--ro-font-size-xs)',
-                fontWeight: 'var(--ro-font-weight-medium)',
-              }}
-            >
-              Bu kategorideki tüm lezzetler şu an için tükenmiştir.
+            <div role="alert" className="cw-alert" data-tone="warning" data-testid="all-items-out-of-stock-alert">
+              <Icon name="alert" size={18} />
+              <div className="cw-alert__body">Bu kategorideki ürünlerin hepsi şu an tükendi.</div>
             </div>
           )}
 
-          {/* Product Grid */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-              gap: 'var(--ro-space-3)',
-            }}
-            data-testid="menu-products-grid"
-          >
+          <div className="cw-menu-list" data-testid="menu-products-grid">
             {filteredItems.map((item) => (
               <MenuItemCard
                 key={item.id}

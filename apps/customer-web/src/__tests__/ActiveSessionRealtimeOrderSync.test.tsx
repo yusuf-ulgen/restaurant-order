@@ -84,11 +84,11 @@ describe('ActiveSessionView Realtime Order Updates', () => {
       />
     );
 
-    // Initial render fetches orders and displays Submitted status
+    // İlk çizimde siparişler okunur ve Submitted durumu Türkçe etiketle gösterilir
     await waitFor(() => {
       expect(screen.getByTestId('active-order-status-card')).toBeDefined();
-      expect(screen.getByTestId('active-order-badge').textContent).toBe('Submitted');
-      expect(screen.getByTestId('active-item-status-item-101').textContent).toBe('Submitted');
+      expect(screen.getByTestId('active-order-badge').textContent).toBe('Mutfak Onayı Bekliyor');
+      expect(screen.getByTestId('active-item-status-item-101').textContent).toBe('Mutfak Onayı Bekliyor');
       expect(screen.getByText('1x Mercimek Çorbası')).toBeDefined();
     });
 

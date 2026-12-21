@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import type { DraftCartLine, CartValidationIssue, RuntimeMenuReadModel, RuntimeMenuItem } from '@restaurant-order/contracts';
+import { Button, Icon } from '@restaurant-order/ui';
 import { formatCurrency } from '../../utils/menuUtils';
 
 export interface CartItemRowProps {
@@ -105,253 +106,115 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
 
   return (
     <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 'var(--ro-space-2)',
-        padding: 'var(--ro-space-3)',
-        borderRadius: 'var(--ro-radius-md)',
-        border: '1px solid',
-        borderColor: isBlocking
-          ? 'var(--ro-color-error-border)'
-          : 'var(--ro-color-border)',
-        backgroundColor: isBlocking
-          ? 'var(--ro-color-error-subtle)'
-          : 'var(--ro-color-surface)',
-        transition: 'all var(--ro-transition-fast)',
-      }}
+      className="cw-line"
+      data-blocked={Boolean(isBlocking)}
       data-testid={`cart-item-row-${line.configurationSignature}`}
     >
-      {/* Header: Item Name and Line Total */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'baseline',
-          justifyContent: 'space-between',
-        }}
-      >
-        <div style={{ flex: 1, paddingRight: 'var(--ro-space-2)' }}>
-          <span
-            style={{
-              fontSize: 'var(--ro-font-size-sm)',
-              fontWeight: 'var(--ro-font-weight-bold)',
-              color: 'var(--ro-color-text-primary)',
-            }}
-            data-testid={`cart-item-name-${line.configurationSignature}`}
-          >
+      <div className="cw-line__head">
+        <div style={{ minWidth: 0 }}>
+          <span className="cw-line__name" data-testid={`cart-item-name-${line.configurationSignature}`}>
             {displayInfo.itemName}
           </span>
           {displayInfo.variantName && (
             <span
-              style={{
-                marginLeft: 'var(--ro-space-1)',
-                fontSize: 'var(--ro-font-size-xs)',
-                color: 'var(--ro-color-text-muted)',
-              }}
+              className="cw-line__sub"
+              style={{ marginLeft: 'var(--ro-space-1)' }}
               data-testid={`cart-item-variant-${line.configurationSignature}`}
             >
               ({displayInfo.variantName})
             </span>
           )}
         </div>
-
-        <span
-          style={{
-            fontSize: 'var(--ro-font-size-sm)',
-            fontWeight: 'var(--ro-font-weight-bold)',
-            color: 'var(--ro-color-text-primary)',
-          }}
-          data-testid={`line-total-${line.configurationSignature}`}
-        >
+        <span className="ro-figure cw-line__price" data-testid={`line-total-${line.configurationSignature}`}>
           {formatCurrency(line.lineTotalMinorUnits, currency)}
         </span>
       </div>
 
-      {/* Selected modifiers list if any */}
       {displayInfo.modifierOptionNames.length > 0 && (
-        <div
-          style={{
-            fontSize: 'var(--ro-font-size-xs)',
-            color: 'var(--ro-color-text-secondary)',
-          }}
-          data-testid={`cart-item-modifiers-${line.configurationSignature}`}
-        >
+        <div className="cw-line__sub" data-testid={`cart-item-modifiers-${line.configurationSignature}`}>
           {displayInfo.modifierOptionNames.join(', ')}
         </div>
       )}
 
-      {/* Customer Note if present */}
       {line.customerNote && (
-        <div
-          style={{
-            fontSize: 'var(--ro-font-size-xs)',
-            color: 'var(--ro-color-text-muted)',
-            fontStyle: 'italic',
-            backgroundColor: 'var(--ro-color-surface-hover)',
-            padding: '4px 8px',
-            borderRadius: 'var(--ro-radius-sm)',
-          }}
-          data-testid={`cart-item-note-${line.configurationSignature}`}
-        >
+        <div className="cw-line__note" data-testid={`cart-item-note-${line.configurationSignature}`}>
           Not: {line.customerNote}
         </div>
       )}
 
-      {/* Warning/Issue Banner */}
       {issue && (
-        <div
-          role="alert"
-          style={{
-            fontSize: 'var(--ro-font-size-xs)',
-            color: isBlocking ? 'var(--ro-color-error-text)' : 'var(--ro-color-warning-text)',
-            fontWeight: 'var(--ro-font-weight-medium)',
-          }}
-          data-testid={`cart-issue-${line.configurationSignature}`}
-        >
-          ⚠️ {issue.message}
-          {issue.previousUnitPriceMinorUnits !== undefined &&
-            issue.currentUnitPriceMinorUnits !== undefined && (
+        <div role="alert" className="cw-line__issue" data-testid={`cart-issue-${line.configurationSignature}`}>
+          <Icon name="alert" size={16} />
+          <span>
+            {issue.message}
+            {issue.previousUnitPriceMinorUnits !== undefined && issue.currentUnitPriceMinorUnits !== undefined && (
               <span style={{ marginLeft: '4px' }}>
                 ({formatCurrency(issue.previousUnitPriceMinorUnits, currency)} →{' '}
                 {formatCurrency(issue.currentUnitPriceMinorUnits, currency)})
               </span>
             )}
+          </span>
         </div>
       )}
 
-      {/* Controls: Stepper and Delete */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginTop: 'var(--ro-space-1)',
-        }}
-      >
-        {/* Quantity Stepper */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 'var(--ro-space-2)',
-            backgroundColor: 'var(--ro-color-surface-hover)',
-            borderRadius: 'var(--ro-radius-full)',
-            padding: '2px 4px',
-            border: '1px solid var(--ro-color-border)',
-          }}
-        >
+      <div className="cw-line__controls">
+        <div className="cw-stepper cw-stepper--sm">
           <button
             type="button"
             onClick={() => onUpdateQuantity(line.configurationSignature, line.quantity - 1)}
             aria-label="Adedi azalt"
             data-testid={`cart-decrement-${line.configurationSignature}`}
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: 'var(--ro-radius-full)',
-              border: 'none',
-              background: 'transparent',
-              color: 'var(--ro-color-text-primary)',
-              cursor: 'pointer',
-              fontWeight: 'var(--ro-font-weight-bold)',
-            }}
           >
-            −
+            <Icon name="minus" size={16} />
           </button>
-
-          <span
-            style={{
-              fontSize: 'var(--ro-font-size-sm)',
-              fontWeight: 'var(--ro-font-weight-bold)',
-              minWidth: '20px',
-              textAlign: 'center',
-            }}
-            data-testid={`cart-qty-${line.configurationSignature}`}
-          >
+          <span className="ro-figure cw-stepper__value" data-testid={`cart-qty-${line.configurationSignature}`}>
             {line.quantity}
           </span>
-
           <button
             type="button"
             onClick={() => onUpdateQuantity(line.configurationSignature, line.quantity + 1)}
             disabled={line.quantity >= 99}
             aria-label="Adedi artır"
             data-testid={`cart-increment-${line.configurationSignature}`}
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: 'var(--ro-radius-full)',
-              border: 'none',
-              background: 'transparent',
-              color: line.quantity >= 99 ? 'var(--ro-color-text-muted)' : 'var(--ro-color-text-primary)',
-              cursor: line.quantity >= 99 ? 'not-allowed' : 'pointer',
-              fontWeight: 'var(--ro-font-weight-bold)',
-            }}
           >
-            +
+            <Icon name="plus" size={16} />
           </button>
         </div>
 
-        {/* Delete Confirmation or Trigger */}
         {showDeleteConfirm ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-1)' }}>
-            <span style={{ fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-error-text)' }}>
-              Silinsin mi?
-            </span>
-            <button
+          <div className="cw-line__confirm">
+            <span>Silinsin mi?</span>
+            <Button
               type="button"
+              variant="danger"
+              size="sm"
+              style={{ minHeight: '44px' }}
               onClick={() => onRemoveLine(line.configurationSignature)}
               data-testid={`confirm-delete-${line.configurationSignature}`}
-              style={{
-                backgroundColor: 'var(--ro-color-error)',
-                color: 'var(--ro-color-white)',
-                border: 'none',
-                borderRadius: 'var(--ro-radius-sm)',
-                padding: '4px 8px',
-                fontSize: 'var(--ro-font-size-xs)',
-                cursor: 'pointer',
-                minHeight: '36px',
-              }}
             >
               Evet
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
+              style={{ minHeight: '44px' }}
               onClick={() => setShowDeleteConfirm(false)}
               data-testid={`cancel-delete-${line.configurationSignature}`}
-              style={{
-                backgroundColor: 'transparent',
-                color: 'var(--ro-color-text-muted)',
-                border: '1px solid var(--ro-color-border)',
-                borderRadius: 'var(--ro-radius-sm)',
-                padding: '4px 8px',
-                fontSize: 'var(--ro-font-size-xs)',
-                cursor: 'pointer',
-                minHeight: '36px',
-              }}
             >
               Vazgeç
-            </button>
+            </Button>
           </div>
         ) : (
           <button
             type="button"
+            className="cw-text-btn cw-text-btn--quiet"
             onClick={() => setShowDeleteConfirm(true)}
             aria-label={`${displayInfo.itemName} ürününü sepetten çıkar`}
             data-testid={`remove-line-${line.configurationSignature}`}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--ro-color-text-muted)',
-              fontSize: 'var(--ro-font-size-xs)',
-              cursor: 'pointer',
-              padding: 'var(--ro-space-1)',
-              minHeight: '44px',
-              display: 'flex',
-              alignItems: 'center',
-            }}
           >
-            🗑️ Kaldır
+            <Icon name="trash" size={16} />
+            Kaldır
           </button>
         )}
       </div>

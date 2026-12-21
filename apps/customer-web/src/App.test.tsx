@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { App } from './App';
 import { customerQrApi, clearCustomerSession } from './customerQrApi';
 import { customerSessionApi, CustomerSessionApiError } from './api/customerSessionApi';
@@ -33,15 +33,16 @@ describe('Customer Web App', () => {
       render(<App />);
 
       expect(screen.getByText('Restoran Sipariş')).toBeDefined();
-      expect(await screen.findByText('Masa 04 • Giriş Salonu')).toBeDefined();
-      expect(screen.getByText('Oturum Açık')).toBeDefined();
+      expect(await screen.findByText('Giriş Salonu')).toBeDefined();
+      expect(within(screen.getByTestId('header-table')).getByText('04')).toBeDefined();
+      expect(screen.getByText('Oturum açık')).toBeDefined();
     });
 
     it('never names a table before a QR code is scanned', async () => {
       vi.spyOn(customerSessionApi, 'getCurrentSession').mockResolvedValue(null as unknown as CustomerSessionDto);
       render(<App />);
 
-      expect(await screen.findByText('Oturum Yok')).toBeDefined();
+      expect(await screen.findByText('Oturum yok')).toBeDefined();
       expect(screen.getByText('Masa seçilmedi')).toBeDefined();
       expect(screen.queryByText(/Masa \d/)).toBeNull();
     });
@@ -201,8 +202,9 @@ describe('Customer Web App', () => {
       const btn = await screen.findByTestId('continue-to-table-btn');
       fireEvent.click(btn);
 
-      expect(await screen.findByText('Masa T-07 • Teras 7')).toBeDefined();
-      expect(screen.getByText('Oturum Açık')).toBeDefined();
+      expect(await screen.findByText('Teras 7')).toBeDefined();
+      expect(within(screen.getByTestId('header-table')).getByText('T-07')).toBeDefined();
+      expect(screen.getByText('Oturum açık')).toBeDefined();
       expect(getSessionSpy).toHaveBeenCalled();
     });
 
@@ -277,8 +279,9 @@ describe('Customer Web App', () => {
 
       render(<App />);
 
-      expect(await screen.findByText('Masa 12 • Bahçe 12')).toBeDefined();
-      expect(screen.getByText('Oturum Açık')).toBeDefined();
+      expect(await within(screen.getByTestId('app-header')).findByText('Bahçe 12')).toBeDefined();
+      expect(within(screen.getByTestId('header-table')).getByText('12')).toBeDefined();
+      expect(screen.getByText('Oturum açık')).toBeDefined();
       expect(screen.getAllByText(/Bahçe 12/).length).toBeGreaterThanOrEqual(1);
     });
 

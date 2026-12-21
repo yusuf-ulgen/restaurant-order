@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Button, ErrorState } from '@restaurant-order/ui';
+import { Button, Icon } from '@restaurant-order/ui';
 
 export interface SessionErrorViewProps {
   title?: string;
@@ -9,31 +9,26 @@ export interface SessionErrorViewProps {
 }
 
 export const SessionErrorView: React.FC<SessionErrorViewProps> = ({
-  title = 'Bağlantı Hatası',
-  message = 'Oturum bilgileri alınırken bir hata oluştu. Lütfen tekrar deneyin.',
+  title = 'Bağlantı kurulamadı',
+  message = 'Oturum bilgileri alınamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.',
   retryAfterSeconds,
   onRetry,
 }) => {
   return (
-    <div style={{ maxWidth: '480px', margin: '0 auto', padding: 'var(--ro-space-4)' }} data-testid="session-error-view">
-      <Card padding="md">
-        <ErrorState
-          title={title}
-          message={message}
-        />
-        {retryAfterSeconds && (
-          <p style={{ textAlign: 'center', color: 'var(--ro-color-text-muted)', fontSize: 'var(--ro-font-size-sm)' }}>
-            Lütfen {retryAfterSeconds} saniye bekleyin.
-          </p>
-        )}
-        {onRetry && (
-          <div style={{ marginTop: 'var(--ro-space-4)', display: 'flex', justifyContent: 'center' }}>
-            <Button variant="primary" size="md" onClick={onRetry}>
-              Yeniden Dene
-            </Button>
-          </div>
-        )}
-      </Card>
+    <div className="cw-state" role="alert" data-testid="session-error-view">
+      <span className="cw-state__icon" data-tone="danger" aria-hidden="true">
+        <Icon name="wifiOff" size={24} />
+      </span>
+      <h2>{title}</h2>
+      <p className="cw-muted">{message}</p>
+      {retryAfterSeconds && (
+        <p className="cw-muted">Lütfen {retryAfterSeconds} saniye bekleyin.</p>
+      )}
+      {onRetry && (
+        <Button variant="primary" size="lg" className="cw-block" onClick={onRetry}>
+          Yeniden Dene
+        </Button>
+      )}
     </div>
   );
 };

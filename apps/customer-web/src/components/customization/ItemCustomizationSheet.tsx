@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { allergenTagLabel, dietaryTagLabel, type RuntimeMenuItem, type DraftCartLine } from '@restaurant-order/contracts';
-import { BottomSheet, Badge, Button, getMenuVisual } from '@restaurant-order/ui';
+import { BottomSheet, Button, Icon, getMenuVisual } from '@restaurant-order/ui';
 import { formatCurrency, sanitizeImageUrl } from '../../utils/menuUtils';
+import { getMenuInitials } from '../../utils/menuTile';
 import {
   normalizeCustomerNote,
   generateConfigurationSignature,
@@ -227,198 +228,127 @@ export const ItemCustomizationSheet: React.FC<ItemCustomizationSheetProps> = ({
     avoidedAllergens.some((avoided) => avoided.toLowerCase() === a.toLowerCase())
   );
 
+  const restockTime = item.expectedAvailableAtUtc
+    ? new Date(item.expectedAvailableAtUtc).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+    : null;
+  const hasPhoto = Boolean(safeImageUrl) && !imageFailed;
+
   return (
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
       title={item.name}
-      description={item.shortDescription || 'Ürün Bilgileri ve Özelleştirme'}
+      description={item.shortDescription || 'Ürün bilgileri ve seçenekler'}
     >
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'var(--ro-space-4)',
-          paddingBottom: 'var(--ro-space-4)',
-        }}
-        data-testid="menu-item-detail-sheet"
-      >
+      <div className="cw-sheet" data-testid="menu-item-detail-sheet">
         <div data-testid="item-customization-sheet" style={{ display: 'contents' }}>
-        {/* Product Image & Fallback */}
-        <div
-          style={{
-            width: '100%',
-            height: '180px',
-            backgroundColor: getMenuVisual(item.name).background,
-            borderRadius: 'var(--ro-radius-md)',
-            overflow: 'hidden',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {safeImageUrl && !imageFailed ? (
-            <img
-              src={safeImageUrl}
-              alt={item.name}
-              onError={() => setImageFailed(true)}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          ) : (
-            <div className="menu-item-plate">
-              <span role="img" aria-label="Görsel yok">{getMenuVisual(item.name).emoji}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Item Header & Full Description */}
-        <div>
           <div
-            style={{
-              display: 'flex',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              marginBottom: 'var(--ro-space-1)',
-            }}
+            className={`cw-hero${hasPhoto ? ' cw-hero--photo' : ''}`}
+            style={{ backgroundColor: getMenuVisual(item.name).background }}
           >
-            <h3
-              style={{
-                margin: 0,
-                fontSize: 'var(--ro-font-size-lg)',
-                fontWeight: 'var(--ro-font-weight-bold)',
-                color: 'var(--ro-color-text-primary)',
-              }}
-            >
-              {item.name}
-            </h3>
-            <span
-              style={{
-                fontSize: 'var(--ro-font-size-md)',
-                fontWeight: 'var(--ro-font-weight-bold)',
-                color: 'var(--ro-color-text-primary)',
-              }}
-            >
-              {formatCurrency(item.basePriceMinorUnits, currency)}
-            </span>
-          </div>
-
-          <p
-            style={{
-              margin: 0,
-              fontSize: 'var(--ro-font-size-sm)',
-              color: 'var(--ro-color-text-secondary)',
-              lineHeight: 1.5,
-            }}
-          >
-            {item.fullDescription || item.shortDescription || 'Özel reçetesiyle taze hazırlanır.'}
-          </p>
-        </div>
-
-        {/* Dietary, Allergen and Spicy info */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ro-space-2)' }}>
-          {item.spicyLevel > 0 && (
-            <Badge variant="neutral">
-              {'🌶️'.repeat(Math.min(item.spicyLevel, 3))} Acı Seviyesi {item.spicyLevel}
-            </Badge>
-          )}
-
-          {(item.dietaryTags || []).map((tag) => (
-            <Badge key={tag} variant="neutral">
-              {dietaryTagLabel(tag)}
-            </Badge>
-          ))}
-
-          {(item.allergenTags || []).map((allergen) => {
-            const isConflicting = conflictingAllergens.includes(allergen);
-            return (
-              <Badge key={allergen} variant={isConflicting ? 'warning' : 'neutral'}>
-                {isConflicting ? `⚠️ ${allergenTagLabel(allergen)} içerir` : allergenTagLabel(allergen)}
-              </Badge>
-            );
-          })}
-        </div>
-
-        {/* Out of stock banner if not available */}
-        {!item.isAvailable && (
-          <div
-            style={{
-              padding: 'var(--ro-space-3)',
-              backgroundColor: 'var(--ro-color-error-subtle)',
-              color: 'var(--ro-color-error-text)',
-              borderRadius: 'var(--ro-radius-md)',
-              fontSize: 'var(--ro-font-size-sm)',
-              fontWeight: 'var(--ro-font-weight-semibold)',
-              textAlign: 'center',
-            }}
-            data-testid="item-out-of-stock-alert"
-          >
-            Bu lezzet şu anda stokta bulunmamaktadır (Tükendi).
-            {item.expectedAvailableAtUtc && (
-              <div style={{ fontSize: 'var(--ro-font-size-xs)', marginTop: '4px', fontWeight: 'normal' }}>
-                Tahmini tekrar servis: {new Date(item.expectedAvailableAtUtc).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
-              </div>
+            {hasPhoto ? (
+              <img src={safeImageUrl!} alt={item.name} onError={() => setImageFailed(true)} />
+            ) : (
+              <span aria-hidden="true">{getMenuInitials(item.name)}</span>
             )}
           </div>
-        )}
 
-        {/* Variant selection */}
-        {item.variants && item.variants.length > 0 && (
-          <VariantSelector
-            variants={item.variants}
-            selectedVariantId={selectedVariantId}
-            onSelectVariant={handleSelectVariant}
+          <div className="cw-stack" style={{ gap: 'var(--ro-space-2)' }}>
+            <div className="cw-detail-head">
+              <h3>{item.name}</h3>
+              <span className="ro-figure">{formatCurrency(item.basePriceMinorUnits, currency)}</span>
+            </div>
+            <p className="cw-muted">
+              {item.fullDescription || item.shortDescription || 'Özel reçetesiyle taze hazırlanır.'}
+            </p>
+          </div>
+
+          {(item.spicyLevel > 0 || (item.dietaryTags || []).length > 0 || (item.allergenTags || []).length > 0) && (
+            <div className="cw-item__tags">
+              {item.spicyLevel > 0 && (
+                <span className="cw-tag">
+                  <span className="cw-spicy" aria-hidden="true">
+                    <Icon name="flame" size={12} />
+                  </span>
+                  Acı Seviyesi {item.spicyLevel}
+                </span>
+              )}
+              {(item.dietaryTags || []).map((tag) => (
+                <span key={tag} className="cw-tag">
+                  {dietaryTagLabel(tag)}
+                </span>
+              ))}
+              {(item.allergenTags || []).map((allergen) => {
+                const isConflicting = conflictingAllergens.includes(allergen);
+                return isConflicting ? (
+                  <span key={allergen} className="cw-tag cw-tag--warn">
+                    <Icon name="alert" size={12} />
+                    {`${allergenTagLabel(allergen)} içerir`}
+                  </span>
+                ) : (
+                  <span key={allergen} className="cw-tag">
+                    {allergenTagLabel(allergen)}
+                  </span>
+                );
+              })}
+            </div>
+          )}
+
+          {!item.isAvailable && (
+            <div className="cw-alert" data-tone="danger" data-testid="item-out-of-stock-alert">
+              <Icon name="ban" size={18} />
+              <div className="cw-alert__body">
+                <span className="cw-alert__title">Bu lezzet şu anda stokta bulunmamaktadır (Tükendi).</span>
+                {restockTime && <span>Tahmini tekrar servis: {restockTime}</span>}
+              </div>
+            </div>
+          )}
+
+          {item.variants && item.variants.length > 0 && (
+            <VariantSelector
+              variants={item.variants}
+              selectedVariantId={selectedVariantId}
+              onSelectVariant={handleSelectVariant}
+              currency={currency}
+              error={combinedErrors.variant}
+            />
+          )}
+
+          {(item.modifierGroups || []).map((group) => (
+            <ModifierGroupSection
+              key={group.id}
+              group={group}
+              selectedOptionIds={selectedModifiers[group.id] || []}
+              onToggleOption={handleToggleModifierOption}
+              currency={currency}
+              error={combinedErrors[group.id]}
+            />
+          ))}
+
+          <QuantitySelector quantity={quantity} onChangeQuantity={setQuantity} min={1} max={99} />
+
+          <CustomerNoteInput note={customerNote} onChangeNote={setCustomerNote} />
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="md"
+            onClick={onClose}
+            data-testid="close-detail-sheet-btn"
+            style={{ alignSelf: 'center' }}
+          >
+            Kapat
+          </Button>
+
+          <PricePreviewBar
+            unitPriceMinorUnits={priceCalculation.unitPriceMinorUnits}
+            lineTotalMinorUnits={priceCalculation.lineTotalMinorUnits}
             currency={currency}
-            error={combinedErrors.variant}
+            quantity={quantity}
+            isValid={validationResult.isValid}
+            isItemAvailable={item.isAvailable}
+            onAddToCart={handleAddToCart}
           />
-        )}
-
-        {/* Modifier groups */}
-        {(item.modifierGroups || []).map((group) => (
-          <ModifierGroupSection
-            key={group.id}
-            group={group}
-            selectedOptionIds={selectedModifiers[group.id] || []}
-            onToggleOption={handleToggleModifierOption}
-            currency={currency}
-            error={combinedErrors[group.id]}
-          />
-        ))}
-
-        {/* Quantity selector */}
-        <QuantitySelector
-          quantity={quantity}
-          onChangeQuantity={setQuantity}
-          min={1}
-          max={99}
-        />
-
-        {/* Customer note */}
-        <CustomerNoteInput
-          note={customerNote}
-          onChangeNote={setCustomerNote}
-        />
-
-        {/* Dynamic price preview and CTA */}
-        <PricePreviewBar
-          unitPriceMinorUnits={priceCalculation.unitPriceMinorUnits}
-          lineTotalMinorUnits={priceCalculation.lineTotalMinorUnits}
-          currency={currency}
-          quantity={quantity}
-          isValid={validationResult.isValid}
-          isItemAvailable={item.isAvailable}
-          onAddToCart={handleAddToCart}
-        />
-
-        <Button
-          type="button"
-          variant="secondary"
-          size="md"
-          onClick={onClose}
-          data-testid="close-detail-sheet-btn"
-          style={{ minHeight: '44px', width: '100%', marginTop: 'var(--ro-space-1)' }}
-        >
-          Kapat
-        </Button>
         </div>
       </div>
     </BottomSheet>

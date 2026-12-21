@@ -4,6 +4,7 @@ import type { OnlinePaymentDto, OnlinePaymentOptionsDto, OnlinePaymentStatus } f
 import { onlinePaymentApi, onlinePaymentMessage, paymentNavigation } from '../../api/onlinePaymentApi';
 import { formatCurrency } from '../../utils/menuUtils';
 import { PayOnlineForm } from './PayOnlineForm';
+import { Alert } from '../common/Alert';
 
 const POLL_MS = 4000;
 
@@ -45,16 +46,21 @@ const PaymentResult: React.FC<{ paymentId: string; onSettled: () => void }> = ({
     };
   }, [paymentId, onSettled]);
 
-  if (!payment) return hasError ? <p role="alert">Ödeme sonucu okunamadı, yeniden deneniyor. Sonucu görmeden tekrar ödemeyin.</p> : <Spinner size="md" label="Ödeme sonucu alınıyor..." />;
-  const isGood = payment.status === 'Succeeded';
+  if (!payment) {
+    return hasError ? (
+      <Alert tone="warning" role="alert">Ödeme sonucu okunamadı, yeniden deneniyor. Sonucu görmeden tekrar ödemeyin.</Alert>
+    ) : (
+      <Spinner size="md" label="Ödeme sonucu alınıyor..." />
+    );
+  }
+  const tone = payment.status === 'Succeeded' ? 'success' : payment.status === 'Failed' ? 'danger' : 'info';
   return (
-    <div
-      role="status" data-testid="payment-result"
-      style={{ padding: 'var(--ro-space-3)', borderRadius: 'var(--ro-radius-md)', marginBottom: 'var(--ro-space-3)', border: `1px solid ${isGood ? 'var(--ro-color-success-text)' : 'var(--ro-color-border)'}` }}
-    >
-      <strong>{formatCurrency(payment.amountMinorUnits + payment.tipMinorUnits, payment.currency)}</strong>
-      <div>{RESULTS[payment.status]}</div>
-    </div>
+    <Alert tone={tone} role="status" data-testid="payment-result">
+      <strong className="ro-figure" style={{ fontSize: 'var(--ro-font-size-xl)' }}>
+        {formatCurrency(payment.amountMinorUnits + payment.tipMinorUnits, payment.currency)}
+      </strong>
+      <span>{RESULTS[payment.status]}</span>
+    </Alert>
   );
 };
 
@@ -104,20 +110,25 @@ export const OnlinePaymentSection: React.FC<OnlinePaymentSectionProps> = ({ curr
 
   const waiting = options?.pending.filter((p) => p.id !== returnedPaymentId) ?? [];
   return (
-    <section aria-label="Kartla ödeme" style={{ marginTop: 'var(--ro-space-3)' }}>
+    <section aria-label="Kartla ödeme" className="cw-pay">
       {returnedPaymentId && <PaymentResult paymentId={returnedPaymentId} onSettled={handleSettled} />}
-      {error && <p role="alert" style={{ color: 'var(--ro-color-error-text)' }}>{error}</p>}
+      {error && <Alert tone="danger" role="alert">{error}</Alert>}
       {waiting.map((p) => (
-        <div key={p.id} style={{ border: '1px solid var(--ro-color-border)', borderRadius: 'var(--ro-radius-md)', padding: 'var(--ro-space-3)', marginBottom: 'var(--ro-space-3)' }}>
-          <p style={{ marginTop: 0 }}>{formatCurrency(p.amountMinorUnits + p.tipMinorUnits, p.currency)} tutarında tamamlanmamış bir ödeme var.</p>
-          <div style={{ display: 'flex', gap: 'var(--ro-space-2)' }}>
-            {p.pageUrl && <Button variant="primary" onClick={() => paymentNavigation.open(p.pageUrl!)} style={{ flex: 1, minHeight: '44px' }}>Ödemeye Devam Et</Button>}
-            <Button variant="outline" disabled={isBusy} onClick={() => void abandon(p.id)} style={{ flex: 1, minHeight: '44px' }}>Vazgeç</Button>
+        <div key={p.id} className="cw-pending">
+          <p>{formatCurrency(p.amountMinorUnits + p.tipMinorUnits, p.currency)} tutarında tamamlanmamış bir ödeme var.</p>
+          <div className="cw-actions">
+            {p.pageUrl && <Button variant="primary" onClick={() => paymentNavigation.open(p.pageUrl!)} style={{ flex: 1 }}>Ödemeye Devam Et</Button>}
+            <Button variant="outline" disabled={isBusy} onClick={() => void abandon(p.id)} style={{ flex: 1 }}>Vazgeç</Button>
           </div>
         </div>
       ))}
-      {options?.canPayNow && <PayOnlineForm key={options.availableMinorUnits} options={options} currency={currency} onRejected={refresh} />}
-      <p style={{ color: 'var(--ro-color-text-secondary)', fontSize: 'var(--ro-font-size-sm)' }}>
+      {options?.canPayNow && (
+        <>
+          <h3 className="cw-section-title">Telefondan öde</h3>
+          <PayOnlineForm key={options.availableMinorUnits} options={options} currency={currency} onRejected={refresh} />
+        </>
+      )}
+      <p className="cw-muted">
         {options?.isEnabled && !options.canPayNow && waiting.length === 0 && options.availableMinorUnits > 0
           ? 'Hesabınızı istedikten sonra buradan kartla ödeyebilirsiniz. Dilerseniz görevli personele de ödeyebilirsiniz.'
           : 'Ödemenizi görevli personele nakit veya kartla da yapabilirsiniz.'}

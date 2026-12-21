@@ -19,40 +19,40 @@ const SERVICE_CONFIGS: ServiceActionConfig[] = [
   {
     key: 'Waiter',
     title: 'Garson Çağır',
-    icon: '🙋‍♂️',
-    description: 'Masaya görevli servis personeli çağırın.',
+    icon: 'serviceBell',
+    description: 'Masanıza bir garson gelir.',
     confirmationMessage: 'Masanıza garson çağırmak istediğinizi onaylıyor musunuz?',
     allowNote: true,
   },
   {
     key: 'Water',
     title: 'Su İste',
-    icon: '💧',
-    description: 'Masanıza su servisi talep edin.',
+    icon: 'droplet',
+    description: 'Masanıza su getirilir.',
     confirmationMessage: 'Masanıza su getirilmesini istiyor musunuz?',
     allowNote: true,
   },
   {
     key: 'Napkin',
     title: 'Peçete İste',
-    icon: '🧻',
-    description: 'Masanıza ilave peçete ve servis gereçleri isteyin.',
+    icon: 'napkin',
+    description: 'Peçete veya servis gereçleri getirilir.',
     confirmationMessage: 'Masanıza peçete getirilmesini istiyor musunuz?',
     allowNote: true,
   },
   {
     key: 'Assistance',
     title: 'Yardım İste',
-    icon: '💬',
-    description: 'Menü, alerjenler veya sipariş hakkında soru sorun.',
+    icon: 'info',
+    description: 'Menü, alerjen veya siparişinizle ilgili soru sorun.',
     confirmationMessage: 'Yardım veya destek talebi iletmek istiyor musunuz?',
     allowNote: true,
   },
   {
     key: 'Bill',
     title: 'Hesap İste',
-    icon: '🧾',
-    description: 'Masa hesabınızı talep edin.',
+    icon: 'receipt',
+    description: 'Hesabınız masanıza getirilir.',
     confirmationMessage: 'Hesap istemek üzeresiniz. Onaylıyor musunuz?',
     allowNote: false,
   },
@@ -196,15 +196,7 @@ export const ServiceRequestSheet: React.FC<ServiceRequestSheetProps> = ({
       title="Masa Servis Talepleri"
       description="Masanız için servis veya destek talebi iletin."
     >
-      <div
-        data-testid="service-request-sheet"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'var(--ro-space-3, 12px)',
-          padding: 'var(--ro-space-2, 8px) 0',
-        }}
-      >
+      <div data-testid="service-request-sheet" className="cw-rows">
         <VisuallyHidden>
           <div role="status" aria-live="polite" data-testid="service-announcement">
             {announcement}
