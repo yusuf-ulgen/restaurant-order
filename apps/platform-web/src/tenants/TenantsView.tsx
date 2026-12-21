@@ -22,11 +22,11 @@ const TenantRow: React.FC<{ tenant: PlatformTenantDto; onAction: (kind: ActionKi
       <span className="pc-name">{tenant.name}</span>
       <span className="pc-sub"><span className="pc-code">{tenant.slug}</span>, {date(tenant.createdAtUtc)} açıldı</span>
     </th>
-    <td><Status tone={STATUS[tenant.status].tone}>{STATUS[tenant.status].label}</Status></td>
-    <td>{tenant.planName ?? <span className="pc-muted">Plan seçilmedi</span>}</td>
-    <td className="pc-num">{tenant.activeBranches}</td>
-    <td className="pc-num"><span className="ro-figure" style={{ fontSize: 'var(--ro-font-size-lg)' }}>{tenant.openTables}</span></td>
-    <td>
+    <td data-label="Durum"><Status tone={STATUS[tenant.status].tone}>{STATUS[tenant.status].label}</Status></td>
+    <td data-label="Plan">{tenant.planName ?? <span className="pc-muted">Plan seçilmedi</span>}</td>
+    <td className="pc-num" data-label="Şube">{tenant.activeBranches}</td>
+    <td className="pc-num" data-label="Açık masa"><span className="ro-figure" style={{ fontSize: 'var(--ro-font-size-lg)' }}>{tenant.openTables}</span></td>
+    <td className="pc-cell-actions">
       {tenant.status !== 'Closed' && (
         <div className="pc-actions">
           <Button variant="ghost" size="sm" onClick={() => onAction('invite')}>Yönetici davet et</Button>
@@ -42,7 +42,7 @@ const TenantRow: React.FC<{ tenant: PlatformTenantDto; onAction: (kind: ActionKi
 
 const TenantTable: React.FC<{ items: PlatformTenantDto[]; onAction: (kind: ActionKind, tenant: PlatformTenantDto) => void }> = ({ items, onAction }) => (
   <div className="pc-scroll">
-    <table className="pc-table">
+    <table className="pc-table pc-stack">
       <caption className="pc-sr">İşletmeler</caption>
       <thead>
         <tr>

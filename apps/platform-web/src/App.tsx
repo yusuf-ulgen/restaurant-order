@@ -23,6 +23,7 @@ export const App: React.FC = () => {
   return (
     <AppShell
       variant="admin"
+      maxWidth="full"
       sidebar={{
         title: 'Platform', ariaLabel: 'Platform Menüsü', navAriaLabel: 'Ana Gezinti',
         sections: [{
@@ -33,7 +34,7 @@ export const App: React.FC = () => {
       header={{
         title: <h1 className="pc-brand">Platform yönetimi</h1>,
         subtitle: user.email ? <span style={{ fontSize: 'var(--ro-font-size-xs)', overflowWrap: 'anywhere' }}>{user.email}</span> : undefined,
-        actions: <Button variant="outline" size="sm" onClick={() => void signOut()}><Icon name="logout" size={16} />Çıkış yap</Button>,
+        actions: <Button variant="outline" size="sm" onClick={() => void signOut()}><Icon name="logout" size={16} /><span className="pc-label-wide">Çıkış yap</span></Button>,
       }}
     >
       <ErrorBoundary key={viewId}><View /></ErrorBoundary>

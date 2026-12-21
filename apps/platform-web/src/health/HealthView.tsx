@@ -40,7 +40,7 @@ export function overallState(health: PlatformHealthDto): { label: string; tone: 
 
 const QueueTable: React.FC<{ queues: QueueHealthDto[]; checkedAt: string }> = ({ queues, checkedAt }) => (
   <div className="pc-scroll">
-    <table className="pc-table">
+    <table className="pc-table pc-stack">
       <caption className="pc-sr">Kuyruklar</caption>
       <thead>
         <tr>
@@ -57,10 +57,10 @@ const QueueTable: React.FC<{ queues: QueueHealthDto[]; checkedAt: string }> = ({
           return (
             <tr key={q.queue}>
               <th scope="row"><span className="pc-name" style={{ fontWeight: 'var(--ro-font-weight-medium)' }}>{QUEUES[q.queue]}</span></th>
-              <td><Status tone={state.variant}>{state.label}</Status></td>
-              <td className="pc-num"><span className="ro-figure" style={{ fontSize: 'var(--ro-font-size-lg)' }}>{q.pending}</span></td>
-              <td className="pc-num">{q.oldestPendingAtUtc ? elapsed(q.oldestPendingAtUtc, checkedAt) : '—'}</td>
-              <td className="pc-num" style={q.failed > 0 ? { color: 'var(--ro-color-error-text)', fontWeight: 'var(--ro-font-weight-semibold)' } : undefined}>{q.failed}</td>
+              <td data-label="Durum"><Status tone={state.variant}>{state.label}</Status></td>
+              <td className="pc-num" data-label="Bekleyen"><span className="ro-figure" style={{ fontSize: 'var(--ro-font-size-lg)' }}>{q.pending}</span></td>
+              <td className="pc-num" data-label="En eski">{q.oldestPendingAtUtc ? elapsed(q.oldestPendingAtUtc, checkedAt) : '—'}</td>
+              <td className="pc-num" data-label="Başarısız (24 sa)" style={q.failed > 0 ? { color: 'var(--ro-color-error-text)', fontWeight: 'var(--ro-font-weight-semibold)' } : undefined}>{q.failed}</td>
             </tr>
           );
         })}

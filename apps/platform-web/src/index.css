@@ -2,6 +2,7 @@
 @import '@restaurant-order/ui/src/base.css';
 @import './console.css';
 @import './console-forms.css';
+@import './console-responsive.css';
 
 /* Platform: restoranlardan ayrışsın diye petrol mavisi. */
 :root {
