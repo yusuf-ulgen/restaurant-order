@@ -341,19 +341,6 @@
 }
 
 @media (max-width: 760px) {
-  .catalog-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .catalog-item-card {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: 'tile body' 'tile price' 'actions actions';
-  }
-
-  .catalog-item-price {
-    font-size: var(--ro-font-size-xl);
-  }
-
   .catalog-toolbar > *,
   .catalog-actions > * {
     max-width: 100%;

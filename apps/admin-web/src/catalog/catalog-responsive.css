@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Menü kataloğu: ekran boyuna göre düzen.
+   1024 piksel ve üstünde kategoriler solda dar sütun, ürünler sağda.
+   Daha darda iki bölüm alt alta; kategori satırlarının denetimleri
+   panel genişliğine göre (kapsayıcı sorgusu) tek satıra ya da alta iner.
+   ========================================================================== */
+
+.catalog-page {
+  max-width: none;
+}
+
+.catalog-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1024px) {
+  .catalog-grid {
+    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 2fr);
+  }
+}
+
+@media (min-width: 1360px) {
+  .catalog-grid {
+    grid-template-columns: minmax(300px, 0.75fr) minmax(0, 2fr);
+  }
+}
+
+.catalog-panel {
+  container-type: inline-size;
+}
+
+/* --- Kategori satırı -----------------------------------------------------
+   Dar panelde: ad tam genişlikte, altında düzenli bir denetim şeridi
+   (solda sıra okları, sağda Düzenle / Gizle). Genişte: hepsi tek satır. */
+.catalog-categories .catalog-category-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: var(--ro-space-2) 0;
+}
+
+.catalog-category-row .catalog-list-button {
+  width: 100%;
+}
+
+.catalog-category-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ro-space-1);
+}
+
+.catalog-reorder {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.catalog-category-actions > .catalog-reorder {
+  margin-right: auto;
+}
+
+.catalog-category-actions > button:first-child {
+  margin-left: auto;
+}
+
+.catalog-category-actions button,
+.catalog-reorder button {
+  flex-shrink: 0;
+}
+
+.catalog-reorder > button {
+  min-width: var(--ro-touch-target-dense);
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  justify-content: center;
+}
+
+@container (min-width: 460px) {
+  .catalog-categories .catalog-category-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--ro-space-3);
+    padding: var(--ro-space-1) 0;
+  }
+
+  .catalog-category-actions > .catalog-reorder {
+    margin-right: var(--ro-space-2);
+  }
+}
+
+/* --- Ürün satırı --------------------------------------------------------- */
+.catalog-item-actions {
+  align-items: center;
+  gap: var(--ro-space-2);
+}
+
+.catalog-item-actions > .catalog-reorder {
+  margin-right: var(--ro-space-2);
+}
+
+/* Stok düğmesi satırın sağına yaslanır: en sık yapılan iş en kolay yerde. */
+.catalog-item-actions > :last-child {
+  margin-left: auto;
+}
+
+@container (max-width: 520px) {
+  .catalog-item-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'tile body' 'tile price' 'actions actions';
+    gap: var(--ro-space-1) var(--ro-space-3);
+  }
+
+  .catalog-item-tile {
+    width: 48px;
+    height: 48px;
+    font-size: 1.375rem;
+  }
+
+  .catalog-item-price {
+    font-size: var(--ro-font-size-xl);
+  }
+
+  .catalog-item-actions {
+    justify-content: flex-end;
+    gap: var(--ro-space-2) var(--ro-space-1);
+    padding-top: var(--ro-space-2);
+  }
+
+  /* Telefonda "Tükendi işaretle" en üstte ve tam genişlikte */
+  .catalog-item-actions > :last-child {
+    order: -1;
+    flex: 1 1 100%;
+    margin-left: 0;
+    justify-content: center;
+  }
+
+  /* Sıra okları solda; Düzenle ve Gizle sağa yaslı, sığmazsa sağda alta iner. */
+  .catalog-item-actions > .catalog-reorder {
+    margin-right: auto;
+  }
+}
+
+/* --- Telefon ------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .catalog-page {
+    gap: var(--ro-space-5);
+  }
+
+  .catalog-panel {
+    padding: var(--ro-space-4);
+  }
+
+  .catalog-menubar .catalog-field {
+    max-width: none;
+  }
+
+  .catalog-menubar .catalog-toolbar > button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .catalog-section-heading > button {
+    flex-shrink: 0;
+  }
+
+  .catalog-form-actions > button {
+    flex: 1 1 auto;
+  }
+}

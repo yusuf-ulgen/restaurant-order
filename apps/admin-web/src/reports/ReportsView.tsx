@@ -164,7 +164,7 @@ export const ReportsView: React.FC = () => {
             return <button type="button" key={p.label} aria-pressed={isActive} onClick={() => setRange(r)}>{p.label}</button>;
           })}
         </div>
-        <div style={{ display: 'flex', gap: 'var(--ro-space-2)', flexWrap: 'wrap' }}>
+        <div className="adm-report-dates">
           <FormField id="report-from" label="Başlangıç" style={{ marginBottom: 0 }}><Input type="date" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} /></FormField>
           <FormField id="report-to" label="Bitiş" style={{ marginBottom: 0 }}><Input type="date" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} /></FormField>
         </div>

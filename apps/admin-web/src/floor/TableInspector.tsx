@@ -31,16 +31,8 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
 }) => {
   return (
     <section className="floor-inspector-panel" data-testid="table-inspector" aria-label={`Masa ${table.tableNumber} yerleşimi`}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 'var(--ro-space-2)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-4)', minWidth: 0 }}>
+        <div className="floor-inspector-head">
+          <div className="floor-inspector-title">
             <span className="ro-figure floor-inspector-number" aria-hidden="true">{table.tableNumber}</span>
             <div style={{ minWidth: 0 }}>
               <h3 style={{ margin: 0, fontSize: 'var(--ro-font-size-lg)' }}>
@@ -54,7 +46,7 @@ export const TableInspector: React.FC<TableInspectorProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 'var(--ro-space-2)' }}>
+          <div className="floor-inspector-actions">
             <Button
               variant="outline"
               size="sm"

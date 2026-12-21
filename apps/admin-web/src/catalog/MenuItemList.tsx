@@ -83,7 +83,7 @@ export const MenuItemList: React.FC<Props> = ({
           <span className="catalog-item-price ro-figure">{formatCurrency(item.basePriceMinorUnits, currency)}</span>
           <div className="catalog-actions catalog-item-actions">
             {canManage && onReorder && items.length > 1 && (
-              <div className="catalog-actions" role="group" aria-label={`${item.name} sırasını değiştir`}>
+              <div className="catalog-actions catalog-reorder" role="group" aria-label={`${item.name} sırasını değiştir`}>
                 <Button size="sm" variant="outline" aria-label="Yukarı taşı" disabled={index === 0 || reordering} onClick={() => handleMove(index, -1)}><Icon name="chevronDown" size={16} style={{ transform: 'rotate(180deg)' }} /></Button>
                 <Button size="sm" variant="outline" aria-label="Aşağı taşı" disabled={index === items.length - 1 || reordering} onClick={() => handleMove(index, 1)}><Icon name="chevronDown" size={16} /></Button>
               </div>

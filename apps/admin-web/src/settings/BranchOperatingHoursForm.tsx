@@ -217,7 +217,7 @@ export const BranchOperatingHoursForm: React.FC<BranchOperatingHoursFormProps> =
                             data-testid={`input-open-${day.dayOfWeek}-${idx}`}
                             value={slot.openTime}
                             onChange={(e) => handleSlotChange(day.dayOfWeek, idx, 'openTime', e.target.value)}
-                            style={{ width: '120px', fontVariantNumeric: 'tabular-nums' }}
+                            style={{ width: 'var(--adm-hours-time-width, 128px)', fontVariantNumeric: 'tabular-nums' }}
                           />
                           <span aria-hidden="true" className="adm-muted">ile</span>
                           <Input
@@ -226,7 +226,7 @@ export const BranchOperatingHoursForm: React.FC<BranchOperatingHoursFormProps> =
                             data-testid={`input-close-${day.dayOfWeek}-${idx}`}
                             value={slot.closeTime}
                             onChange={(e) => handleSlotChange(day.dayOfWeek, idx, 'closeTime', e.target.value)}
-                            style={{ width: '120px', fontVariantNumeric: 'tabular-nums' }}
+                            style={{ width: 'var(--adm-hours-time-width, 128px)', fontVariantNumeric: 'tabular-nums' }}
                           />
                           {isOvernight && (
                             <Badge variant="warning" data-testid={`overnight-badge-${day.dayOfWeek}-${idx}`}>

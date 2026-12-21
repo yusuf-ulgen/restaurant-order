@@ -93,6 +93,8 @@ export const AdminContent: React.FC<AdminAppProps> = ({
   return (
     <AppShell
       variant="admin"
+      maxWidth="full"
+      contentPadding="none"
       sidebar={{
         title: theme?.brandDisplayName || 'Restoran Yönetim',
         ariaLabel: 'Yönetim Menüsü',
@@ -111,7 +113,7 @@ export const AdminContent: React.FC<AdminAppProps> = ({
           </div>
         ),
         actions: (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-3)' }}>
+          <div className="adm-shell-actions">
             {branches.length > 1 && (
               <select
                 data-testid="branch-switcher"
@@ -127,7 +129,7 @@ export const AdminContent: React.FC<AdminAppProps> = ({
                 ))}
               </select>
             )}
-            <Badge variant="primary">{formatRole(user?.role)}</Badge>
+            <Badge variant="primary" className="adm-shell-role">{formatRole(user?.role)}</Badge>
           </div>
         ),
       }}
@@ -142,6 +144,7 @@ export const AdminContent: React.FC<AdminAppProps> = ({
         visible: true,
       }}
     >
+      <div className="adm-main">
       {/* API Error Notification with Retry */}
       {error && (
         <div className="adm-note adm-note--error" style={{ marginBottom: 'var(--ro-space-6)' }}>
@@ -215,6 +218,7 @@ export const AdminContent: React.FC<AdminAppProps> = ({
           description="Bu modül yol haritasında; açıldığında burada görünecek."
         />
       )}
+      </div>
     </AppShell>
   );
 };

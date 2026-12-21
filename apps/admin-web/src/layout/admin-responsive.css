@@ -1,0 +1,328 @@
+/* ==========================================================================
+   Yönetim paneli: ekran boyuna göre düzen.
+   Öncelik masaüstü ve dizüstü (1280–1440+), sonra tablet (768–1024).
+   Telefonda müdür hızlı işlerini yapabilmeli: göstergeye bakmak, ürünü
+   tükendi yapmak, personeli düzenlemek, raporu görmek.
+   ========================================================================== */
+
+/* Dokunmatik ekranda ve dar pencerede sıkı düğmeler de 44 piksele çıkar. */
+@media (pointer: coarse), (max-width: 767px) {
+  :root {
+    --ro-touch-target-dense: 44px;
+  }
+}
+
+/* --- İçerik sütunu: geniş ekranda satırlar uzamasın diye ortalanır --------- */
+.adm-main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(20px, 2.6vw, 40px) clamp(16px, 3.2vw, 48px) clamp(32px, 4vw, 64px);
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .adm-main {
+    padding: var(--ro-space-5) calc(var(--ro-space-4) + var(--ro-safe-area-right)) var(--ro-space-10)
+      calc(var(--ro-space-4) + var(--ro-safe-area-left));
+  }
+}
+
+/* --- Kabuk üst bilgisi: şube seçici ve rol rozeti 320 pikselde taşmaz ------ */
+.adm-shell-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ro-space-3);
+  min-width: 0;
+}
+
+.adm-shell-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.adm-shell-role {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 560px) {
+  .adm-shell-actions {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--ro-space-1);
+  }
+
+  .adm-shell-actions .adm-branch-switch {
+    min-height: 32px;
+    max-width: 38vw;
+    padding-right: var(--ro-space-6);
+  }
+
+  .adm-shell-role {
+    max-width: 38vw;
+  }
+
+  .ro-app-header .adm-shell-title {
+    font-size: var(--ro-font-size-md);
+  }
+}
+
+/* --- Sayfa başlığı: telefonda eylemler başlığın altında, tam genişlikte ---- */
+@media (max-width: 640px) {
+  .adm-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--ro-space-4);
+    padding-bottom: var(--ro-space-4);
+  }
+
+  .adm-head__text {
+    flex-basis: auto;
+  }
+
+  .adm-head__title {
+    font-size: clamp(1.75rem, 8vw, 2.25rem);
+  }
+
+  .adm-head__actions {
+    width: 100%;
+  }
+
+  .adm-head__actions > button,
+  .adm-head__actions > a {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .adm-head__actions > span {
+    flex: 1 1 100%;
+  }
+
+  .adm-section__head > .adm-toolbar {
+    width: 100%;
+  }
+
+  .adm-section__head > .adm-toolbar > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .adm-page {
+    gap: var(--ro-space-6);
+  }
+
+  .adm-section + .adm-section {
+    padding-top: var(--ro-space-6);
+  }
+}
+
+/* --- Göstergeler: çok dar telefonda tek, 375px'ten iki, masaüstünde dört sütun */
+.adm-kpis {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 375px) {
+  .adm-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adm-kpi--lead {
+    grid-column: 1 / -1;
+  }
+}
+
+/* İki sütunda tek kalan son gösterge satırı doldurur, boşluk kalmaz. */
+@media (min-width: 375px) and (max-width: 1179px) {
+  .adm-kpis > .adm-kpi:not(.adm-kpi--lead):last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1180px) {
+  .adm-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .adm-kpi--lead {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 559px) {
+  .adm-kpi {
+    padding: var(--ro-space-3) var(--ro-space-3) var(--ro-space-3) var(--ro-space-4);
+  }
+
+  .adm-kpi__value {
+    margin-top: var(--ro-space-2);
+    font-size: 1.75rem;
+  }
+
+  .adm-kpi--lead .adm-kpi__value {
+    font-size: 2.75rem;
+  }
+}
+
+/* Grafik ve en çok satanlar yalnızca geniş ekranda yan yana */
+@media (min-width: 1024px) {
+  .adm-dash-panels {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+/* --- Rapor dönemi: telefonda tarih alanları yan yana, eşit -------------- */
+.adm-report-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ro-space-2);
+}
+
+@media (max-width: 640px) {
+  .adm-report-range > .adm-segmented {
+    display: flex;
+    width: 100%;
+  }
+
+  .adm-report-range > .adm-segmented > button {
+    flex: 1 1 auto;
+    min-height: 40px;
+  }
+
+  .adm-report-dates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .adm-report-dates input {
+    min-width: 0;
+  }
+}
+
+/* --- Yüzeyler telefonda daha az iç boşluk ister ---------------------------- */
+@media (max-width: 640px) {
+  .adm-panel {
+    padding: var(--ro-space-4);
+  }
+
+  .adm-panel--flush {
+    padding: 0;
+  }
+
+  .adm-datatable {
+    padding: var(--ro-space-4);
+  }
+
+  .adm-datatable th,
+  .adm-datatable td {
+    font-size: var(--ro-font-size-sm);
+  }
+
+  .adm-details > summary {
+    padding: var(--ro-space-3) var(--ro-space-4);
+  }
+
+  .adm-details > div {
+    padding: var(--ro-space-2) var(--ro-space-4) var(--ro-space-4);
+  }
+
+  .adm-empty {
+    padding: var(--ro-space-8) var(--ro-space-4);
+  }
+}
+
+/* Satırdaki ikincil bilgiler: aralarında düzenli boşluk, dar ekranda alt satıra iner */
+.adm-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ro-space-3);
+}
+
+/* --- Satır listeleri: telefonda eylemler ana bilginin altında, tam genişlikte */
+@media (max-width: 640px) {
+  .adm-row {
+    padding: var(--ro-space-4);
+  }
+
+  .adm-row__main {
+    flex-basis: 100%;
+  }
+
+  .adm-row__actions {
+    width: 100%;
+  }
+
+  .adm-row__actions > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .adm-staff-initial {
+    width: 40px;
+    height: 40px;
+    font-size: var(--ro-font-size-lg);
+  }
+
+  .adm-form-actions > button {
+    flex: 1 1 auto;
+  }
+
+  .adm-plain-form__actions > button {
+    flex: 1 1 0;
+  }
+
+  .adm-note > button {
+    flex: 1 1 100%;
+  }
+}
+
+/* Sıra düğmeleri dokunmatikte üst üste değil yan yana, tam boy */
+@media (pointer: coarse), (max-width: 767px) {
+  .adm-reorder {
+    flex-direction: row;
+    gap: var(--ro-space-1);
+  }
+
+  .adm-reorder > button {
+    min-height: var(--ro-touch-target-min) !important;
+    min-width: var(--ro-touch-target-min);
+  }
+}
+
+/* --- Formlar: telefonda giriş alanları 16 piksel (iOS yakınlaştırmaz) ------ */
+@media (max-width: 767px) {
+  .adm-plain-form input[type='text'],
+  .adm-plain-form input:not([type]),
+  .adm-plain-form select,
+  .adm-shell-actions .adm-branch-switch {
+    font-size: var(--ro-font-size-base);
+  }
+
+  .adm-form {
+    gap: var(--ro-space-6);
+  }
+
+  .adm-fieldset + .adm-fieldset {
+    padding-top: var(--ro-space-6);
+  }
+
+  .adm-color-field {
+    gap: var(--ro-space-2);
+  }
+}
+
+/* Sekmeler kaydırılabilir; son sekme kenara yapışmasın */
+.adm-tabs {
+  scroll-padding-inline: var(--ro-space-4);
+}
+
+@media (max-width: 640px) {
+  .adm-tabs {
+    gap: var(--ro-space-5);
+  }
+}

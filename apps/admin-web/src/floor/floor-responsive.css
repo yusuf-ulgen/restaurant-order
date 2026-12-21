@@ -1,0 +1,242 @@
+/* ==========================================================================
+   Masa düzeni ve QR: ekran boyuna göre düzen.
+   Masaüstünde plan geniş kâğıt; telefonda plan kendi kutusunda yatay kayar,
+   seçili masanın ayrıntısı alttan açılan bir sayfa olur.
+   ========================================================================== */
+
+/* Plan kutusu parmakla kaydırılabilir; yalnızca masa sürüklemesi kaydırmayı kapatır. */
+.floor-canvas-wrapper {
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+}
+
+.floor-table-node {
+  touch-action: none;
+}
+
+/* Ayrıntı panelinin başlığı: numara ve bilgiler solda, eylemler sağda */
+.floor-inspector-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+}
+
+.floor-inspector-title {
+  display: flex;
+  align-items: center;
+  gap: var(--ro-space-4);
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.floor-inspector-title h3 {
+  overflow-wrap: anywhere;
+}
+
+.floor-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ro-space-2);
+}
+
+/* QR ekranı üst şeridi */
+.qr-table-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ro-space-2) var(--ro-space-3);
+  min-width: 0;
+}
+
+.qr-table-picker .floor-form-label {
+  margin: 0;
+}
+
+.qr-table-select {
+  width: auto;
+  min-width: 200px;
+  max-width: 100%;
+}
+
+.qr-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ro-space-2);
+}
+
+.qr-batch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+  margin-bottom: var(--ro-space-4);
+}
+
+.qr-batch-head__text {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.qr-batch-head h3 {
+  margin: 0;
+  font-size: var(--ro-font-size-xl);
+}
+
+/* Önizleme karesi kutusundan taşmaz */
+.qr-svg-wrapper {
+  width: min(240px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* --- Telefon ------------------------------------------------------------- */
+@media (max-width: 767px) {
+  .floor-canvas-wrapper {
+    min-height: 0;
+  }
+
+  .floor-svg-canvas {
+    min-width: 760px;
+    height: 570px;
+  }
+
+  /* Seçili masa: alttan açılan sayfa; plan arkada kaydırılabilir kalır. */
+  .floor-container:has(> .floor-inspector-panel) {
+    padding-bottom: 50vh;
+  }
+
+  .floor-inspector-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--ro-z-sticky);
+    max-height: 52vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--ro-space-6) calc(var(--ro-space-4) + var(--ro-safe-area-right))
+      calc(var(--ro-space-4) + var(--ro-safe-area-bottom)) calc(var(--ro-space-4) + var(--ro-safe-area-left));
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: var(--ro-radius-xl, 16px) var(--ro-radius-xl, 16px) 0 0;
+    box-shadow: var(--ro-shadow-xl);
+  }
+
+  /* Sürükleme kolu görünümü: alttan sayfa olduğunu belli eder */
+  .floor-inspector-panel::before {
+    content: '';
+    position: absolute;
+    top: var(--ro-space-2);
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: var(--ro-radius-full);
+    background: var(--ro-color-border-strong);
+  }
+
+  .floor-inspector-number {
+    min-width: 52px;
+    height: 52px;
+    font-size: 1.625rem;
+  }
+
+  .floor-inspector-actions {
+    width: 100%;
+  }
+
+  .floor-inspector-actions > button {
+    flex: 1 1 auto;
+    min-height: var(--ro-touch-target-min) !important;
+  }
+
+  .floor-coords-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .floor-input-control {
+    font-size: var(--ro-font-size-base);
+  }
+
+  .floor-unsaved-actions {
+    width: 100%;
+  }
+
+  .floor-unsaved-actions > button {
+    flex: 1 1 0;
+  }
+
+  .qr-table-picker,
+  .qr-table-select,
+  .qr-header-actions {
+    width: 100%;
+  }
+
+  .qr-table-select {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .qr-header-actions > button {
+    flex: 1 1 auto;
+  }
+
+  .qr-preview-card {
+    padding: var(--ro-space-4) 0;
+  }
+
+  /* Görünüm sekmeleri eşit iki yarı; uzun ad iki satıra iner */
+  .floor-mode-tabs {
+    gap: 0;
+  }
+
+  .floor-mode-tabs > button {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: var(--ro-space-2) var(--ro-space-1);
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  /* QR türü seçimi alt alta, tam genişlikte */
+  .floor-container .adm-segmented {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .floor-container .adm-segmented > button {
+    min-height: 44px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .qr-print-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .floor-inspector-panel {
+    animation: floor-sheet-in var(--ro-duration-normal, 200ms) var(--ro-ease-standard, ease-out);
+  }
+}
+
+@keyframes floor-sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media print {
+  .floor-inspector-panel {
+    display: none !important;
+  }
+}

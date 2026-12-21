@@ -3,6 +3,8 @@
 @import './layout/admin.css';
 @import './layout/admin-parts.css';
 @import './layout/admin-settings.css';
+@import './layout/admin-responsive.css';
+@import './layout/admin-responsive-data.css';
 
 /* Yönetim paneli: patlıcan kenar çubuğu. Ana renk ve zemin işletme temasından gelebilir. */
 :root {
