@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { Icon, type IconName } from '../icons/Icon';
 import { ToastData } from './ToastTypes';
 import { IconButton } from '../components/IconButton';
 
@@ -46,7 +47,7 @@ export const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss }) => {
     {
       bg: string;
       border: string;
-      icon: string;
+      icon: IconName;
       accent: string;
     }
   > = {
@@ -54,25 +55,25 @@ export const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss }) => {
       bg: 'var(--ro-color-surface)',
       border: 'var(--ro-color-success)',
       accent: 'var(--ro-color-success)',
-      icon: '✓',
+      icon: 'check',
     },
     error: {
       bg: 'var(--ro-color-surface)',
       border: 'var(--ro-color-danger)',
       accent: 'var(--ro-color-danger)',
-      icon: '✕',
+      icon: 'close',
     },
     warning: {
       bg: 'var(--ro-color-surface)',
       border: 'var(--ro-color-warning)',
       accent: 'var(--ro-color-warning)',
-      icon: '⚠',
+      icon: 'alert',
     },
     info: {
       bg: 'var(--ro-color-surface)',
       border: 'var(--ro-color-info, var(--ro-color-primary))',
       accent: 'var(--ro-color-info, var(--ro-color-primary))',
-      icon: 'ℹ',
+      icon: 'info',
     },
   };
 
@@ -120,7 +121,7 @@ export const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss }) => {
           marginTop: '2px',
         }}
       >
-        {currentStyle.icon}
+        <Icon name={currentStyle.icon} size={18} strokeWidth={2.2} />
       </div>
 
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -153,7 +154,7 @@ export const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss }) => {
         size="sm"
         variant="ghost"
         onClick={() => onDismiss(id)}
-        icon={<span aria-hidden="true">✕</span>}
+        icon={<Icon name="close" size={18} />}
         style={{ flexShrink: 0, margin: '-4px -4px 0 0' }}
       />
 

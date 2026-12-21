@@ -13,31 +13,31 @@ const statusConfig: Record<
 > = {
   connected: {
     label: 'Canlı',
-    dotColor: '#10B981', // green-500
+    dotColor: 'var(--ro-color-success)',
     bg: 'var(--ro-color-success-subtle)',
     text: 'var(--ro-color-success-text)',
   },
   connecting: {
     label: 'Bağlanıyor...',
-    dotColor: '#F59E0B', // amber-500
+    dotColor: 'var(--ro-color-warning)',
     bg: 'var(--ro-color-warning-subtle)',
     text: 'var(--ro-color-warning-text)',
   },
   reconnecting: {
     label: 'Yeniden bağlanıyor...',
-    dotColor: '#F59E0B',
+    dotColor: 'var(--ro-color-warning)',
     bg: 'var(--ro-color-warning-subtle)',
     text: 'var(--ro-color-warning-text)',
   },
   disconnected: {
     label: 'Çevrimdışı',
-    dotColor: '#9CA3AF', // gray-400
-    bg: '#f4f4f5',
-    text: '#52525b',
+    dotColor: 'var(--ro-color-text-tertiary)',
+    bg: 'var(--ro-color-surface-hover)',
+    text: 'var(--ro-color-text-secondary)',
   },
   session_closed: {
     label: 'Oturum Sona Erdi',
-    dotColor: '#EF4444', // red-500
+    dotColor: 'var(--ro-color-danger)',
     bg: 'var(--ro-color-error-subtle)',
     text: 'var(--ro-color-error-text)',
   },

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Icon } from '../icons/Icon';
 import { Card } from '../components/Card.js';
 import { Button } from '../components/Button.js';
 import {
@@ -92,9 +93,7 @@ export const PushNotificationBanner: React.FC<PushNotificationBannerProps> = ({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
-        <span style={{ fontSize: '1.25rem', lineHeight: 1 }} aria-hidden="true">
-          🔔
-        </span>
+        <Icon name="bell" size={22} style={{ color: 'var(--ro-color-warning-text)' }} />
         <div style={{ flex: 1 }}>
           <h3
             style={{

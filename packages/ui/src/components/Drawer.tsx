@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { Icon } from '../icons/Icon';
 import { Portal } from '../overlay/Portal';
 import { useScrollLock } from '../overlay/useScrollLock';
 import { useFocusTrap } from '../overlay/useFocusTrap';
@@ -147,7 +148,7 @@ export const Drawer: React.FC<DrawerProps> = ({
                   size="sm"
                   variant="ghost"
                   onClick={onClose}
-                  icon={<span aria-hidden="true">✕</span>}
+                  icon={<Icon name="close" size={18} />}
                 />
               )}
             </div>

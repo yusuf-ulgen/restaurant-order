@@ -20,7 +20,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       role="status"
       aria-label={title}
       style={{
-        padding: '32px 16px',
+        padding: '40px 16px',
         textAlign: 'center',
         display: 'flex',
         flexDirection: 'column',
@@ -28,20 +28,19 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         justifyContent: 'center',
       }}
     >
-      {icon && <div style={{ marginBottom: '16px' }}>{icon}</div>}
+      {icon && <div style={{ marginBottom: '16px', color: 'var(--ro-color-text-tertiary)' }}>{icon}</div>}
       <h3
         style={{
-          fontSize: '1.125rem',
-          fontWeight: 600,
-          color: 'var(--ro-color-text, #111827)',
-          marginBottom: '8px',
+          fontSize: 'var(--ro-font-size-xl)',
+          color: 'var(--ro-color-text-primary)',
+          margin: '0 0 8px',
         }}
       >
         {title}
       </h3>
       <p
         style={{
-          color: 'var(--ro-color-text-muted, #6b7280)',
+          color: 'var(--ro-color-text-secondary)',
           fontSize: '0.875rem',
           maxWidth: '400px',
           lineHeight: '1.5',
@@ -56,14 +55,15 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           onClick={onAction}
           style={{
             marginTop: '16px',
-            padding: '8px 16px',
-            backgroundColor: 'var(--ro-color-primary, #2563eb)',
-            color: '#ffffff',
+            padding: '10px 18px',
+            minHeight: 'var(--ro-touch-target-min)',
+            backgroundColor: 'var(--ro-color-primary)',
+            color: 'var(--ro-color-white)',
             border: 'none',
             borderRadius: 'var(--ro-radius-md, 8px)',
             cursor: 'pointer',
             fontSize: '0.875rem',
-            fontWeight: 500,
+            fontWeight: 600,
           }}
         >
           {actionLabel}
