@@ -15,15 +15,15 @@ describe('Storefront', () => {
 });
 
 describe('ShopCard', () => {
-  it('tente ve tabela ekran okuyucudan gizlenir', () => {
+  it('süs simgesi ve tente çizmeden içeriği gösterir', () => {
     const { container } = render(<ShopCard sign="🍽️">Giriş</ShopCard>);
-    expect(container.querySelector('.ro-awning')?.getAttribute('aria-hidden')).toBe('true');
-    expect(screen.getByText('🍽️').getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('.ro-awning')).toBeNull();
+    expect(screen.queryByText('🍽️')).toBeNull();
     expect(screen.getByText('Giriş')).toBeDefined();
   });
 
-  it('tente kapatılabilir', () => {
-    const { container } = render(<ShopCard sign="🍽️" hasAwning={false}>Giriş</ShopCard>);
-    expect(container.querySelector('.ro-awning')).toBeNull();
+  it('geniş ekran paneline kısa adı taşır', () => {
+    render(<Storefront mark="Demo Lezzet">İçerik</Storefront>);
+    expect(screen.getByTestId('storefront').getAttribute('data-mark')).toBe('Demo Lezzet');
   });
 });

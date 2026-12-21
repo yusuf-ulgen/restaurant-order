@@ -4,13 +4,14 @@ export interface MenuVisual {
   background: string;
 }
 
+/** Fotoğrafsız ürün kartının zemini: soluk, yazıyla çakışmayan tonlar. */
 const TONES = {
-  tomato: '#ffc9b5',
-  saffron: '#ffdf94',
-  herb: '#cfe8b4',
-  sea: '#b9e1ea',
-  berry: '#f9c4d2',
-  cocoa: '#ecccae',
+  tomato: '#f4ddd5',
+  saffron: '#f6e8c4',
+  herb: '#dfe8d0',
+  sea: '#d6e4ea',
+  berry: '#eddbe6',
+  cocoa: '#e9ded2',
 };
 
 /** Sıra önemlidir: "balık çorbası" çorba, "ayva tatlısı" tatlı sayılır. */

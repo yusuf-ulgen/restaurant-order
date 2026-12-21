@@ -3,21 +3,10 @@
 
 /* Çini mavisi: platform yönetimi */
 :root {
-  --ro-color-primary: #14648a;
-  --ro-color-primary-hover: #0f4d6b;
-  --ro-color-primary-subtle: #d3ebf5;
-  --ro-color-secondary: #c2410c;
-  --ro-color-secondary-hover: #9a3412;
-  --ro-color-bg: #e2f1f6;
-  --ro-color-bg-subtle: #cfe6ef;
-  --ro-color-surface-hover: #e8f4f8;
-  --ro-color-surface-subtle: #f4fafc;
-  --ro-color-border: #b5d6e2;
-  --ro-color-border-subtle: #d9ebf2;
-  --ro-color-border-strong: #86b8cb;
-  --ro-color-text-primary: #10262f;
-  --ro-color-text-secondary: #3f5f6c;
-  --ro-color-chrome: #0f5474;
-  --ro-color-awning: #1c7fa8;
-  --ro-color-gingham: rgba(28, 127, 168, 0.5);
+  /* Platform: restoranlardan ayrışsın diye petrol mavisi. */
+  --ro-color-primary: #1f5466;
+  --ro-color-primary-hover: #173f4d;
+  --ro-color-primary-subtle: #e3edf0;
+  --ro-color-chrome: #142c35;
+  --ro-color-chrome-accent: #f0b429;
 }

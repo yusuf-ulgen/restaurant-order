@@ -44,3 +44,4 @@ export * from './tokens/types';
 // Real-Time Events & Audio Chime
 export * from './realtime/index';
 
+export * from './icons/Icon';

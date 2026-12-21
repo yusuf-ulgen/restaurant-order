@@ -26,7 +26,7 @@ export const ThemeColorFields: React.FC<ThemeColorFieldsProps> = ({ colors, onCh
           <Input
             value={colors.primaryColor}
             onChange={(e) => onChange('primaryColor', e.target.value)}
-            placeholder="#c2410c"
+            placeholder="#5b2453"
             required
           />
         </FormField>
@@ -71,7 +71,7 @@ export const ThemeColorFields: React.FC<ThemeColorFieldsProps> = ({ colors, onCh
           <Input
             value={colors.backgroundColor}
             onChange={(e) => onChange('backgroundColor', e.target.value)}
-            placeholder="#fdeee0"
+            placeholder="#ecede8"
             required
           />
         </FormField>

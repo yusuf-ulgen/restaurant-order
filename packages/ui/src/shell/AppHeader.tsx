@@ -1,6 +1,7 @@
 import React from 'react';
 import { HeaderConfig } from './types';
 import { IconButton } from '../components/IconButton';
+import { Icon } from '../icons/Icon';
 
 export interface AppHeaderProps extends HeaderConfig {
   className?: string;
@@ -29,7 +30,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: 'var(--ro-space-3) var(--ro-space-4)',
-        minHeight: '64px',
+        minHeight: '60px',
         boxSizing: 'border-box',
         width: '100%',
         maxWidth: '100vw',
@@ -55,9 +56,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             size="sm"
             onClick={onMobileMenuToggle}
             icon={
-              <span aria-hidden="true" style={{ fontSize: '1.25rem', lineHeight: 1 }}>
-                {isMobileMenuOpen ? '✕' : '☰'}
-              </span>
+              <Icon name={isMobileMenuOpen ? 'close' : 'menu'} size={22} />
             }
           />
         )}
@@ -81,9 +80,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <div
             data-testid="header-title"
             style={{
-              fontSize: 'var(--ro-font-size-lg)',
+              fontSize: 'var(--ro-font-size-xl)',
               fontFamily: 'var(--ro-font-display)',
-              fontWeight: 'var(--ro-font-weight-bold)',
+              fontStretch: 'var(--ro-font-display-stretch)',
+              fontWeight: 700,
+              lineHeight: 1.1,
               color: 'var(--ro-color-text-primary)',
               whiteSpace: 'nowrap',
               overflow: 'hidden',

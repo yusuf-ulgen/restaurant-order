@@ -3,11 +3,9 @@
 
 /* Vişne: restoran yönetimi. Ana renk ve zemin işletme temasından gelebilir. */
 :root {
-  --ro-color-primary-subtle: color-mix(in srgb, var(--ro-color-primary) 14%, #ffffff);
-  --ro-color-bg: #fdeee0;
-  --ro-color-chrome: #7a1730;
-  --ro-color-awning: #a3213f;
-  --ro-color-gingham: rgba(163, 33, 63, 0.5);
+  /* Yönetim paneli: patlıcan kenar çubuğu. Ana renk işletme temasından gelir. */
+  --ro-color-primary-subtle: color-mix(in srgb, var(--ro-color-primary) 10%, #ffffff);
+  --ro-color-chrome: #35142f;
 }
 
 /* Admin Web Specific Styles using Design Tokens */

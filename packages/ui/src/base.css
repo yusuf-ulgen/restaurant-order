@@ -2,7 +2,7 @@
    Restaurant Order — Fundamental Global Base Styles (packages/ui/src/base.css)
    ========================================================================== */
 
-@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/instrument-sans/standard.css';
 @import './restaurant.css';
 
 /* 1. Consistent Box-Sizing */
@@ -17,8 +17,9 @@ html {
   font-family: var(--ro-font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   font-size: 16px;
   line-height: var(--ro-line-height-normal, 1.5);
-  color: var(--ro-color-text-primary, #2e1710);
-  background-color: var(--ro-color-bg, #fff0d9);
+  color: var(--ro-color-text-primary, #211b22);
+  background-color: var(--ro-color-bg, #ecede8);
+  font-feature-settings: 'tnum' 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -33,8 +34,8 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: hidden;
-  background-color: var(--ro-color-bg, #fff0d9);
-  color: var(--ro-color-text-primary, #2e1710);
+  background-color: var(--ro-color-bg, #ecede8);
+  color: var(--ro-color-text-primary, #211b22);
 }
 
 #root {
@@ -44,11 +45,26 @@ body {
   flex-direction: column;
 }
 
+/* Başlıklar dar ve sıkı: menü tahtası ve adisyon rakamları gibi. */
 h1,
 h2,
 h3 {
   font-family: var(--ro-font-display);
-  letter-spacing: -0.01em;
+  font-stretch: var(--ro-font-display-stretch, 78%);
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h4,
+h5,
+h6 {
+  font-weight: 600;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 a {
@@ -70,7 +86,7 @@ textarea {
 
 /* 5. Focus-Visible Keyboard Accessibility Outline */
 :focus-visible {
-  outline: 2px solid var(--ro-color-primary, #2e1710);
+  outline: 2px solid var(--ro-color-focus, #5b2453);
   outline-offset: 2px;
 }
 

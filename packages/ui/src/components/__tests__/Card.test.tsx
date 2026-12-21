@@ -11,6 +11,6 @@ describe('Card Component', () => {
   it('applies padding styles accurately', () => {
     const { container } = render(<Card padding="lg">Large Card</Card>);
     const cardDiv = container.firstChild as HTMLElement;
-    expect(cardDiv.style.padding).toBe('32px');
+    expect(cardDiv.style.padding).toBe('28px');
   });
 });

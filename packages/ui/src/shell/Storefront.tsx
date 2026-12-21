@@ -6,27 +6,34 @@ export interface StorefrontProps {
   as?: 'div' | 'main';
   /** Ekranın tamamını kaplar. Uygulama kabuğunun içinde kullanılırken kapatılır. */
   isFullScreen?: boolean;
+  /** Geniş ekranda koyu panelde büyük harflerle yazılan kısa ad (ör. "Demo Lezzet"). */
+  mark?: string;
 }
 
-/** Giriş ve karşılama ekranlarının renkli restoran zemini. */
-export const Storefront: React.FC<StorefrontProps> = ({ children, as: Tag = 'div', isFullScreen = true }) => (
-  <Tag className={`ro-storefront${isFullScreen ? ' ro-storefront--screen' : ''}`} data-testid="storefront">{children}</Tag>
+/** Giriş ve karşılama ekranlarının zemini: koyu panel ve mermer zemin. */
+export const Storefront: React.FC<StorefrontProps> = ({ children, as: Tag = 'div', isFullScreen = true, mark }) => (
+  <Tag
+    className={`ro-storefront${isFullScreen ? ' ro-storefront--screen' : ''}`}
+    data-testid="storefront"
+    data-mark={mark ?? ''}
+  >
+    {children}
+  </Tag>
 );
 
 export interface ShopCardProps {
   children: React.ReactNode;
-  /** Kartın tepesindeki yuvarlak tabela; yalnızca süstür. */
-  sign: string;
+  /** Eski sürümden kalan süs simgesi; yeni tasarımda çizilmez. */
+  sign?: string;
   maxWidth?: number;
+  /** Eski sürümden kalır; tente artık çizilmez. */
   hasAwning?: boolean;
 }
 
-/** Tenteli kart: restoranın kapısı gibi görünen giriş formu çerçevesi. */
-export const ShopCard: React.FC<ShopCardProps> = ({ children, sign, maxWidth = 420, hasAwning = true }) => (
+/** Giriş formu çerçevesi: düz beyaz kart, derin gölge. */
+export const ShopCard: React.FC<ShopCardProps> = ({ children, maxWidth = 420 }) => (
   <div className="ro-shop-card" style={{ maxWidth }}>
-    {hasAwning && <div className="ro-awning" aria-hidden="true" />}
-    <Card padding="lg" style={{ border: 'none', boxShadow: 'none', paddingTop: hasAwning ? '44px' : undefined }}>
-      <div className="ro-shop-card__sign" aria-hidden="true">{sign}</div>
+    <Card padding="lg" data-shop-card-body="">
       {children}
     </Card>
   </div>
