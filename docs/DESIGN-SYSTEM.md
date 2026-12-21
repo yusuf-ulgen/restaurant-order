@@ -48,6 +48,20 @@ Ortak değerler `packages/ui/src/tokens.css` içindedir; her uygulama kendi fark
 - `getMenuVisual(ad)`, fotoğrafı olmayan ürün ve kategoriye soluk bir zemin rengi seçer; kartta emoji yerine adın baş harfi dar kesimde yazılır.
 
 
+### 2.2. Cihaz Önceliği ve Uygulama Simgeleri
+
+Her arayüz en çok kullanılacağı cihaza göre tasarlanır, diğer cihazlarda da düzgün çalışır; 320 piksel genişlikte yatay taşma olmaz.
+
+| Uygulama | Öncelikli cihaz | Diğer cihazlarda |
+| :--- | :--- | :--- |
+| `customer-web` | Telefon (QR ile girilir) | 768px üstünde ortalı sütun ve yüzen gezinme dock'u; menü 2, 1200px üstünde 3 sütun; alt pencereler ortalı pencere olur |
+| `operations-web` (salon) | Telefon ve küçük tablet | Tablette hızlı siparişte menü ile sepet yan yana; 1024px üstünde alt gezinme gizlenir |
+| `operations-web` (KDS) | Yatay tablet / duvar ekranı | Fiş sütunları `auto-fill` ile 1–6 sütun |
+| `admin-web` | Masaüstü | İçerik 1360px ile sınırlı; telefonda başlık eylemleri alt alta, tablolar etiketli satırlara dönüşür |
+| `platform-web` | Masaüstü | Panel genişliğine göre çalışan container sorgularıyla 760px altında tablolar satır bloklarına dönüşür |
+
+Her uygulamanın `public/` klasöründe kendi simgesi vardır: `favicon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`. Simgeler uygulamanın koyu yüzey renginde, safran işaretlidir: sipariş (tabak ve bıçak), salon ve mutfak (servis kapağı), yönetim (sütun grafik), platform (dört kare). `theme-color` aynı koyu renktir. Yakınlaştırma kapatılmaz; dokunmatik gecikme `touch-action: manipulation` ile önlenir.
+
 ---
 
 ## 3. Bileşen Envanteri ve Sınırları
