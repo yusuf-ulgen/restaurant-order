@@ -335,7 +335,7 @@ describe('Admin Configuration Driven Shell (Phase 4.3)', () => {
     it('rejects invalid hex color with friendly form error', async () => {
       renderWithProviders(<BrandingSettingsView />, mockAdminUser, mockCustomTheme);
 
-      const primaryInput = screen.getByLabelText(/Primary Renk/i);
+      const primaryInput = screen.getByRole('textbox', { name: 'Ana renk' });
       fireEvent.change(primaryInput, { target: { value: 'red-invalid' } });
 
       const saveBtn = screen.getByRole('button', { name: 'Ayarları Kaydet' });

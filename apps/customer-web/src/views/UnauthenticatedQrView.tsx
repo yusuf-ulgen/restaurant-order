@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Input, FormField, ShopCard } from '@restaurant-order/ui';
+import { Button, Icon, Input, FormField, ShopCard } from '@restaurant-order/ui';
 
 export interface UnauthenticatedQrViewProps {
   onTokenSubmit?: (token: string) => void;
@@ -18,39 +18,41 @@ export const UnauthenticatedQrView: React.FC<UnauthenticatedQrViewProps> = ({
   };
 
   return (
-    <div
-      style={{ width: '100%', maxWidth: '440px' }}
-      data-testid="unauthenticated-qr-view"
-    >
-      <ShopCard sign="🍽️" maxWidth={440} hasAwning={false}>
-        <h2 className="customer-card-title customer-landing-title">Masadaki QR Kodu Okutun</h2>
-        <p className="customer-card-text" style={{ textAlign: 'center' }}>
-          Sipariş vermek, menüyü incelemek ve masanıza servis çağırmak için masanızda bulunan
-          QR kodu telefonunuzun kamerasıyla tarayın.
-        </p>
+    <div style={{ width: '100%', maxWidth: '440px' }} data-testid="unauthenticated-qr-view">
+      <ShopCard maxWidth={440}>
+        <div className="cw-landing">
+          <h2>Masadaki QR Kodu Okutun</h2>
+          <p className="cw-muted">
+            Telefonunuzun kamerasını masadaki koda tutun. Menü açılır, siparişiniz doğrudan bu masaya gelir.
+          </p>
+          <ul className="cw-landing__steps">
+            <li><Icon name="qr" size={20} />Kamerayı açın ve koda tutun.</li>
+            <li><Icon name="utensils" size={20} />Menüden seçin, sepete ekleyin.</li>
+            <li><Icon name="serviceBell" size={20} />Garson, su veya hesabı tek dokunuşla isteyin.</li>
+          </ul>
 
-        {onTokenSubmit && (
-          <form onSubmit={handleSubmit} style={{ marginTop: 'var(--ro-space-4)' }}>
-            <FormField label="veya Test QR Kodu Girin" id="manual-qr-token">
-              <Input
-                id="manual-qr-token"
-                placeholder="Örn: test-qr-token"
-                value={manualToken}
-                onChange={(e) => setManualToken(e.target.value)}
-              />
-            </FormField>
-            <div style={{ marginTop: 'var(--ro-space-3)' }}>
+          {onTokenSubmit && (
+            <form onSubmit={handleSubmit} style={{ marginTop: 'var(--ro-space-6)' }}>
+              <FormField label="veya Test QR Kodu Girin" id="manual-qr-token">
+                <Input
+                  id="manual-qr-token"
+                  placeholder="Örn: test-qr-token"
+                  value={manualToken}
+                  onChange={(e) => setManualToken(e.target.value)}
+                />
+              </FormField>
               <Button
                 type="submit"
                 variant="primary"
-                size="md"
+                size="lg"
+                className="cw-block"
                 disabled={!manualToken.trim()}
               >
                 Giriş Yap
               </Button>
-            </div>
-          </form>
-        )}
+            </form>
+          )}
+        </div>
       </ShopCard>
     </div>
   );

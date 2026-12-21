@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Input, FormField, ShopCard, Storefront } from '@restaurant-order/ui';
+import { Button, Icon, Input, FormField, ShopCard, Storefront } from '@restaurant-order/ui';
 import { useAuth } from './AuthContext';
 
 export const LoginForm: React.FC = () => {
@@ -15,30 +15,19 @@ export const LoginForm: React.FC = () => {
   };
 
   return (
-    <Storefront>
-      <ShopCard sign="👨‍🍳">
-        <h2 style={{ margin: '0 0 0.5rem 0', fontSize: '1.625rem', fontWeight: 700, textAlign: 'center' }}>Restoran Yönetim Girişi</h2>
-        <p style={{ margin: '0 0 1.5rem 0', color: 'var(--ro-color-text-muted)', fontSize: '0.875rem', textAlign: 'center' }}>
-          Yönetici veya personel hesabınızla oturum açın.
-        </p>
+    <Storefront mark={'Yönetim\npaneli'}>
+      <ShopCard>
+        <h2 className="adm-login-title">Restoran Yönetim Girişi</h2>
+        <p className="adm-login-lede">Menü, masa, personel ve raporlar için yönetici hesabınızla oturum açın.</p>
 
         {error && (
-          <div
-            role="alert"
-            style={{
-              padding: '0.75rem',
-              marginBottom: '1rem',
-              backgroundColor: 'var(--ro-color-error-subtle)',
-              color: 'var(--ro-color-error-text)',
-              borderRadius: '0.375rem',
-              fontSize: '0.875rem',
-            }}
-          >
-            {error}
+          <div role="alert" className="adm-note adm-note--error" style={{ marginBottom: 'var(--ro-space-5)' }}>
+            <Icon name="alert" size={18} />
+            <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column' }}>
           <FormField id="login-email" label="E-Posta Adresi" required>
             <Input
               type="email"
@@ -55,13 +44,12 @@ export const LoginForm: React.FC = () => {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
               required
               autoComplete="current-password"
             />
           </FormField>
 
-          <FormField id="login-tenant" label="Restoran Kodu / Slug (Opsiyonel)">
+          <FormField id="login-tenant" label="Restoran Kodu / Slug (Opsiyonel)" description="Birden çok restoranda hesabınız varsa yazın.">
             <Input
               type="text"
               value={tenantSlug}
@@ -76,11 +64,11 @@ export const LoginForm: React.FC = () => {
             variant="primary"
             size="lg"
             disabled={isLoading || !email || !password}
-            style={{ marginTop: '0.5rem', width: '100%' }}
+            style={{ marginTop: 'var(--ro-space-2)', width: '100%' }}
           >
             {isLoading ? 'Giriş yapılıyor...' : 'Giriş Yap'}
           </Button>
-          <a href="#/forgot-password" style={{ textAlign: 'center' }}>Parolamı unuttum</a>
+          <a href="#/forgot-password" className="adm-login-link">Parolamı unuttum</a>
         </form>
       </ShopCard>
     </Storefront>

@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Badge, BottomSheet, Button, Card, EmptyState, FormField, Input, Spinner } from '@restaurant-order/ui';
+import { Badge, BottomSheet, Button, FormField, Icon, Input, Spinner } from '@restaurant-order/ui';
+import { EmptyBlock, Note, PageHead, Section } from '../layout/AdminPage';
 import { PreparationStationContract, PrintBridgeDto, PrinterDto, SavePrinterRequest } from '@restaurant-order/contracts';
 import { useAdminConfig } from '../config/AdminConfigContext';
 import { PrinterForm } from './PrinterForm';
 import { printingApi, PrintingApiError } from './printingApi';
-
-const row: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--ro-space-3)' };
 
 /** ADM-07: yazıcılar, istasyon yönlendirmesi ve şube yazdırma köprüsü. */
 export const PrintersView: React.FC = () => {
@@ -86,84 +85,95 @@ export const PrintersView: React.FC = () => {
   ].join(', ') || 'Henüz bir fiş türü seçilmedi';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-4)' }}>
-      <div style={row}>
-        <div>
-          <h2 style={{ margin: 0 }}>Yazıcılar</h2>
-          <p style={{ margin: 0, color: 'var(--ro-color-text-secondary)' }}>{selectedBranch?.name}</p>
-        </div>
-        <Button variant="primary" onClick={() => setEditing('new')} style={{ minHeight: '44px' }}>Yazıcı Ekle</Button>
-      </div>
-      {message && <p role={message.isError ? 'alert' : 'status'} style={{ margin: 0, color: message.isError ? 'var(--ro-color-error)' : undefined }}>{message.text}</p>}
+    <div className="adm-page">
+      <PageHead
+        title="Yazıcılar"
+        description={`Mutfak, bar ve kasa fişlerinin hangi yazıcıdan çıkacağını belirleyin.${selectedBranch ? ` Şube: ${selectedBranch.name}.` : ''}`}
+        actions={<Button variant="primary" onClick={() => setEditing('new')} style={{ minHeight: '44px' }}><Icon name="plus" size={18} /> Yazıcı Ekle</Button>}
+      />
+      {message && <Note tone={message.isError ? 'error' : 'success'} role={message.isError ? 'alert' : 'status'}>{message.text}</Note>}
 
-      <Card padding="md">
-        <section aria-label="Yazdırma köprüsü">
-          <h3 style={{ marginTop: 0 }}>Yazdırma köprüsü</h3>
-          <p>Yazıcılarla aynı ağdaki bir bilgisayarda çalışan küçük programdır. Fişler bu program üzerinden basılır.</p>
-          {newToken && (
-            <div role="status" style={{ border: '1px solid var(--ro-color-border)', borderRadius: '8px', padding: 'var(--ro-space-3)', marginBottom: 'var(--ro-space-3)' }}>
-              <strong>Köprü anahtarı</strong>
-              <p>Köprü bilgisayarında <code>PRINT_BRIDGE_TOKEN</code> olarak tanımlayın. Güvenlik nedeniyle bir daha gösterilmez.</p>
-              <code data-testid="bridge-token" style={{ overflowWrap: 'anywhere', userSelect: 'all' }}>{newToken}</code>
-              <div style={{ marginTop: 'var(--ro-space-3)' }}><Button variant="outline" onClick={() => setNewToken(null)} style={{ minHeight: '44px' }}>Kaydettim, gizle</Button></div>
-            </div>
-          )}
-          {bridges.map((b) => (
-            <div key={b.id} style={{ ...row, padding: 'var(--ro-space-2) 0' }}>
-              <span>{b.name} <Badge variant={b.isOnline ? 'success' : 'danger'}>{b.isOnline ? 'Bağlı' : b.lastSeenAtUtc ? 'Bağlı değil' : 'Henüz bağlanmadı'}</Badge></span>
-              {revoking === b.id ? (
-                <span style={{ display: 'flex', gap: '8px' }}>
-                  <Button variant="outline" onClick={() => setRevoking(null)} style={{ minHeight: '44px' }}>Vazgeç</Button>
-                  <Button
-                    variant="danger" disabled={isBusy} style={{ minHeight: '44px' }}
-                    onClick={() => void run(async (branchId) => {
-                      await printingApi.revokeBridge(branchId, b.id);
-                      setRevoking(null);
-                      return 'Köprü kaldırıldı; anahtarı artık çalışmaz.';
-                    }, 'Köprü kaldırılamadı.')}
-                  >
-                    Kaldırmayı onayla
-                  </Button>
+      <Section title="Yazıcılar ve yönlendirme" description="Her yazıcıda hangi istasyonun fişinin basılacağı ve sorun olursa devreye girecek yedek yazıcı.">
+        {printers === null ? <Spinner size="md" label="Yazıcılar yükleniyor..." /> : printers.length === 0 ? (
+          <EmptyBlock title="Yazıcı yok" description="Mutfak, bar veya kasa yazıcınızı ekleyin. Yazıcı eklenmezse siparişler yalnızca ekranda görünür." />
+        ) : (
+          <ul className="adm-list">
+            {printers.map((p) => (
+              <li key={p.id}>
+                <article aria-label={p.name} className="adm-row">
+                  <div className="adm-row__main" style={{ display: 'flex', gap: 'var(--ro-space-4)', alignItems: 'flex-start' }}>
+                    <span aria-hidden="true" style={{ color: p.isActive ? 'var(--ro-color-primary)' : 'var(--ro-color-text-tertiary)', paddingTop: '2px' }}><Icon name="printer" size={22} /></span>
+                    <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                      <p className="adm-row__title">{p.name} <Badge variant={p.isActive ? 'success' : 'neutral'}>{p.isActive ? 'Etkin' : 'Kapalı'}</Badge></p>
+                      <p className="adm-row__meta"><code style={{ fontFamily: 'var(--ro-font-mono)', fontSize: '0.8125rem' }}>{p.host}:{p.port}</code></p>
+                      <p className="adm-row__meta">{describe(p)}</p>
+                      {p.backupPrinterId && <p className="adm-row__meta">Yedek: {printerName(p.backupPrinterId) ?? 'Bilinmiyor'}</p>}
+                    </div>
+                  </div>
+                  <div className="adm-row__actions">
+                    <Button
+                      variant="outline" size="sm" disabled={isBusy} style={{ minHeight: '44px' }}
+                      onClick={() => void run(async (branchId) => {
+                        await printingApi.test(branchId, p.id);
+                        return `${p.name} için test baskısı gönderildi.`;
+                      }, 'Test baskısı gönderilemedi.')}
+                    >
+                      Test Baskısı
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => setEditing(p)} style={{ minHeight: '44px' }}><Icon name="pen" size={16} /> Düzenle</Button>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section aria-label="Yazdırma köprüsü" title="Yazdırma köprüsü" description="Yazıcılarla aynı ağdaki bir bilgisayarda çalışan küçük programdır. Fişler bu program üzerinden basılır.">
+        {newToken && (
+          <div role="status" className="adm-note adm-note--warning" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+            <strong>Köprü anahtarı</strong>
+            <p style={{ margin: 0 }}>Köprü bilgisayarında <code>PRINT_BRIDGE_TOKEN</code> olarak tanımlayın. Güvenlik nedeniyle bir daha gösterilmez.</p>
+            <code data-testid="bridge-token" style={{ overflowWrap: 'anywhere', userSelect: 'all', padding: 'var(--ro-space-3)', background: 'var(--ro-color-surface)', borderRadius: 'var(--ro-radius-sm)', fontFamily: 'var(--ro-font-mono)' }}>{newToken}</code>
+            <div><Button variant="outline" onClick={() => setNewToken(null)} style={{ minHeight: '44px' }}>Kaydettim, gizle</Button></div>
+          </div>
+        )}
+        {bridges.length > 0 && (
+          <ul className="adm-list">
+            {bridges.map((b) => (
+              <li key={b.id} className="adm-row">
+                <span className="adm-row__main" style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-3)' }}>
+                  <span className="adm-row__title">{b.name}</span>
+                  <Badge variant={b.isOnline ? 'success' : 'danger'}>{b.isOnline ? 'Bağlı' : b.lastSeenAtUtc ? 'Bağlı değil' : 'Henüz bağlanmadı'}</Badge>
                 </span>
-              ) : (
-                <Button variant="outline" onClick={() => setRevoking(b.id)} style={{ minHeight: '44px' }} aria-label={`${b.name} köprüsünü kaldır`}>Kaldır</Button>
-              )}
-            </div>
-          ))}
-          <form onSubmit={(e) => void handleAddBridge(e)} style={{ display: 'flex', alignItems: 'flex-end', flexWrap: 'wrap', gap: 'var(--ro-space-2)' }}>
-            <FormField id="bridge-name" label="Yeni köprü adı" style={{ marginBottom: 0, flex: '1 1 200px' }}>
-              <Input maxLength={60} placeholder="Kasa bilgisayarı" value={bridgeName} onChange={(e) => setBridgeName(e.target.value)} />
-            </FormField>
-            <Button type="submit" variant="outline" disabled={isBusy || !bridgeName.trim()} style={{ minHeight: '44px' }}>Köprü Ekle</Button>
-          </form>
-        </section>
-      </Card>
-
-      {printers === null ? <Spinner size="md" /> : printers.length === 0 ? (
-        <Card padding="md"><EmptyState title="Yazıcı yok" description="Mutfak, bar veya kasa yazıcınızı ekleyin. Yazıcı eklenmezse siparişler yalnızca ekranda görünür." /></Card>
-      ) : printers.map((p) => (
-        <Card key={p.id} padding="md">
-          <article aria-label={p.name} style={row}>
-            <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-              <strong>{p.name}</strong> <Badge variant={p.isActive ? 'success' : 'neutral'}>{p.isActive ? 'Etkin' : 'Kapalı'}</Badge>
-              <div>{p.host}:{p.port} · {describe(p)}</div>
-              {p.backupPrinterId && <div>Yedek: {printerName(p.backupPrinterId) ?? 'Bilinmiyor'}</div>}
-            </div>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <Button
-                variant="outline" disabled={isBusy} style={{ minHeight: '44px' }}
-                onClick={() => void run(async (branchId) => {
-                  await printingApi.test(branchId, p.id);
-                  return `${p.name} için test baskısı gönderildi.`;
-                }, 'Test baskısı gönderilemedi.')}
-              >
-                Test Baskısı
-              </Button>
-              <Button variant="outline" onClick={() => setEditing(p)} style={{ minHeight: '44px' }}>Düzenle</Button>
-            </div>
-          </article>
-        </Card>
-      ))}
+                {revoking === b.id ? (
+                  <span className="adm-row__actions">
+                    <Button variant="outline" size="sm" onClick={() => setRevoking(null)} style={{ minHeight: '44px' }}>Vazgeç</Button>
+                    <Button
+                      variant="danger" size="sm" disabled={isBusy} style={{ minHeight: '44px' }}
+                      onClick={() => void run(async (branchId) => {
+                        await printingApi.revokeBridge(branchId, b.id);
+                        setRevoking(null);
+                        return 'Köprü kaldırıldı; anahtarı artık çalışmaz.';
+                      }, 'Köprü kaldırılamadı.')}
+                    >
+                      Kaldırmayı onayla
+                    </Button>
+                  </span>
+                ) : (
+                  <Button variant="ghost" size="sm" onClick={() => setRevoking(b.id)} style={{ minHeight: '44px' }} aria-label={`${b.name} köprüsünü kaldır`}><Icon name="trash" size={16} /> Kaldır</Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <form onSubmit={(e) => void handleAddBridge(e)} style={{ display: 'flex', alignItems: 'flex-end', flexWrap: 'wrap', gap: 'var(--ro-space-2)', maxWidth: '560px' }}>
+          <FormField id="bridge-name" label="Yeni köprü adı" style={{ marginBottom: 0, flex: '1 1 220px' }}>
+            <Input maxLength={60} placeholder="Kasa bilgisayarı" value={bridgeName} onChange={(e) => setBridgeName(e.target.value)} />
+          </FormField>
+          <Button type="submit" variant="outline" disabled={isBusy || !bridgeName.trim()} style={{ minHeight: '44px' }}>Köprü Ekle</Button>
+        </form>
+      </Section>
 
       <BottomSheet isOpen={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? 'Yazıcı Ekle' : 'Yazıcıyı Düzenle'}>
         {editing && (

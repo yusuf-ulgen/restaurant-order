@@ -44,13 +44,19 @@ export const PlanForm: React.FC<PlanFormProps> = ({ plan, isBusy, error, onSubmi
   return (
     <form onSubmit={handleSubmit} aria-label={plan ? 'Planı düzenle' : 'Yeni plan'} noValidate>
       <FormField id="plan-name" label="Plan adı" required error={errors.name}><Input maxLength={80} {...field('name')} /></FormField>
-      <FormField id="plan-fee" label="Aylık ücret" error={errors.fee}><Input inputMode="decimal" {...field('fee')} /></FormField>
-      <FormField id="plan-currency" label="Para birimi"><Select options={CURRENCIES} {...field('currency')} /></FormField>
-      <FormField id="plan-commission" label="Çevrim içi ödeme komisyonu (%)" error={errors.commission}><Input inputMode="decimal" {...field('commission')} /></FormField>
-      <FormField id="plan-fixed" label="Ödeme başına sabit ücret" error={errors.fixedFee}><Input inputMode="decimal" {...field('fixedFee')} /></FormField>
+      <div className="pc-form-row">
+        <FormField id="plan-fee" label="Aylık ücret" error={errors.fee}><Input inputMode="decimal" {...field('fee')} /></FormField>
+        <FormField id="plan-currency" label="Para birimi"><Select options={CURRENCIES} {...field('currency')} /></FormField>
+      </div>
+      <div className="pc-form-row">
+        <FormField id="plan-commission" label="Çevrim içi ödeme komisyonu (%)" error={errors.commission}><Input inputMode="decimal" {...field('commission')} /></FormField>
+        <FormField id="plan-fixed" label="Ödeme başına sabit ücret" error={errors.fixedFee}><Input inputMode="decimal" {...field('fixedFee')} /></FormField>
+      </div>
       <Checkbox id="plan-active" label="Yeni işletmelere açık" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
       {error && <ErrorText>{error}</ErrorText>}
-      <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy} style={{ width: '100%', minHeight: '44px', marginTop: 'var(--ro-space-4)' }}>Kaydet</Button>
+      <div className="pc-form-actions" style={{ marginTop: 'var(--ro-space-4)' }}>
+        <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy}>Planı kaydet</Button>
+      </div>
     </form>
   );
 };

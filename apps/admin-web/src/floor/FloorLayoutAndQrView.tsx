@@ -1,11 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  Card,
-  Button,
-  Spinner,
-  EmptyState,
-  PageHeader,
-} from '@restaurant-order/ui';
+import { Button, Icon, Spinner } from '@restaurant-order/ui';
+import { EmptyBlock, Note, PageHead } from '../layout/AdminPage';
 import type {
   RestaurantTableDto,
   TableFloorStatusDto,
@@ -189,116 +184,108 @@ export const FloorLayoutAndQrView: React.FC = () => {
 
   if (!selectedBranchId) {
     return (
-      <Card padding="md">
-        <EmptyState
-          title="Şube Seçilmedi"
-          description="Masa ve yerleşim planını görüntülemek için lütfen üst menüden bir şube seçin."
-        />
-      </Card>
+      <EmptyBlock
+        title="Şube Seçilmedi"
+        description="Masa ve yerleşim planını görüntülemek için üst bilgideki şube seçiciden bir şube seçin."
+      />
     );
   }
 
   return (
-    <div className="floor-container" data-testid="floor-layout-view">
-      <PageHeader
-        title="Masa Düzeni & QR Yönetimi"
-        subtitle={`${selectedBranch?.name || 'Şube'} • Masa yerleşim planı, görsel koordinatlar ve masa QR kodları`}
-        headingLevel={2}
+    <div className="floor-container adm-page" data-testid="floor-layout-view">
+      <PageHead
+        title="Masa düzeni ve QR kodları"
+        description={`${selectedBranch?.name || 'Şube'} salonunun planı. Masaları sürükleyerek veya ok tuşlarıyla yerleştirin; her masanın QR kodunu buradan basın.`}
         actions={
-          <div style={{ display: 'flex', gap: 'var(--ro-space-2)' }}>
-            <Button
-              variant="outline"
-              size="md"
-              onClick={() => {
-                setTableToEdit(null);
-                setIsEditorOpen(true);
-              }}
-              data-testid="create-table-btn"
-            >
-              + Yeni Masa Ekle
-            </Button>
-          </div>
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() => {
+              setTableToEdit(null);
+              setIsEditorOpen(true);
+            }}
+            data-testid="create-table-btn"
+          >
+            <Icon name="plus" size={18} /> Masa ekle
+          </Button>
         }
       />
 
-      {/* Mode Navigation Tabs */}
       <div className="floor-header-controls">
-        <div className="floor-tabs">
+        <div className="adm-tabs floor-mode-tabs" role="tablist" aria-label="Görünüm">
           <button
             type="button"
-            className={`floor-tab-btn ${activeTab === 'layout' ? 'active' : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'layout'}
+            className={activeTab === 'layout' ? 'active' : ''}
             onClick={() => setActiveTab('layout')}
             data-testid="tab-layout-btn"
           >
-            Yerleşim Planı (Canvas)
+            <Icon name="layout" size={18} /> Yerleşim planı
           </button>
           <button
             type="button"
-            className={`floor-tab-btn ${activeTab === 'qr' ? 'active' : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'qr'}
+            className={activeTab === 'qr' ? 'active' : ''}
             onClick={() => setActiveTab('qr')}
             data-testid="tab-qr-btn"
           >
-            QR Kod Yönetimi & Baskı
+            <Icon name="qr" size={18} /> QR kodları ve baskı
           </button>
         </div>
 
-        {/* Dining Area Selector Tabs (Only in Layout Mode) */}
         {activeTab === 'layout' && diningAreas.length > 0 && (
-          <div className="floor-tabs" style={{ marginTop: 'var(--ro-space-2)' }}>
+          <div className="ro-scroll-strip floor-area-strip" aria-label="Masa alanları">
             {diningAreas.map((area) => (
               <button
                 key={area.id}
                 type="button"
+                aria-pressed={selectedAreaId === area.id}
                 className={`floor-tab-btn ${selectedAreaId === area.id ? 'active' : ''}`}
                 onClick={() => setSelectedAreaId(area.id)}
                 data-testid={`area-tab-${area.id}`}
               >
-                {area.name} ({tables.filter((t) => t.diningAreaId === area.id).length})
+                {area.name} <span className="floor-tab-count">{tables.filter((t) => t.diningAreaId === area.id).length}</span>
               </button>
             ))}
           </div>
         )}
       </div>
 
-      {/* Conflict / Error Banner */}
       {(conflictError || errorMessage) && (
-        <Card padding="md">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <p style={{ color: 'var(--ro-color-danger)', margin: 0, fontSize: 'var(--ro-font-size-sm)' }}>
-              {conflictError || errorMessage}
-            </p>
+        <Note
+          tone="error"
+          action={
             <Button
               variant="outline"
               size="sm"
               onClick={() => loadFloorData(selectedBranchId, selectedAreaId)}
               data-testid="conflict-reload-btn"
             >
-              Verileri Yenile
+              <Icon name="refresh" size={16} /> Verileri Yenile
             </Button>
-          </div>
-        </Card>
+          }
+        >
+          {conflictError || errorMessage}
+        </Note>
       )}
 
-      {/* Main Content Body */}
       {isLoading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: 'var(--ro-space-12)' }}>
           <Spinner size="lg" label="Masa yerleşim planı yükleniyor..." />
         </div>
       ) : activeTab === 'layout' ? (
         diningAreas.length === 0 ? (
-          <Card padding="md">
-            <EmptyState
-              title="Tanımlı Masa Alanı Bulunamadı"
-              description="Masa ekleyebilmek için önce 'Masa Alanları' ekranından bir salon veya alan oluşturmalısınız."
-            />
-          </Card>
+          <EmptyBlock
+            title="Tanımlı masa alanı yok"
+            description="Masa ekleyebilmek için önce Masa Alanları ekranından bir salon, bahçe veya teras oluşturun."
+          />
         ) : areaTables.length === 0 ? (
-          <Card padding="md">
-            <EmptyState
-              title="Bu Alanda Masa Bulunmuyor"
-              description="Bu masa alanına henüz masa yerleştirilmemiştir. '+ Yeni Masa Ekle' butonuyla başlayabilirsiniz."
-            />
-          </Card>
+          <EmptyBlock
+            title="Bu alanda masa yok"
+            description="Bu alana henüz masa yerleştirilmedi. Sağ üstteki “Masa ekle” ile ilk masayı oluşturun."
+          />
         ) : (
           <FloorCanvas
             tables={areaTables}

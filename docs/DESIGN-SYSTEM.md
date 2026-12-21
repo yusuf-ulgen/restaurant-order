@@ -6,7 +6,7 @@
 
 ### Temel İlkeler
 1. **Önce Erişilebilirlik (WCAG 2.1 AA):** Tüm etkileşimli bileşenler minimum 44 piksellik dokunma hedeflerini, görünür odak ana hatlarını, klavye gezinmesini, ekran okuyucu semantiğini (`aria-*`) ve `prefers-reduced-motion` tercihine uyumu destekler.
-2. **Restoran Havası, Yüksek Kontrast:** Zeminler doludur: sıcak sayfa rengi, yiyecek çizimli desen, dolgun renkli üst bilgi ve kenar çubuğu, giriş ekranında çizgili tente ve pötikare örtü. Form ve tablo gibi okunacak içerik her zaman düz, açık renkli kartta durur. Durum renkleri (`success`, `warning`, `danger`) süs için kullanılmaz; dikkat dağıtıcı animasyon yasaktır.
+2. **Patlıcan ve Safran, Desensiz Zemin:** Sayfa zemini serin mermer grisidir (`#ecede8`); okunan her şey beyaz yüzeyde, ince kenarlıkla durur. Ana renk patlıcan (`#5b2453`), ikincil renk zeytin, safran (`#e9a400`) yalnızca dikkat isteyen şeyler içindir (servis çağrısı, geciken fiş, aktif menü çizgisi). Desen, tente, pötikare, süs gradyanı ve emoji kullanılmaz; simgeler `Icon` bileşeninden gelir. Tek akılda kalan öğe dar kesimli büyük rakamlardır (`.ro-figure`): masa numarası, tutar, süre, gösterge değeri. Durum renkleri (`success`, `warning`, `danger`) süs için kullanılmaz; dikkat dağıtıcı animasyon yasaktır.
 3. **Mobil Öncelikli ve Güvenli Alan Farkındalığı:** 320 piksel ekran genişliğinde katı mobil taşma önleme özelliğine sahip duyarlı tasarım ve iOS/Android güvenli alanları için yerel destek (`env(safe-area-inset-*)`).
 4. **Sıfır Ağır Dış Bağımlılıklar:** React 19, TypeScript ve CSS minimum paket boyutu ve maksimum performans sağlayan özel özellikler (tasarım belirteçleri).
 5. **Yapılandırma Odaklı Kabuklar:** Kabuk düzenleri (üstbilgi, altbilgi, kenar çubuğu) tür açısından güvenli yapılandırma sözleşmeleri (`types.ts`). Dinamik ayarların kalıcılığı Faz 4 kapsamında uygulanmıştır.
@@ -32,18 +32,21 @@ Tasarım belirteçleri merkezi olarak bildirilir `packages/ui/src/tokens/` ve ar
 
 Ortak değerler `packages/ui/src/tokens.css` içindedir; her uygulama kendi farkını `src/index.css` içindeki `:root` bloğunda verir.
 
-| Uygulama | Dolgun yüzey (`--ro-color-chrome`) | Ana renk (`--ro-color-primary`) |
+| Uygulama | Koyu yüzey (`--ro-color-chrome`) | Ana renk (`--ro-color-primary`) |
 | :--- | :--- | :--- |
-| `customer-web` | Domates `#b8321a` | Biber `#c2410c` |
-| `operations-web` | Fesleğen `#1b5e40` | Yeşil `#1f6f4a` |
-| `admin-web` | Vişne `#7a1730` | İşletme temasından; varsayılan `#c2410c` |
-| `platform-web` | Çini mavisi `#0f5474` | Mavi `#14648a` |
+| `customer-web` | Patlıcan `#35142f` | İşletme temasından; varsayılan patlıcan `#5b2453` |
+| `operations-web` | Kömür `#1e2622` | Patlıcan `#5b2453` |
+| `admin-web` | Patlıcan `#35142f` | İşletme temasından; varsayılan `#5b2453` |
+| `platform-web` | Petrol `#142c35` | Petrol mavisi `#1f5466` |
 
-- `.ro-on-chrome` sınıfı, dolgun yüzeyin içindeki metin, kenarlık ve vurgu değişkenlerini açık renge çevirir. İçine konan `Button`, `Badge` veya gezinti ayrıca renklendirilmez.
-- Desenler `--ro-pattern-page` (renkli, soluk) ve `--ro-pattern-chrome` (beyaz çizgi) değişkenlerindedir; tente ve örtü kuralları `packages/ui/src/restaurant.css` içindedir.
-- Başlık yazı tipi `--ro-font-display` (Bricolage Grotesque) uygulamayla birlikte sunulur, dış sunucudan yüklenmez.
-- İşletme teması dolgun yüzeyi değiştirmez; ana rengi, yüzeyi ve sayfa zeminini değiştirir.
-- `getMenuVisual(ad)`, fotoğrafı olmayan ürün ve kategoriye yiyecek simgesi ile zemin rengi seçer.
+- `.ro-on-chrome` sınıfı koyu yüzeyin içindeki metin, kenarlık ve vurgu değişkenlerini çevirir; içinde ana renk safran olur. İçine konan `Button`, `Badge` veya gezinti ayrıca renklendirilmez.
+- Yazı tipi tek ailedir: Instrument Sans (`@fontsource-variable/instrument-sans`, uygulamayla birlikte sunulur, dış sunucudan yüklenmez). `h1`–`h3` ve `.ro-figure` dar kesimdir (`--ro-font-display-stretch`, `78%`); rakamlar eşit genişliklidir.
+- Yardımcı sınıflar `packages/ui/src/restaurant.css` içindedir: `.ro-figure` (büyük rakam), `.ro-stat` (gösterge kutusu, solda ince renk çizgisi), `.ro-lift` (üzerine gelince kenarlık koyulaşır), `.ro-scroll-strip` (yatay seçim şeridi).
+- `Storefront` geniş ekranda iki sütundur: solda koyu panel ve `mark` ile verilen büyük ad, sağda beyaz form kartı (`ShopCard`). Dar ekranda koyu bant ve üstüne binen kart olur.
+- `Icon` bileşeni (`packages/ui/src/icons/Icon.tsx`) 24 birimlik ızgarada tek çizgi kalınlığında simgeler sunar; `label` verilmezse süs sayılıp ekran okuyucudan gizlenir.
+- İşletme teması koyu yüzeyi değiştirmez; ana rengi, yüzeyi ve sayfa zeminini değiştirir.
+- `getMenuVisual(ad)`, fotoğrafı olmayan ürün ve kategoriye soluk bir zemin rengi seçer; kartta emoji yerine adın baş harfi dar kesimde yazılır.
+
 
 ---
 

@@ -3,8 +3,10 @@ import {
   Button,
   FormError,
   BottomSheet,
+  Icon,
   NavigationItemOverrideContract,
 } from '@restaurant-order/ui';
+import { PageHead } from '../layout/AdminPage';
 import { fetchWithCsrf } from '@restaurant-order/contracts';
 import { useAdminConfig } from '../config/AdminConfigContext';
 import { NavigationRegistryId } from '../navigation/navigationRegistry';
@@ -43,12 +45,12 @@ export const BrandingSettingsView: React.FC<BrandingSettingsViewProps> = ({ onSa
     displayName: theme?.brandDisplayName || '',
     logoUrl: theme?.logoUrl || '',
     faviconUrl: theme?.faviconUrl || '',
-    primaryColor: theme?.primaryColor || '#c2410c',
-    primaryHoverColor: theme?.primaryHoverColor || '#9a3412',
-    secondaryColor: theme?.secondaryColor || '#2f6b4a',
-    accentColor: theme?.accentColor || '#f2a71b',
+    primaryColor: theme?.primaryColor || '#5b2453',
+    primaryHoverColor: theme?.primaryHoverColor || '#451a3f',
+    secondaryColor: theme?.secondaryColor || '#4d6a2c',
+    accentColor: theme?.accentColor || '#e9a400',
     surfaceColor: theme?.surfaceColor || '#ffffff',
-    backgroundColor: theme?.backgroundColor || '#fdeee0',
+    backgroundColor: theme?.backgroundColor || '#ecede8',
     shellTitle: theme?.shellTitle || '',
     shellSubtitle: theme?.shellSubtitle || '',
     footerText: theme?.footerText || '',
@@ -68,12 +70,12 @@ export const BrandingSettingsView: React.FC<BrandingSettingsViewProps> = ({ onSa
         displayName: theme.brandDisplayName || '',
         logoUrl: theme.logoUrl || '',
         faviconUrl: theme.faviconUrl || '',
-        primaryColor: theme.primaryColor || '#c2410c',
-        primaryHoverColor: theme.primaryHoverColor || '#9a3412',
-        secondaryColor: theme.secondaryColor || '#2f6b4a',
-        accentColor: theme.accentColor || '#f2a71b',
+        primaryColor: theme.primaryColor || '#5b2453',
+        primaryHoverColor: theme.primaryHoverColor || '#451a3f',
+        secondaryColor: theme.secondaryColor || '#4d6a2c',
+        accentColor: theme.accentColor || '#e9a400',
         surfaceColor: theme.surfaceColor || '#ffffff',
-        backgroundColor: theme.backgroundColor || '#fdeee0',
+        backgroundColor: theme.backgroundColor || '#ecede8',
         shellTitle: theme.shellTitle || '',
         shellSubtitle: theme.shellSubtitle || '',
         footerText: theme.footerText || '',
@@ -244,12 +246,12 @@ export const BrandingSettingsView: React.FC<BrandingSettingsViewProps> = ({ onSa
       displayName: theme.brandDisplayName || '',
       logoUrl: theme.logoUrl || '',
       faviconUrl: theme.faviconUrl || '',
-      primaryColor: theme.primaryColor || '#c2410c',
-      primaryHoverColor: theme.primaryHoverColor || '#9a3412',
-      secondaryColor: theme.secondaryColor || '#2f6b4a',
-      accentColor: theme.accentColor || '#f2a71b',
+      primaryColor: theme.primaryColor || '#5b2453',
+      primaryHoverColor: theme.primaryHoverColor || '#451a3f',
+      secondaryColor: theme.secondaryColor || '#4d6a2c',
+      accentColor: theme.accentColor || '#e9a400',
       surfaceColor: theme.surfaceColor || '#ffffff',
-      backgroundColor: theme.backgroundColor || '#fdeee0',
+      backgroundColor: theme.backgroundColor || '#ecede8',
       shellTitle: theme.shellTitle || '',
       shellSubtitle: theme.shellSubtitle || '',
       footerText: theme.footerText || '',
@@ -281,54 +283,44 @@ export const BrandingSettingsView: React.FC<BrandingSettingsViewProps> = ({ onSa
     }
   };
 
-  return (
-    <div data-testid="branding-settings-view" style={{ maxWidth: '900px', margin: '0 auto' }}>
-      <div style={{ marginBottom: 'var(--ro-space-4)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
-          <h2 style={{ fontSize: 'var(--ro-font-size-xl)', fontWeight: 'bold', margin: 0 }}>
-            Kurumsal Görünüm ve Tema Ayarları
-          </h2>
-          <p style={{ color: 'var(--ro-color-text-muted)', fontSize: 'var(--ro-font-size-sm)', marginTop: '4px' }}>
-            Marka ve şube bazlı kontrollü tasarım tokenlarını ve navigasyon görünürlüğünü yapılandırın.
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setIsPreviewOpen(true)}
-          style={{ display: 'inline-flex' }}
-        >
-          Canlı Önizleme
-        </Button>
-      </div>
+  const preview = (
+    <LiveThemePreview
+      backgroundColor={formData.backgroundColor}
+      surfaceColor={formData.surfaceColor}
+      primaryColor={formData.primaryColor}
+      accentColor={formData.accentColor}
+      logoUrl={formData.logoUrl}
+      shellTitle={formData.shellTitle}
+      displayName={formData.displayName}
+      shellSubtitle={formData.shellSubtitle}
+      footerBranchInfo={formData.footerBranchInfo}
+      footerText={formData.footerText}
+    />
+  );
 
-      {errorMessage && (
-        <div style={{ marginBottom: 'var(--ro-space-4)' }}>
-          <FormError id="branding-error">{errorMessage}</FormError>
-        </div>
-      )}
+  return (
+    <div data-testid="branding-settings-view" className="adm-page">
+      <PageHead
+        title="Marka ve görünüm"
+        description="Marka adı, logo, renkler ve gezinti sırası. Şubeye özel değişiklikler yalnızca o şubede geçerlidir."
+        actions={
+          <Button variant="outline" size="md" onClick={() => setIsPreviewOpen(true)} className="adm-branding-preview-btn">
+            <Icon name="phone" size={18} /> Canlı Önizleme
+          </Button>
+        }
+      />
+
+      {errorMessage && <FormError id="branding-error">{errorMessage}</FormError>}
 
       {successMessage && (
-        <div
-          data-testid="branding-success-message"
-          role="status"
-          style={{
-            padding: 'var(--ro-space-3) var(--ro-space-4)',
-            backgroundColor: 'var(--ro-color-success-subtle)',
-            border: '1px solid var(--ro-color-success-border)',
-            borderRadius: 'var(--ro-radius-md)',
-            color: 'var(--ro-color-success-text)',
-            fontSize: 'var(--ro-font-size-sm)',
-            marginBottom: 'var(--ro-space-4)',
-          }}
-        >
-          {successMessage}
+        <div data-testid="branding-success-message" role="status" className="adm-note adm-note--success">
+          <Icon name="check" size={18} />
+          <span>{successMessage}</span>
         </div>
       )}
 
-      <form onSubmit={handleSave}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-6)' }}>
-          {/* Section 1: Brand & Logo */}
+      <div className="adm-branding-layout">
+        <form onSubmit={handleSave} className="adm-form" style={{ maxWidth: 'none' }}>
           <ThemeBrandIdentityFields
             values={{
               displayName: formData.displayName,
@@ -338,7 +330,6 @@ export const BrandingSettingsView: React.FC<BrandingSettingsViewProps> = ({ onSa
             onChange={(field, val) => handleFieldChange(field, val)}
           />
 
-          {/* Section 2: Controlled Design Tokens */}
           <ThemeColorFields
             colors={{
               primaryColor: formData.primaryColor,
@@ -351,7 +342,6 @@ export const BrandingSettingsView: React.FC<BrandingSettingsViewProps> = ({ onSa
             onChange={(field, val) => handleFieldChange(field, val)}
           />
 
-          {/* Section 3: Header & Footer Text */}
           <ThemeTextHeaderFooterFields
             values={{
               shellTitle: formData.shellTitle,
@@ -361,79 +351,50 @@ export const BrandingSettingsView: React.FC<BrandingSettingsViewProps> = ({ onSa
             onChange={(field, val) => handleFieldChange(field, val)}
           />
 
-          {/* Section 4: Navigation Visibility & Sequence Customization */}
           <NavigationConfigTable
             navigationOverrides={formData.navigationOverrides}
             onChange={handleNavOverrideChange}
           />
 
-          {/* Action Buttons */}
-          <div style={{ display: 'flex', gap: 'var(--ro-space-3)', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+          <div className="adm-form-actions">
             {theme?.hasBranchOverride && (
-              <Button
-                type="button"
-                variant="danger"
-                size="md"
-                onClick={handleRevertBranchOverride}
-                disabled={isSubmitting}
-              >
-                Marka Ayarlarına Dön
-              </Button>
-            )}
-            <Button
-              type="button"
-              variant="outline"
-              size="md"
-              onClick={handleReset}
-              disabled={isSubmitting}
-            >
-              Sıfırla
-            </Button>
-            {onCancel && (
               <Button
                 type="button"
                 variant="ghost"
                 size="md"
-                onClick={onCancel}
+                onClick={handleRevertBranchOverride}
                 disabled={isSubmitting}
+                style={{ marginRight: 'auto', color: 'var(--ro-color-error-text)' }}
               >
+                Marka Ayarlarına Dön
+              </Button>
+            )}
+            <Button type="button" variant="outline" size="md" onClick={handleReset} disabled={isSubmitting}>
+              Sıfırla
+            </Button>
+            {onCancel && (
+              <Button type="button" variant="ghost" size="md" onClick={onCancel} disabled={isSubmitting}>
                 İptal
               </Button>
             )}
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              disabled={isSubmitting}
-              loading={isSubmitting}
-            >
+            <Button type="submit" variant="primary" size="md" disabled={isSubmitting} loading={isSubmitting}>
               Ayarları Kaydet
             </Button>
           </div>
-        </div>
-      </form>
+        </form>
 
-      {/* Mobile / Dialog Live Preview */}
-      <BottomSheet
-        isOpen={isPreviewOpen}
-        onClose={() => setIsPreviewOpen(false)}
-        title="Canlı Tema Önizlemesi"
-      >
-        <div style={{ padding: 'var(--ro-space-4)' }}>
-          <LiveThemePreview
-            backgroundColor={formData.backgroundColor}
-            surfaceColor={formData.surfaceColor}
-            primaryColor={formData.primaryColor}
-            accentColor={formData.accentColor}
-            logoUrl={formData.logoUrl}
-            shellTitle={formData.shellTitle}
-            displayName={formData.displayName}
-            shellSubtitle={formData.shellSubtitle}
-            footerBranchInfo={formData.footerBranchInfo}
-            footerText={formData.footerText}
-          />
+        <aside className="adm-branding-aside" aria-label="Tema önizlemesi">
+          <p className="adm-fieldset__title" style={{ fontSize: 'var(--ro-font-size-md)' }}>Önizleme</p>
+          <p className="adm-muted" style={{ marginBottom: 'var(--ro-space-3)' }}>Yazdıkça güncellenir; kaydedilene kadar kimse görmez.</p>
+          {preview}
+        </aside>
+      </div>
+
+      <BottomSheet isOpen={isPreviewOpen} onClose={() => setIsPreviewOpen(false)} title="Canlı Tema Önizlemesi">
+        <div style={{ padding: 'var(--ro-space-2) 0' }}>
+          {preview}
           <div style={{ marginTop: 'var(--ro-space-4)', display: 'flex', justifyContent: 'flex-end' }}>
-            <Button variant="primary" size="sm" onClick={() => setIsPreviewOpen(false)}>
+            <Button variant="primary" size="md" onClick={() => setIsPreviewOpen(false)}>
               Kapat
             </Button>
           </div>

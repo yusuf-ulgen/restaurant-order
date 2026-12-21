@@ -1,0 +1,149 @@
+/* ==========================================================================
+   Servis talepleri, hesap ve telefondan ödeme.
+   ========================================================================== */
+
+/* ---------- Servis talepleri ---------- */
+.cw-service + .cw-service {
+  border-top: 1px solid var(--ro-color-border-subtle);
+}
+
+.cw-service__main {
+  display: flex;
+  align-items: center;
+  gap: var(--ro-space-3);
+  width: 100%;
+  min-height: 72px;
+  padding: var(--ro-space-3) var(--ro-space-4);
+  border: 0;
+  background: none;
+  color: var(--ro-color-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+button.cw-service__main:hover:not(:disabled) {
+  background: var(--ro-color-surface-hover);
+}
+
+button.cw-service__main:disabled {
+  cursor: not-allowed;
+  color: var(--ro-color-text-tertiary);
+}
+
+.cw-service__main:focus-visible {
+  outline-offset: -2px;
+}
+
+.cw-service__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cw-service__title {
+  margin: 0;
+  font-family: var(--ro-font-sans);
+  font-stretch: 100%;
+  font-size: var(--ro-font-size-base);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.cw-service__desc {
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+}
+
+.cw-service[data-open='true'] .cw-row__icon {
+  background: var(--ro-color-accent);
+  color: var(--ro-color-accent-text);
+}
+
+.cw-service__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-3);
+  padding: 0 var(--ro-space-4) var(--ro-space-4) calc(var(--ro-space-4) + 40px + var(--ro-space-3));
+}
+
+.cw-service__panel p {
+  margin: 0;
+}
+
+/* ---------- Hesap ve ödeme ---------- */
+.cw-bill-balance {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-4) 0 var(--ro-space-2);
+  border-top: 2px solid var(--ro-color-text-primary);
+  margin-top: var(--ro-space-2);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.cw-bill-balance .ro-figure {
+  font-size: 44px;
+}
+
+.cw-pay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-3);
+  margin-top: var(--ro-space-4);
+  padding-top: var(--ro-space-4);
+  border-top: 1px solid var(--ro-color-border);
+}
+
+.cw-pay form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-1);
+}
+
+.cw-tips {
+  border: 0;
+  margin: 0 0 var(--ro-space-3);
+  padding: 0;
+  min-width: 0;
+}
+
+.cw-tips legend {
+  padding: 0;
+  margin-bottom: var(--ro-space-2);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.cw-tips__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--ro-space-2);
+}
+
+.cw-pay__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: var(--ro-space-3);
+}
+
+@media (min-width: 420px) {
+  .cw-pay__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.cw-pending {
+  padding: var(--ro-space-4);
+  border: 1px solid var(--ro-color-warning-border);
+  border-radius: var(--ro-radius-md);
+  background: var(--ro-color-warning-subtle);
+  color: var(--ro-color-warning-text);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-3);
+}
+
+.cw-pending p {
+  margin: 0;
+}

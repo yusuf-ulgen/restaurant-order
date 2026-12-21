@@ -1,6 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { RuntimeMenuItem, RuntimeMenuCategory } from '@restaurant-order/contracts';
-import { getMenuVisual } from '@restaurant-order/ui';
+import { Button, Icon, Spinner, getMenuVisual } from '@restaurant-order/ui';
+
+/** Fotoğrafsız ürün için baş harfler: "Adana Kebap" → "AK", "Ayran" → "Ay". */
+function menuInitials(name: string): string {
+  const [first = '', second = ''] = name.trim().split(/\s+/);
+  if (!first) return '?';
+  if (!second) return first.charAt(0).toLocaleUpperCase('tr-TR') + first.slice(1, 2).toLocaleLowerCase('tr-TR');
+  return (first.charAt(0) + second.charAt(0)).toLocaleUpperCase('tr-TR');
+}
 
 export interface StaffOrderItemsGridProps {
   categories: RuntimeMenuCategory[];
@@ -41,156 +49,90 @@ export const StaffOrderItemsGrid: React.FC<StaffOrderItemsGridProps> = ({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-      {/* Search & Categories Bar */}
-      <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--ro-color-border)' }}>
-        <input
-          type="search"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Ürün adı veya açıklama ile ara..."
-          style={{
-            width: '100%',
-            padding: '8px 12px',
-            borderRadius: '8px',
-            border: '1px solid var(--ro-color-border)',
-            fontSize: '14px',
-            boxSizing: 'border-box',
-            marginBottom: '10px',
-          }}
-        />
+      <div className="ops-menu-bar">
+        <div className="ops-search">
+          <Icon name="search" size={18} />
+          <input
+            type="search"
+            className="ops-input"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Ürün adı veya açıklama ile ara..."
+            aria-label="Menüde ara"
+          />
+        </div>
 
-        <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px' }}>
+        <div className="ro-scroll-strip" role="group" aria-label="Kategoriler">
           <button
             type="button"
+            className="ops-chip"
+            aria-pressed={selectedCategoryId === null}
             onClick={() => setSelectedCategoryId(null)}
-            style={{
-              padding: '6px 12px',
-              borderRadius: '20px',
-              border: '1px solid var(--ro-color-border)',
-              backgroundColor: selectedCategoryId === null ? 'var(--ro-color-primary)' : 'transparent',
-              color: selectedCategoryId === null ? '#ffffff' : 'inherit',
-              fontSize: '12px',
-              fontWeight: 500,
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-            }}
           >
             Tüm Ürünler
           </button>
-          {categories.map((cat) => {
-            const isSelected = selectedCategoryId === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategoryId(cat.id)}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: '20px',
-                  border: '1px solid var(--ro-color-border)',
-                  backgroundColor: isSelected ? 'var(--ro-color-primary)' : 'transparent',
-                  color: isSelected ? '#ffffff' : 'inherit',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {cat.name}
-              </button>
-            );
-          })}
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              className="ops-chip"
+              aria-pressed={selectedCategoryId === cat.id}
+              onClick={() => setSelectedCategoryId(cat.id)}
+            >
+              {cat.name}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Grid */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
+      <div className="ops-menu-scroll">
         {loading && (
-          <div style={{ textAlign: 'center', padding: '40px', color: 'var(--ro-color-text-muted)' }}>
-            Menü yükleniyor...
+          <div className="ops-loading" style={{ minHeight: '160px' }}>
+            <Spinner size="md" />
+            <p>Menü yükleniyor…</p>
           </div>
         )}
         {error && (
-          <div style={{ textAlign: 'center', padding: '24px', color: 'var(--ro-color-error)' }}>
-            <p>{error}</p>
-            <button
-              type="button"
-              onClick={onRetry}
-              style={{
-                padding: '8px 16px',
-                borderRadius: '6px',
-                backgroundColor: 'var(--ro-color-primary)',
-                color: '#ffffff',
-                border: 'none',
-                cursor: 'pointer',
-              }}
-            >
+          <div role="alert" className="ops-note ops-note--danger">
+            <Icon name="alert" size={18} />
+            <p className="ops-note__text">{error}</p>
+            <Button variant="outline" size="sm" onClick={onRetry}>
               Tekrar Dene
-            </button>
+            </Button>
           </div>
         )}
 
-        {!loading && !error && (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-              gap: '12px',
-            }}
-          >
+        {!loading && !error && displayedItems.length === 0 && (
+          <p className="ops-empty-line">Aramaya uyan ürün yok. Başka bir ad deneyin ya da kategoriyi değiştirin.</p>
+        )}
+
+        {!loading && !error && displayedItems.length > 0 && (
+          <div className="ops-menu-grid">
             {displayedItems.map((item) => {
               const isAvailable = item.isAvailable;
-              const visual = getMenuVisual(item.name);
               return (
                 <button
                   key={item.id}
                   type="button"
+                  className="ops-menu-tile ro-lift"
                   disabled={!isAvailable}
                   onClick={() => onSelectItem(item)}
-                  style={{
-                    textAlign: 'left',
-                    padding: '12px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--ro-color-border)',
-                    backgroundColor: `color-mix(in srgb, ${visual.background} 55%, #ffffff)`,
-                    opacity: isAvailable ? 1 : 0.45,
-                    cursor: isAvailable ? 'pointer' : 'not-allowed',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    height: '110px',
-                    boxSizing: 'border-box',
-                  }}
                 >
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '14px', lineHeight: 1.2 }}>{item.name}</div>
-                    {item.shortDescription && (
-                      <div
-                        style={{
-                          fontSize: '11px',
-                          color: 'var(--ro-color-text-muted)',
-                          marginTop: '4px',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {item.shortDescription}
-                      </div>
-                    )}
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-                    <span style={{ fontWeight: 700, fontSize: '15px', color: 'var(--ro-color-primary)' }}>
-                      ₺{(item.basePriceMinorUnits / 100).toFixed(2)}
+                  <span
+                    className="ops-menu-tile__mark ro-figure"
+                    aria-hidden="true"
+                    style={{ backgroundColor: getMenuVisual(item.name).background }}
+                  >
+                    {menuInitials(item.name)}
+                  </span>
+                  <span className="ops-menu-tile__body">
+                    <span className="ops-menu-tile__name">{item.name}</span>
+                    {item.shortDescription && <span className="ops-menu-tile__desc">{item.shortDescription}</span>}
+                    <span className="ops-menu-tile__foot">
+                      <span className="ops-menu-tile__price ro-figure">₺{(item.basePriceMinorUnits / 100).toFixed(2)}</span>
+                      {!isAvailable && <span className="ops-sold-out">Tükendi</span>}
                     </span>
-                    {isAvailable ? (
-                      <span aria-hidden="true" style={{ fontSize: '26px', lineHeight: 1 }}>{visual.emoji}</span>
-                    ) : (
-                      <span style={{ fontSize: '10px', backgroundColor: 'var(--ro-color-error-subtle)', color: 'var(--ro-color-error-text)', padding: '2px 4px', borderRadius: '4px' }}>
-                        Tükendi
-                      </span>
-                    )}
-                  </div>
+                  </span>
                 </button>
               );
             })}

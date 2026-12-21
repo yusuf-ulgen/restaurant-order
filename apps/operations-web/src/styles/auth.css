@@ -1,0 +1,172 @@
+/* ==========================================================================
+   Terminal etkinleştirme ve PIN kilidi.
+   ========================================================================== */
+
+.ops-lock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-5);
+}
+
+.ops-lock__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-2);
+}
+
+.ops-lock__terminal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ro-space-2);
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-semibold);
+  color: var(--ro-color-text-secondary);
+}
+
+.ops-lock__title {
+  margin: 0;
+  font-size: var(--ro-font-size-3xl);
+}
+
+.ops-lock__lead {
+  margin: 0;
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+}
+
+.ops-lock__foot {
+  padding-top: var(--ro-space-3);
+  border-top: 1px solid var(--ro-color-border);
+  text-align: center;
+}
+
+.ops-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ro-space-4);
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.ops-pin__title {
+  margin: 0;
+  font-size: var(--ro-font-size-lg);
+  text-align: center;
+}
+
+.ops-pin__lead {
+  margin: -8px 0 0;
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+  text-align: center;
+}
+
+/* Girilen hane göstergesi: boş hane çizgi, dolu hane kalın nokta. */
+.ops-pin__slots {
+  display: flex;
+  justify-content: center;
+  gap: var(--ro-space-3);
+}
+
+.ops-pin__slot {
+  display: grid;
+  place-items: end center;
+  width: 44px;
+  height: 52px;
+  padding-bottom: 10px;
+  border-bottom: 3px solid var(--ro-color-border-strong);
+  box-sizing: border-box;
+}
+
+.ops-pin__slot[data-filled='true'] {
+  border-bottom-color: var(--ro-color-primary);
+}
+
+.ops-pin__slot[data-filled='true']::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ro-color-text-primary);
+}
+
+.ops-pin__pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--ro-space-2);
+}
+
+.ops-pin__key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-md);
+  background: var(--ro-color-surface-subtle);
+  color: var(--ro-color-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ops-pin__key:hover:not(:disabled) {
+  border-color: var(--ro-color-border-strong);
+  background: var(--ro-color-surface-hover);
+}
+
+.ops-pin__key:focus-visible {
+  outline: 2px solid var(--ro-color-focus);
+  outline-offset: 2px;
+}
+
+.ops-pin__key:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ops-pin__key--digit {
+  font-family: var(--ro-font-display);
+  font-stretch: var(--ro-font-display-stretch, 78%);
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ops-pin__key--aux {
+  background: transparent;
+  border-color: transparent;
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-semibold);
+  color: var(--ro-color-text-secondary);
+}
+
+.ops-code-input {
+  font-family: var(--ro-font-mono) !important;
+  font-size: var(--ro-font-size-xl) !important;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Üst bilgi: kalabalık düğmeler küçük ekranda sarar */
+.ops-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ro-space-2);
+}
+
+.ops-header-actions .ops-ready-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: var(--ro-space-1);
+  padding: 0 6px;
+  border-radius: var(--ro-radius-full);
+  background: var(--ro-color-accent);
+  color: var(--ro-color-accent-text);
+  font-weight: var(--ro-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}

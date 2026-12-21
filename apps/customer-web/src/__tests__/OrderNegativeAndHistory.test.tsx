@@ -263,7 +263,7 @@ describe('Phase 8.4 Customer Order Negative Flows & History Tests', () => {
     );
 
     expect(screen.getByText('Sipariş Turu #1')).toBeDefined();
-    expect(screen.getByText('Durum: Mutfak Onayı Bekliyor (Submitted)')).toBeDefined();
+    expect(screen.getByText('Mutfak Onayı Bekliyor')).toBeDefined();
     expect(screen.getByText('1x Klasik Burger')).toBeDefined();
 
     // Technical GUID must NOT be displayed to customer

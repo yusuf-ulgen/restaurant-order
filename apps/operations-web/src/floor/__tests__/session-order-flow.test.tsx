@@ -231,9 +231,9 @@ describe('WAIT-02 floor plan view modes and filters', () => {
     expect(screen.getByText('Eşleşen Masa Bulunamadı')).toBeDefined();
     fireEvent.change(search, { target: { value: '' } });
 
-    fireEvent.change(screen.getByLabelText('Yemek Alanı Filtresi'), { target: { value: 'area-2' } });
+    fireEvent.click(screen.getByRole('radio', { name: /^Teras/ }));
     expect(screen.queryByRole('button', { name: /^B-1 - / })).toBeNull();
-    fireEvent.change(screen.getByLabelText('Yemek Alanı Filtresi'), { target: { value: 'all' } });
+    fireEvent.click(screen.getByRole('radio', { name: /^Tüm alanlar/ }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Kat Planı Görünümü' }));
     expect(screen.getByLabelText('Etkileşimli Kroki Kat Planı')).toBeDefined();

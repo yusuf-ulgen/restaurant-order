@@ -1,0 +1,394 @@
+/* ==========================================================================
+   Dijital menü: arama, kategori şeridi, liste satırları.
+   Telefonda iyi bir lokantanın basılı menüsü gibi: ad, kısa açıklama, sağda fiyat.
+   ========================================================================== */
+
+.cw-menu {
+  width: 100%;
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: var(--ro-space-4) var(--ro-space-4) var(--ro-space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-3);
+}
+
+/* Masa satırı: masa adı solda, garson çağırma sağda. */
+.cw-menu__table {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+}
+
+.cw-menu__table strong {
+  color: var(--ro-color-text-primary);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+/* Arama ve filtre */
+.cw-search {
+  display: flex;
+  gap: var(--ro-space-2);
+}
+
+.cw-search__field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.cw-search__icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ro-color-text-tertiary);
+  pointer-events: none;
+}
+
+.cw-search__field input {
+  min-height: 48px !important;
+  padding-left: 40px !important;
+  padding-right: 44px !important;
+}
+
+.cw-search__clear {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ro-color-text-secondary);
+  cursor: pointer;
+}
+
+.cw-search__filter {
+  min-height: 48px;
+  flex-shrink: 0;
+}
+
+.cw-search__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--ro-radius-full);
+  background: var(--ro-color-accent);
+  color: var(--ro-color-accent-text);
+  font-size: var(--ro-font-size-xs);
+  font-weight: var(--ro-font-weight-bold);
+}
+
+.cw-filter-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ro-space-2);
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+}
+
+/* Seçim çipi: kategori, diyet ve alerjen */
+.cw-chip-strip {
+  margin: 0 calc(-1 * var(--ro-space-4));
+  padding: var(--ro-space-1) var(--ro-space-4);
+}
+
+.cw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ro-space-2);
+  flex-shrink: 0;
+  min-height: var(--ro-touch-target-min);
+  padding: 0 var(--ro-space-4);
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-full);
+  background: var(--ro-color-surface);
+  color: var(--ro-color-text-primary);
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--ro-transition-fast), background-color var(--ro-transition-fast);
+}
+
+.cw-chip:hover {
+  border-color: var(--ro-color-border-strong);
+}
+
+.cw-chip__count {
+  font-family: var(--ro-font-display);
+  font-stretch: var(--ro-font-display-stretch);
+  font-weight: var(--ro-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--ro-color-text-tertiary);
+}
+
+.cw-chip[aria-selected='true'],
+.cw-chip[aria-pressed='true'] {
+  border-color: var(--ro-color-primary);
+  background: var(--ro-color-primary);
+  color: var(--ro-color-white);
+}
+
+.cw-chip[aria-selected='true'] .cw-chip__count {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.cw-chip--warn[aria-pressed='true'] {
+  border-color: var(--ro-color-warning);
+  background: var(--ro-color-warning-subtle);
+  color: var(--ro-color-warning-text);
+}
+
+.cw-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ro-space-2);
+}
+
+/* Ürün listesi: telefonda tek yüzeyde satırlar, geniş ekranda iki sütun. */
+.cw-menu-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--ro-color-surface);
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-lg);
+  overflow: hidden;
+}
+
+.cw-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: var(--ro-space-3);
+  align-items: start;
+  padding: var(--ro-space-4);
+  border-top: 1px solid var(--ro-color-border-subtle);
+  background: var(--ro-color-surface);
+  cursor: pointer;
+  text-align: left;
+}
+
+.cw-item:first-child {
+  border-top: 0;
+}
+
+.cw-item:hover {
+  background: var(--ro-color-surface-hover);
+}
+
+.cw-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.cw-item[data-warn='true'] {
+  box-shadow: inset 3px 0 0 var(--ro-color-warning);
+}
+
+.cw-item[data-available='false'] .cw-item__name,
+.cw-item[data-available='false'] .cw-item__price {
+  color: var(--ro-color-text-tertiary);
+}
+
+.cw-item[data-available='false'] .cw-tile {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+/* Fotoğrafsız ürün: soluk zemin üzerinde ürünün baş harfleri. */
+.cw-tile {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--ro-radius-md);
+  overflow: hidden;
+  color: var(--ro-color-text-primary);
+  font-family: var(--ro-font-display);
+  font-stretch: 62%;
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.cw-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cw-item__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-1);
+}
+
+.cw-item__name {
+  margin: 0;
+  font-family: var(--ro-font-sans);
+  font-stretch: 100%;
+  font-size: var(--ro-font-size-base);
+  font-weight: var(--ro-font-weight-semibold);
+  line-height: var(--ro-line-height-snug);
+  color: var(--ro-color-text-primary);
+}
+
+.cw-item__desc {
+  margin: 0;
+  font-size: var(--ro-font-size-sm);
+  line-height: var(--ro-line-height-snug);
+  color: var(--ro-color-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cw-item__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ro-space-1) var(--ro-space-2);
+  margin-top: 2px;
+  font-size: var(--ro-font-size-xs);
+  color: var(--ro-color-text-secondary);
+}
+
+.cw-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: var(--ro-radius-full);
+  background: var(--ro-color-surface-subtle);
+  border: 1px solid var(--ro-color-border-subtle);
+  color: var(--ro-color-text-secondary);
+  font-size: var(--ro-font-size-xs);
+  font-weight: var(--ro-font-weight-medium);
+}
+
+.cw-tag--warn {
+  background: var(--ro-color-warning-subtle);
+  border-color: var(--ro-color-warning-border);
+  color: var(--ro-color-warning-text);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.cw-tag--sold {
+  background: var(--ro-color-error-subtle);
+  border-color: var(--ro-color-error-border);
+  color: var(--ro-color-error-text);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.cw-spicy {
+  display: inline-flex;
+  color: var(--ro-color-error);
+}
+
+.cw-item__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--ro-space-1);
+}
+
+.cw-item__price {
+  font-size: var(--ro-font-size-xl);
+  color: var(--ro-color-text-primary);
+  white-space: nowrap;
+}
+
+.cw-item__from {
+  font-size: var(--ro-font-size-xs);
+  color: var(--ro-color-text-secondary);
+}
+
+.cw-item__add {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: var(--ro-space-1);
+  border-radius: var(--ro-radius-full);
+  border: 1px solid var(--ro-color-border);
+  color: var(--ro-color-primary);
+}
+
+@media (min-width: 720px) {
+  .cw-menu {
+    padding-left: var(--ro-space-8);
+    padding-right: var(--ro-space-8);
+  }
+
+  .cw-chip-strip {
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .cw-menu-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ro-space-3);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .cw-item,
+  .cw-item:first-child {
+    border: 1px solid var(--ro-color-border);
+    border-radius: var(--ro-radius-lg);
+  }
+
+  .cw-item {
+    grid-template-columns: 88px minmax(0, 1fr) auto;
+  }
+
+  .cw-item .cw-tile {
+    width: 88px;
+    height: 88px;
+    font-size: 40px;
+  }
+}
+
+/* Menü durumları */
+.cw-menu-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-10) var(--ro-space-4);
+  text-align: center;
+  background: var(--ro-color-surface);
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-lg);
+}
+
+.cw-menu-state--bare {
+  background: none;
+  border: 0;
+}
+
+.cw-menu-state h3 {
+  margin: 0;
+  font-size: var(--ro-font-size-2xl);
+}
+
+.cw-menu-state p {
+  max-width: 36ch;
+}

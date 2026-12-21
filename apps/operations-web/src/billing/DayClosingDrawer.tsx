@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Drawer, FormField, Input, Spinner } from '@restaurant-order/ui';
+import { Button, Drawer, FormField, Icon, Input, Spinner } from '@restaurant-order/ui';
 import { CloseDayRequest, DayClosingDto, DayClosingPreviewDto, DayReportDto, PAYMENT_METHOD_LABELS } from '@restaurant-order/contracts';
 import { billingErrorMessage, closeDay, fetchBranchStaff, fetchDayClosings, fetchDayPreview, StaffMember } from './api';
 import { formatMoney, parseMoney } from './money';
@@ -10,6 +10,9 @@ export interface DayClosingDrawerProps {
   onClose: () => void;
   branchId: string;
 }
+
+/** Raporda kalın gösterilen satırlar: gözün ilk arayacağı toplamlar. */
+const EMPHASIS = new Set(['Toplam satış', 'Kasa farkı']);
 
 const dateTime = (iso: string) => new Date(iso).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -42,12 +45,12 @@ const ReportTable: React.FC<{ report: DayReportDto; staffName: (id: string) => s
       : []),
   ];
   return (
-    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+    <table className="ops-report">
       <tbody>
         {rows.map(([label, value]) => (
-          <tr key={label} style={{ borderBottom: '1px solid var(--ro-color-border)' }}>
-            <th scope="row" style={{ textAlign: 'left', fontWeight: 400, padding: '4px 8px 4px 0', overflowWrap: 'anywhere' }}>{label}</th>
-            <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{value}</td>
+          <tr key={label} data-emphasis={EMPHASIS.has(label)}>
+            <th scope="row">{label}</th>
+            <td>{value}</td>
           </tr>
         ))}
       </tbody>
@@ -142,14 +145,23 @@ export const DayClosingDrawer: React.FC<DayClosingDrawerProps> = ({ isOpen, onCl
 
   return (
     <Drawer isOpen={isOpen} onClose={onClose} title="Gün Sonu">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        {error && <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>{error}</p>}
-        {!preview && !error && <Spinner size="md" />}
+      <div className="ops-stack">
+        {error && (
+          <div role="alert" className="ops-note ops-note--danger">
+            <Icon name="alert" size={18} />
+            <p className="ops-note__text">{error}</p>
+          </div>
+        )}
+        {!preview && !error && <div className="ops-loading" style={{ minHeight: '160px' }}><Spinner size="md" /></div>}
         {preview && report && (
-          <section aria-label="Kapanmamış dönem" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <h3 style={{ margin: 0 }}>{preview.periodStartUtc ? `${dateTime(preview.periodStartUtc)} sonrasındaki işlemler` : 'Kapanmamış işlemler'}</h3>
+          <section aria-label="Kapanmamış dönem" className="ops-section">
+            <h3 className="ops-section__title">{preview.periodStartUtc ? `${dateTime(preview.periodStartUtc)} sonrasındaki işlemler` : 'Kapanmamış işlemler'}</h3>
+            <div className="ops-bill__balance">
+              <span>Toplam satış</span>
+              <strong className="ro-figure">{formatMoney(report.totalSalesMinorUnits, report.currency)}</strong>
+            </div>
             {preview.openSessionCount > 0 && (
-              <p role="status" style={{ margin: 0, padding: '8px', backgroundColor: 'var(--ro-color-warning-subtle)' }}>
+              <p role="status" className="ops-note ops-note--warning">
                 {preview.openSessionCount} masa hâlâ açık. Bu masaların satışı, kapandıktan sonraki rapora girer.
               </p>
             )}
@@ -163,9 +175,9 @@ export const DayClosingDrawer: React.FC<DayClosingDrawerProps> = ({ isOpen, onCl
                   <Input inputMode="decimal" placeholder="0,00" value={counted} disabled={isConfirming} onChange={(e) => setCounted(e.target.value)} />
                 </FormField>
                 {pool > 0 && (
-                  <fieldset style={{ border: '1px solid var(--ro-color-border-strong)', borderRadius: '8px' }}>
+                  <fieldset className="ops-fieldset">
                     <legend>Bahşiş havuzu: çalışılan saat</legend>
-                    <p style={{ margin: '0 0 8px', fontSize: '0.85rem' }}>Boş bırakılanlar pay almaz. Hiç saat girilmezse havuz dağıtılmadan raporlanır.</p>
+                    <p className="ops-muted" style={{ margin: 0 }}>Boş bırakılanlar pay almaz. Hiç saat girilmezse havuz dağıtılmadan raporlanır.</p>
                     {staff.map((s) => (
                       <FormField key={s.userId} id={`hours-${s.userId}`} label={s.displayName || s.email}>
                         <Input inputMode="decimal" placeholder="Saat" value={hours[s.userId] ?? ''} disabled={isConfirming} onChange={(e) => setHours((h) => ({ ...h, [s.userId]: e.target.value }))} />
@@ -174,29 +186,34 @@ export const DayClosingDrawer: React.FC<DayClosingDrawerProps> = ({ isOpen, onCl
                   </fieldset>
                 )}
                 {isConfirming ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <p style={{ margin: 0 }}>Kapanan gün sonradan değiştirilemez. Devam edilsin mi?</p>
-                    <div style={{ display: 'flex', gap: '8px' }}>
+                  <div className="ops-approval">
+                    <p className="ops-message" style={{ display: 'flex', gap: 'var(--ro-space-2)', color: 'var(--ro-color-warning-text)' }}>
+                      <Icon name="alert" size={18} />
+                      Kapanan gün sonradan değiştirilemez. Devam edilsin mi?
+                    </p>
+                    <div className="ops-actions">
                       <Button variant="outline" disabled={isBusy} onClick={() => setIsConfirming(false)} style={{ minHeight: '48px' }}>Geri Dön</Button>
                       <Button variant="danger" loading={isBusy} disabled={isBusy} onClick={() => void handleClose()} style={{ minHeight: '48px', flex: 1 }}>Günü Kapat</Button>
                     </div>
                   </div>
                 ) : (
-                  <Button variant="primary" onClick={handleReview} style={{ minHeight: '48px' }}>Kontrol Et ve Kapat</Button>
+                  <Button variant="primary" size="lg" onClick={handleReview} style={{ minHeight: '52px' }}>Kontrol Et ve Kapat</Button>
                 )}
               </>
             ) : (
-              <p style={{ margin: 0 }}>Raporlanacak işlem yok.</p>
+              <p className="ops-empty-line">Raporlanacak işlem yok.</p>
             )}
           </section>
         )}
         {closings.length > 0 && (
-          <section aria-label="Geçmiş kapanışlar">
-            <h3>Geçmiş kapanışlar</h3>
+          <section aria-label="Geçmiş kapanışlar" className="ops-section ops-z-list">
+            <h3 className="ops-section__title">Geçmiş kapanışlar</h3>
             {closings.map((c) => (
-              <details key={c.id} style={{ borderTop: '1px solid var(--ro-color-border)', padding: '8px 0' }}>
-                <summary style={{ minHeight: '32px', cursor: 'pointer' }}>
-                  Z-{c.sequenceNumber} · {dateTime(c.closedAtUtc)} · {formatMoney(c.report.totalSalesMinorUnits, c.report.currency)}
+              <details key={c.id}>
+                <summary>
+                  <span className="ro-figure">Z-{c.sequenceNumber}</span>
+                  <span className="ops-muted">{dateTime(c.closedAtUtc)}</span>
+                  <span className="ops-z-list__total">{formatMoney(c.report.totalSalesMinorUnits, c.report.currency)}</span>
                 </summary>
                 <ReportTable report={c.report} staffName={staffName} />
               </details>

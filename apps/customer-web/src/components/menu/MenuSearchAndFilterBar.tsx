@@ -1,5 +1,5 @@
 import React from 'react';
-import { Input, Button, Badge } from '@restaurant-order/ui';
+import { Input, Button, Icon } from '@restaurant-order/ui';
 
 export interface MenuSearchAndFilterBarProps {
   searchQuery: string;
@@ -19,104 +19,51 @@ export const MenuSearchAndFilterBar: React.FC<MenuSearchAndFilterBarProps> = ({
   hasActiveFilters,
 }) => {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 'var(--ro-space-2)',
-        marginBottom: 'var(--ro-space-3)',
-      }}
-      data-testid="menu-search-and-filter-bar"
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 'var(--ro-space-2)',
-        }}
-      >
-        <div style={{ flex: 1, position: 'relative' }}>
+    <div className="cw-stack" style={{ gap: 'var(--ro-space-2)' }} data-testid="menu-search-and-filter-bar">
+      <div className="cw-search">
+        <div className="cw-search__field">
+          <Icon name="search" size={18} className="cw-search__icon" />
           <Input
             id="menu-search-input"
             type="search"
             aria-label="Menüde veya lezzetlerde ara"
-            placeholder="Menüde veya lezzetlerde ara..."
+            placeholder="Yemek veya içecek ara"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            style={{
-              minHeight: '44px',
-              paddingRight: searchQuery ? '36px' : 'var(--ro-space-3)',
-            }}
           />
           {searchQuery && (
             <button
               type="button"
+              className="cw-search__clear"
               aria-label="Aramayı temizle"
               onClick={() => onSearchChange('')}
-              style={{
-                position: 'absolute',
-                right: '8px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--ro-color-text-muted)',
-                cursor: 'pointer',
-                padding: 'var(--ro-space-1)',
-                minWidth: '28px',
-                minHeight: '28px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 'var(--ro-font-size-md)',
-              }}
             >
-              ×
+              <Icon name="close" size={18} />
             </button>
           )}
         </div>
 
         <Button
           type="button"
-          variant={activeFilterCount > 0 ? 'primary' : 'outline'}
+          variant="outline"
           size="md"
+          className="cw-search__filter cw-icon-btn"
           onClick={onOpenFilters}
           aria-label={
             activeFilterCount > 0
               ? `Filtreleri aç (${activeFilterCount} aktif)`
               : 'Filtreleri aç'
           }
-          style={{
-            minHeight: '44px',
-            flexShrink: 0,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 'var(--ro-space-2)',
-          }}
           data-testid="open-filters-btn"
         >
-          <span>Filtreler</span>
-          {activeFilterCount > 0 && (
-            <Badge variant="neutral" style={{ fontSize: '10px', padding: '1px 6px' }}>
-              {activeFilterCount}
-            </Badge>
-          )}
+          <Icon name="list" size={18} />
+          <span>Filtre</span>
+          {activeFilterCount > 0 && <span className="cw-search__count">{activeFilterCount}</span>}
         </Button>
       </div>
 
       {hasActiveFilters && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            fontSize: 'var(--ro-font-size-xs)',
-            color: 'var(--ro-color-text-muted)',
-            padding: 'var(--ro-space-1) var(--ro-space-2)',
-            backgroundColor: 'var(--ro-color-surface-hover)',
-            borderRadius: 'var(--ro-radius-md)',
-          }}
-        >
+        <div className="cw-filter-summary">
           <span>
             {activeFilterCount > 0
               ? `${activeFilterCount} filtre uygulandı`
@@ -124,19 +71,9 @@ export const MenuSearchAndFilterBar: React.FC<MenuSearchAndFilterBarProps> = ({
           </span>
           <button
             type="button"
+            className="cw-text-btn"
             onClick={onClearFilters}
             data-testid="clear-all-filters-btn"
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'var(--ro-color-primary)',
-              cursor: 'pointer',
-              fontWeight: 'var(--ro-font-weight-semibold)',
-              fontSize: 'var(--ro-font-size-xs)',
-              textDecoration: 'underline',
-              padding: 'var(--ro-space-1)',
-              minHeight: '36px',
-            }}
           >
             Filtreleri Temizle
           </button>

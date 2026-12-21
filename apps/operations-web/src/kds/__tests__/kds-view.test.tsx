@@ -107,7 +107,7 @@ describe('KDS-01/02 board', () => {
     renderKds({ active: [makeTicket()] });
     const card = await screen.findByRole('article', { name: 'Masa B-7, Tur 2' });
     const text = card.textContent ?? '';
-    for (const expected of ['2x Burger (Çift Köfte)', '+ Peynir: Kaşar', 'Not: Fıstık alerjisi', 'Izgara', 'QR', '✕ İptal', 'Sırada']) {
+    for (const expected of ['2x Burger (Çift Köfte)', '+ Peynir: Kaşar', 'Not: Fıstık alerjisi', 'Izgara', 'QR', 'İptal', 'Sırada']) {
       expect(text).toContain(expected);
     }
     expect(text).not.toContain('₺');
@@ -122,7 +122,8 @@ describe('KDS-01/02 board', () => {
     renderKds({ active: [makeTicket({ createdAtUtc: created })], serverTime: '2026-01-01T10:25:00Z' });
     const card = await screen.findByTestId('kds-ticket-ticket-1');
     expect(card.getAttribute('data-timer-level')).toBe('late');
-    expect(card.textContent).toContain('25 dk • Gecikti');
+    expect(card.textContent).toContain('25 dk');
+    expect(card.textContent).toContain('Gecikti');
   });
 
   it('walks a ticket from acknowledge to item-ready, item recall and completion', async () => {
@@ -371,7 +372,7 @@ describe('Waiter delivery of ready items', () => {
       }
       return undefined;
     });
-    await waitFor(() => expect(screen.getByTestId('operations-calls-drawer-toggle').textContent).toContain('🍽️ 1'));
+    await waitFor(() => expect(screen.getByTestId('operations-calls-drawer-toggle').textContent).toContain('1 hazır'));
     fireEvent.click(screen.getByTestId('operations-calls-drawer-toggle'));
     fireEvent.click(await screen.findByRole('button', { name: /Hazır Ürünler/ }));
     await screen.findByTestId('ready-item-card-item-1');

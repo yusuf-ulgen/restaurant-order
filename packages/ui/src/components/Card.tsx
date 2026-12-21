@@ -15,14 +15,14 @@ export const Card: React.FC<CardProps> = ({
     none: '0',
     sm: '12px',
     md: '20px',
-    lg: '32px',
+    lg: '28px',
   };
 
   const cardStyle: React.CSSProperties = {
     backgroundColor: 'var(--ro-color-surface)',
     borderRadius: 'var(--ro-radius-lg)',
     border: '1px solid var(--ro-color-border)',
-    boxShadow: 'var(--ro-shadow-md)',
+    boxShadow: 'var(--ro-shadow-xs)',
     padding: paddingStyles[padding],
     ...style,
   };

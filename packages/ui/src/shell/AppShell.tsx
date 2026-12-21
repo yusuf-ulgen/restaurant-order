@@ -67,8 +67,6 @@ export const AppShell: React.FC<AppShellProps> = ({
         display: 'flex',
         minHeight: '100dvh',
         backgroundColor: 'var(--ro-color-bg)',
-        backgroundImage: 'var(--ro-pattern-page)',
-        backgroundSize: '360px',
         color: 'var(--ro-color-text-primary)',
         width: '100%',
         maxWidth: '100vw',
@@ -119,7 +117,6 @@ export const AppShell: React.FC<AppShellProps> = ({
             onMobileMenuToggle={() => setIsMobileMenuOpen((prev) => !prev)}
           />
         ) : null}
-        {variant === 'customer' && <div className="ro-awning-strip" aria-hidden="true"><div className="ro-awning" /></div>}
 
         {/* Main Body */}
         <main

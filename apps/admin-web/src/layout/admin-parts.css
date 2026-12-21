@@ -1,0 +1,205 @@
+/* Yönetim paneli: göstergeler, sekmeler, Z raporu ve küçük parçalar */
+
+/* --- Göstergeler: büyük dar kesimli rakam --------------------------------- */
+.adm-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--ro-space-3);
+}
+
+.adm-kpi {
+  padding: var(--ro-space-5) var(--ro-space-5) var(--ro-space-4) var(--ro-space-6);
+  border-radius: var(--ro-radius-lg);
+  min-width: 0;
+}
+
+.adm-kpi__label {
+  margin: 0;
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-medium);
+  color: var(--ro-color-text-secondary);
+}
+
+.adm-kpi__value {
+  display: block;
+  margin-top: var(--ro-space-3);
+  font-size: clamp(2.25rem, 3.6vw, 3rem);
+  color: var(--ro-color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.adm-kpi__note {
+  margin: var(--ro-space-2) 0 0;
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+}
+
+.adm-kpi--lead .adm-kpi__value {
+  font-size: clamp(2.75rem, 5vw, 4.25rem);
+}
+
+/* Öne çıkan gösterge yalnızca yeterli genişlikte iki sütun kaplar. */
+@media (min-width: 1024px) {
+  .adm-kpi--lead {
+    grid-column: span 2;
+  }
+}
+
+/* --- Dönem seçici gibi bölümlü düğme grubu --------------------------------- */
+.adm-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  background: var(--ro-color-bg-subtle);
+  border-radius: var(--ro-radius-md);
+}
+
+.adm-segmented > button {
+  min-height: 38px;
+  padding: 0 var(--ro-space-4);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ro-color-text-secondary);
+  font: inherit;
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-medium);
+  cursor: pointer;
+}
+
+.adm-segmented > button[aria-pressed='true'],
+.adm-segmented > button[aria-selected='true'] {
+  background: var(--ro-color-surface);
+  color: var(--ro-color-text-primary);
+  box-shadow: var(--ro-shadow-sm);
+}
+
+.adm-segmented > button:focus-visible {
+  outline: 2px solid var(--ro-color-focus);
+  outline-offset: 1px;
+}
+
+/* --- Sekmeler: alt çizgili ------------------------------------------------- */
+.adm-tabs {
+  display: flex;
+  gap: var(--ro-space-6);
+  border-bottom: 1px solid var(--ro-color-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.adm-tabs > button {
+  min-height: var(--ro-touch-target-min);
+  padding: 0 2px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ro-color-text-secondary);
+  font: inherit;
+  font-weight: var(--ro-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.adm-tabs > button[aria-selected='true'] {
+  color: var(--ro-color-text-primary);
+  border-bottom-color: var(--ro-color-primary);
+}
+
+.adm-tabs > button:focus-visible {
+  outline: 2px solid var(--ro-color-focus);
+  outline-offset: 2px;
+}
+
+/* Z raporu satırları */
+.adm-details {
+  border-bottom: 1px solid var(--ro-color-border-subtle);
+}
+
+.adm-details:last-child {
+  border-bottom: 0;
+}
+
+.adm-details > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ro-space-2) var(--ro-space-5);
+  min-height: var(--ro-touch-target-min);
+  padding: var(--ro-space-3) var(--ro-space-5);
+  cursor: pointer;
+  list-style: none;
+}
+
+.adm-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.adm-details > summary:hover {
+  background: var(--ro-color-surface-hover);
+}
+
+.adm-details[open] > summary {
+  border-bottom: 1px solid var(--ro-color-border-subtle);
+}
+
+.adm-details > div {
+  padding: var(--ro-space-2) var(--ro-space-5) var(--ro-space-4);
+}
+
+/* Personel satırındaki baş harf */
+.adm-staff-initial {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--ro-radius-full);
+  background: var(--ro-color-primary-subtle);
+  color: var(--ro-color-primary);
+  font-size: var(--ro-font-size-xl);
+}
+
+/* Alt sayfadaki formlar: alanlar arası düzenli boşluk */
+.adm-sheet-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-1);
+}
+
+.adm-sheet-form > button[type='submit'] {
+  margin-top: var(--ro-space-3);
+}
+
+.adm-sheet-form > .adm-note {
+  margin-bottom: var(--ro-space-2);
+}
+
+.adm-sheet-form > .adm-muted {
+  margin-bottom: var(--ro-space-3);
+}
+
+/* Kontrol paneli: saatlik grafik geniş, en çok satanlar dar sütunda */
+.adm-dash-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ro-space-4);
+}
+
+@media (min-width: 1080px) {
+  .adm-dash-panels {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.adm-report-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ro-space-4);
+}
+

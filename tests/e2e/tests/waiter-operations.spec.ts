@@ -41,7 +41,7 @@ test.describe('Waiter & Operations Realtime & Flow E2E (Phase 10 Parts 1-4)', ()
 
     // Kimliği doğrulanmış operasyon kabuğu ve terminal adı.
     await expect(page.getByRole('heading', { name: 'Garson & Operasyon' })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText('Şube: Garson POS E2E')).toBeVisible();
+    await expect(page.getByText('Garson POS E2E, vardiya açık')).toBeVisible();
     await expect(tableCard(page, scenario.tableNumber)).toBeVisible({ timeout: 15000 });
 
     // "Kilitle" anında PIN ekranına döner ve korunan içerik ekrandan kalkar.
@@ -172,7 +172,7 @@ test.describe('Waiter & Operations Realtime & Flow E2E (Phase 10 Parts 1-4)', ()
 
     // Oturum detayı siparişi ve toplamı gösterir; masa "Sipariş Hazırlanıyor" olur.
     await expect(drawer.getByText('Tur #1')).toBeVisible({ timeout: 10000 });
-    await expect(drawer.getByText('Sipariş Toplamı')).toBeVisible();
+    await expect(drawer.getByRole('region', { name: 'Sipariş Toplamı' })).toContainText('Sipariş toplamı');
     await expect(tableCard(page, scenario.tableNumber)).toHaveAccessibleName(/Durum: Sipariş Hazırlanıyor/, {
       timeout: 10000,
     });

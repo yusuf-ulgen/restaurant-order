@@ -165,7 +165,7 @@ describe('ItemCustomizationSheet Component Tests', () => {
 
     expect(screen.getAllByText('Gurme Burger').length).toBeGreaterThan(0);
     expect(screen.getByText(/150g dinlendirilmiş dana eti/i)).toBeDefined();
-    expect(screen.getByText('⚠️ Süt / Laktoz içerir')).toBeDefined();
+    expect(screen.getByText('Süt / Laktoz içerir')).toBeDefined();
     expect(screen.getByText('Gluten')).toBeDefined();
     expect(screen.getByText('Helal')).toBeDefined();
   });

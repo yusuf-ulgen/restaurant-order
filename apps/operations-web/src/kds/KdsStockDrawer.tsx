@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Badge, Button, Drawer, EmptyState, Input } from '@restaurant-order/ui';
+import { Badge, Button, Drawer, EmptyState, Icon, Input } from '@restaurant-order/ui';
 import { KdsQueue, KdsStockItemDto } from '@restaurant-order/contracts';
 import { ApiError } from '../floor/api';
 import { fetchStockItems, toggleStock } from './api';
@@ -61,26 +61,31 @@ export const KdsStockDrawer: React.FC<KdsStockDrawerProps> = ({ isOpen, onClose,
 
   return (
     <Drawer isOpen={isOpen} onClose={onClose} title="Stok Durumu (86)">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-        <Input type="search" aria-label="Ürün ara" placeholder="Ürün ara..." value={search} onChange={(e) => setSearch(e.target.value)} />
-        {error && <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>{error}</p>}
-        {visible?.length === 0 && (
-          <EmptyState title="Ürün Bulunamadı" description="Bu istasyona atanmış ve aramaya uyan ürün yok." />
+      <div className="ops-stack">
+        <div className="ops-search">
+          <Icon name="search" size={18} />
+          <Input type="search" aria-label="Ürün ara" placeholder="Ürün adı" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        {error && (
+          <div role="alert" className="ops-note ops-note--danger">
+            <Icon name="alert" size={18} />
+            <p className="ops-note__text">{error}</p>
+          </div>
         )}
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        {visible?.length === 0 && (
+          <EmptyState title="Ürün Bulunamadı" description="Bu istasyona atanmış ve aramaya uyan ürün yok. Aramayı kısaltmayı deneyin." />
+        )}
+        <ul className="kds-list">
           {visible?.map((item) => (
-            <li
-              key={item.menuItemId}
-              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '8px 0', borderBottom: '1px solid var(--ro-color-border)' }}
-            >
+            <li key={item.menuItemId} className="kds-stock-row" data-available={item.isAvailable}>
               <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                <strong>{item.itemName}</strong>
-                <div style={{ fontSize: '0.8rem', color: 'var(--ro-color-text-muted)' }}>{item.categoryName}</div>
+                <span className="kds-stock-row__name">{item.itemName}</span>
+                <span className="kds-stock-row__cat">{item.categoryName}</span>
                 <Badge variant={item.isAvailable ? 'success' : 'danger'}>{item.isAvailable ? 'Satışta' : 'Tükendi'}</Badge>
               </div>
               {canUpdate && (
                 <Button
-                  variant={item.isAvailable ? 'danger' : 'outline'}
+                  variant={item.isAvailable ? 'outline' : 'primary'}
                   loading={busyId === item.menuItemId}
                   disabled={busyId !== null}
                   aria-label={`${item.itemName}: ${item.isAvailable ? 'Tükendi işaretle' : 'Satışa aç'}`}

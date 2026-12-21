@@ -14,10 +14,13 @@ export const Badge: React.FC<BadgeProps> = ({
   const baseStyle: React.CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
-    padding: 'var(--ro-space-1) var(--ro-space-2)',
+    gap: '6px',
+    padding: '3px 9px',
     borderRadius: 'var(--ro-radius-full)',
     fontSize: 'var(--ro-font-size-xs)',
     fontWeight: 'var(--ro-font-weight-semibold)',
+    lineHeight: 1.4,
+    whiteSpace: 'nowrap',
     fontFamily: 'var(--ro-font-sans)',
   };
 
@@ -28,19 +31,20 @@ export const Badge: React.FC<BadgeProps> = ({
     },
     success: {
       backgroundColor: 'var(--ro-color-success-subtle)',
-      color: 'var(--ro-color-success)',
+      color: 'var(--ro-color-success-text)',
     },
     warning: {
       backgroundColor: 'var(--ro-color-warning-subtle)',
-      color: 'var(--ro-color-warning)',
+      color: 'var(--ro-color-warning-text)',
     },
     danger: {
       backgroundColor: 'var(--ro-color-error-subtle)',
-      color: 'var(--ro-color-danger)',
+      color: 'var(--ro-color-error-text)',
     },
     neutral: {
-      backgroundColor: 'var(--ro-color-border-subtle)',
-      color: 'var(--ro-color-text-muted)',
+      backgroundColor: 'var(--ro-color-surface-hover)',
+      color: 'var(--ro-color-text-secondary)',
+      boxShadow: 'inset 0 0 0 1px var(--ro-color-border-subtle)',
     },
   };
 

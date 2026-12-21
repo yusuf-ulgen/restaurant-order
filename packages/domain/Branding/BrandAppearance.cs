@@ -10,12 +10,12 @@ namespace RestaurantOrder.Domain.Branding;
 /// </summary>
 public class BrandAppearance
 {
-    public static readonly ColorHex DefaultPrimaryColor = new("#c2410c");
-    public static readonly ColorHex DefaultPrimaryHoverColor = new("#9a3412");
-    public static readonly ColorHex DefaultSecondaryColor = new("#2f6b4a");
-    public static readonly ColorHex DefaultAccentColor = new("#f2a71b");
+    public static readonly ColorHex DefaultPrimaryColor = new("#5b2453");
+    public static readonly ColorHex DefaultPrimaryHoverColor = new("#451a3f");
+    public static readonly ColorHex DefaultSecondaryColor = new("#4d6a2c");
+    public static readonly ColorHex DefaultAccentColor = new("#e9a400");
     public static readonly ColorHex DefaultSurfaceColor = new("#ffffff");
-    public static readonly ColorHex DefaultBackgroundColor = new("#fdeee0");
+    public static readonly ColorHex DefaultBackgroundColor = new("#ecede8");
 
     public BrandAppearanceId Id { get; private set; }
     public TenantId TenantId { get; private set; }

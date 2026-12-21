@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, EmptyState, PageHeader, Spinner, ConfirmationDialog } from '@restaurant-order/ui';
+import { Button, Icon, Spinner, ConfirmationDialog } from '@restaurant-order/ui';
+import { EmptyBlock, Note, PageHead } from '../layout/AdminPage';
 import type { CategoryContract, MenuContract, MenuItemContract, ModifierGroupContract } from '@restaurant-order/contracts';
 import { useAuth } from '../auth/AuthContext';
 import { useAdminConfig } from '../config/AdminConfigContext';
@@ -152,26 +153,31 @@ export const MenuCatalogView: React.FC = () => {
         ? `Bu işlem için yetkiniz yok. Sunucu erişimi reddetti. ${error.message}`
         : error?.message ?? '';
 
-  if (!permissions.canView) return <div className="catalog-page"><PageHeader title="Menü kataloğu" /><p role="alert">Menü kataloğunu görüntüleme izniniz yok.</p></div>;
-  if (!branchAllowed) return <div className="catalog-page"><PageHeader title="Menü kataloğu" /><p role="alert">Şube yöneticileri yalnızca atanmış şubelerinin kataloğunu yönetebilir.</p></div>;
-  if (!selectedBranchId) return <div className="catalog-page"><PageHeader title="Menü kataloğu" /><EmptyState title="Şube seçin" description="Katalog yönetimi için bir şube seçilmelidir." /></div>;
+  if (!permissions.canView) return <div className="catalog-page"><PageHead title="Menü kataloğu" /><Note tone="error" role="alert" icon="lock">Menü kataloğunu görüntüleme izniniz yok.</Note></div>;
+  if (!branchAllowed) return <div className="catalog-page"><PageHead title="Menü kataloğu" /><Note tone="error" role="alert" icon="lock">Şube yöneticileri yalnızca atanmış şubelerinin kataloğunu yönetebilir.</Note></div>;
+  if (!selectedBranchId) return <div className="catalog-page"><PageHead title="Menü kataloğu" /><EmptyBlock title="Şube seçin" description="Katalog yönetimi için üst bilgideki şube seçiciden bir şube seçin." /></div>;
 
   return <div className="catalog-page" data-testid="menu-catalog-view">
-    <PageHeader title="Menü kataloğu" subtitle={`${selectedBranch?.name ?? 'Seçili şube'} için menü, kategori ve ürün yönetimi`} headingLevel={2} />
+    <PageHead
+      title="Menü kataloğu"
+      description={`${selectedBranch?.name ?? 'Seçili şube'} için menüler, kategoriler, ürünler ve fiyatlar. Değişiklikler kaydedildiği anda sunucuya yazılır.`}
+      actions={selectedMenu && !isLoading && <>
+        <span className="catalog-toolbar__hint" aria-live="polite">{isMutating ? 'Kaydediliyor…' : 'Değişiklikler sunucuya kaydedilir.'}</span>
+        <Button size="md" variant="outline" onClick={() => setPreviewOpen(true)}><Icon name="phone" size={18} /> Önizle</Button>
+      </>}
+    />
     {error && <div className="catalog-message catalog-error" role="alert">
-      <p>{errorText}</p><div className="catalog-actions"><Button size="md" variant="outline" onClick={() => void loadCatalog(selectedMenuRef.current)}>Güncel veriyi yükle</Button>
-        {error.status !== 403 && <Button size="md" variant="outline" onClick={() => void loadCatalog(selectedMenuRef.current)}>Tekrar dene</Button>}</div>
+      <p>{errorText}</p><div className="catalog-actions"><Button size="sm" variant="outline" onClick={() => void loadCatalog(selectedMenuRef.current)}><Icon name="refresh" size={16} /> Güncel veriyi yükle</Button>
+        {error.status !== 403 && <Button size="sm" variant="ghost" onClick={() => void loadCatalog(selectedMenuRef.current)}>Tekrar dene</Button>}</div>
     </div>}
     {success && <p role="status" className="catalog-message catalog-success">{success}</p>}
-    {isLoading ? <div role="status" className="catalog-panel"><Spinner label="Menü kataloğu yükleniyor…" /></div> : <div className="catalog-list">
+    {isLoading ? <div role="status" style={{ padding: 'var(--ro-space-10) 0', display: 'flex', justifyContent: 'center' }}><Spinner label="Menü kataloğu yükleniyor…" /></div> : <div className="catalog-list" style={{ gap: 'var(--ro-space-5)' }}>
       <MenuSelector menus={menus} selectedMenuId={selectedMenuId} canManage={permissions.canManage && !isMutating}
         onSelect={(id) => { selectedMenuRef.current = id; setSelectedMenuId(id); void loadCatalog(id); }}
         onCreate={async (data) => { const created = await mutate(() => catalogApi.createMenu(selectedBranchId, data), 'Menü oluşturuldu.'); selectedMenuRef.current = created.id; await loadCatalog(created.id); }}
         onEdit={async (menu, data) => { await mutate(() => catalogApi.updateMenu(selectedBranchId, menu, data), 'Menü güncellendi.'); }}
         onStatusChange={(menu, action) => setPendingMenu({ menu, action })} />
       {selectedMenu && <>
-        <div className="catalog-toolbar"><Button size="md" variant="outline" onClick={() => setPreviewOpen(true)}>Önizle</Button>
-          <span>{isMutating ? 'Kaydediliyor…' : 'Değişiklikler sunucuya kaydedilir.'}</span></div>
         <div className="catalog-grid">
           <section className="catalog-panel">
             <CategoryList categories={categories} selectedCategoryId={selectedCategoryId} canManage={permissions.canManage && !isMutating}
@@ -188,7 +194,7 @@ export const MenuCatalogView: React.FC = () => {
           </section>
         </div>
       </>}
-      {!selectedMenu && !isLoading && <div className="catalog-panel"><EmptyState title="Henüz menü yok" description="Bu şube için ilk menüyü oluşturarak başlayın." /></div>}
+      {!selectedMenu && !isLoading && <EmptyBlock title="Henüz menü yok" description="Bu şube için ilk menüyü yukarıdaki “Menü ekle” ile oluşturun; ardından kategori ve ürün ekleyin." />}
     </div>}
     <CategoryEditorSheet isOpen={categorySheet} category={editingCategory} categories={categories} onClose={() => setCategorySheet(false)}
       onSave={async (data, category) => { await mutate(() => catalogApi.saveCategory(selectedBranchId, selectedMenuId, data, category), 'Kategori kaydedildi.'); }} />

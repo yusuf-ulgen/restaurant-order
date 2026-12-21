@@ -18,30 +18,31 @@
   --ro-color-neutral-950: #09090b;
 
   /* ==========================================================================
-     2. Surface, Background & Border Colors
+     2. Zemin, yüzey ve kenarlık — "Mermer tezgâh"
+     Sayfa zemini serin mermer grisidir; okunan her şey beyaz yüzeyde durur.
      ========================================================================== */
-  --ro-color-bg: #fff0d9;
-  --ro-color-bg-subtle: #fbe5c6;
-  --ro-color-bg-inverse: #2e1710;
+  --ro-color-bg: #ecede8;
+  --ro-color-bg-subtle: #e3e5de;
+  --ro-color-bg-inverse: #241a24;
 
   --ro-color-surface: var(--ro-color-white);
-  --ro-color-surface-hover: #fdecd2;
-  --ro-color-surface-subtle: #fff8ec;
+  --ro-color-surface-hover: #f3f4ef;
+  --ro-color-surface-subtle: #f6f7f3;
   --ro-color-surface-elevated: var(--ro-color-white);
 
-  --ro-color-border: #efd3ac;
-  --ro-color-border-subtle: #fbe9cf;
-  --ro-color-border-strong: #d9ae78;
+  --ro-color-border: #d8dbd2;
+  --ro-color-border-subtle: #e6e8e1;
+  --ro-color-border-strong: #b3b8ab;
 
   --ro-color-focus: var(--ro-color-primary);
   --ro-color-focus-ring: var(--ro-color-primary);
 
   /* ==========================================================================
-     3. Typography Colors
+     3. Metin renkleri
      ========================================================================== */
-  --ro-color-text-primary: #2e1710;
-  --ro-color-text-secondary: #6d4636;
-  --ro-color-text-tertiary: #a07a66;
+  --ro-color-text-primary: #211b22;
+  --ro-color-text-secondary: #514b54;
+  --ro-color-text-tertiary: #78727b;
   --ro-color-text-inverse: var(--ro-color-white);
 
   /* Backward compatibility aliases */
@@ -49,66 +50,66 @@
   --ro-color-text-muted: var(--ro-color-text-secondary);
 
   /* ==========================================================================
-     4. Semantic Status Colors (Subtle, purposeful, non-decorative)
+     4. Durum renkleri: yalnızca anlam taşır, süs için kullanılmaz
      ========================================================================== */
-  /* Success: tickets ready, paid bills, active sessions */
-  --ro-color-success: #15803d;
-  --ro-color-success-hover: #166534;
-  --ro-color-success-subtle: #f0fdf4;
-  --ro-color-success-border: #bbf7d0;
-  --ro-color-success-text: #166534;
+  --ro-color-success: #2d7a46;
+  --ro-color-success-hover: #22603a;
+  --ro-color-success-subtle: #e7f3ea;
+  --ro-color-success-border: #b5d9bf;
+  --ro-color-success-text: #1f5a33;
 
-  /* Error / Danger: overdue tickets, failed payments, voids */
-  --ro-color-error: #dc2626;
-  --ro-color-error-hover: #b91c1c;
-  --ro-color-error-subtle: #fef2f2;
-  --ro-color-error-border: #fecaca;
-  --ro-color-error-text: #991b1b;
+  --ro-color-error: #c2362b;
+  --ro-color-error-hover: #9f2a21;
+  --ro-color-error-subtle: #fbebe9;
+  --ro-color-error-border: #f0bdb7;
+  --ro-color-error-text: #8f241c;
   --ro-color-danger: var(--ro-color-error);
   --ro-color-danger-hover: var(--ro-color-error-hover);
 
-  /* Warning: approaching latency, service calls, stockout alerts */
-  --ro-color-warning: #b45309;
-  --ro-color-warning-hover: #92400e;
-  --ro-color-warning-subtle: #fffbeb;
-  --ro-color-warning-border: #fde68a;
-  --ro-color-warning-text: #92400e;
+  --ro-color-warning: #a35f00;
+  --ro-color-warning-hover: #844d00;
+  --ro-color-warning-subtle: #fdf2dc;
+  --ro-color-warning-border: #f2d08f;
+  --ro-color-warning-text: #7a4700;
 
-  /* Info: informational notes, shift info, table counts */
-  --ro-color-info: #2563eb;
-  --ro-color-info-hover: #1d4ed8;
-  --ro-color-info-subtle: #eff6ff;
-  --ro-color-info-border: #bfdbfe;
-  --ro-color-info-text: #1e40af;
+  --ro-color-info: #2f5f86;
+  --ro-color-info-hover: #244b6b;
+  --ro-color-info-subtle: #e8f0f6;
+  --ro-color-info-border: #bcd0e0;
+  --ro-color-info-text: #234a69;
 
   /* ==========================================================================
-     5. Brand & Tenant-Extensible Primary / Secondary Tokens
+     5. Marka: patlıcan (ana), zeytin (ikincil), safran (dikkat)
+     İşletme teması --ro-color-primary değerini değiştirebilir.
      ========================================================================== */
-  --ro-color-primary: #c2410c;
-  --ro-color-primary-hover: #9a3412;
-  --ro-color-primary-subtle: #ffe3cf;
-  --ro-color-secondary: #2f6b4a;
-  --ro-color-secondary-hover: #245439;
-  --ro-color-accent: #f2a71b;
+  --ro-color-primary: #5b2453;
+  --ro-color-primary-hover: #451a3f;
+  --ro-color-primary-subtle: #f2e7ef;
+  --ro-color-secondary: #4d6a2c;
+  --ro-color-secondary-hover: #3c5322;
+  --ro-color-accent: #e9a400;
+  --ro-color-accent-text: #2b1c00;
 
-  /* Dolgun renkli yüzeyler: üst bilgi, kenar çubuğu, giriş ekranı ve tente.
+  /* Koyu yüzeyler: üst bilgi, kenar çubuğu, giriş ekranının sol paneli.
      Her uygulama kendi rengini index.css içinde verir; işletme teması bunları değiştirmez. */
-  --ro-color-chrome: #b8321a;
-  --ro-color-chrome-text: #fff6e6;
-  --ro-color-chrome-accent: #ffd166;
-  --ro-color-chrome-accent-text: #3b1408;
-  --ro-color-awning: #d8432b;
-  --ro-color-awning-alt: #fff8ec;
-  --ro-color-gingham: rgba(216, 67, 43, 0.5);
+  --ro-color-chrome: #35142f;
+  --ro-color-chrome-text: #f7f1f5;
+  --ro-color-chrome-accent: #f0b429;
+  --ro-color-chrome-accent-text: #2b1c00;
+  /* Eski desen değişkenleri: yeni tasarımda desen yok. */
+  --ro-color-awning: var(--ro-color-chrome);
+  --ro-color-awning-alt: var(--ro-color-surface);
+  --ro-color-gingham: transparent;
   --ro-stat-color: var(--ro-color-primary);
-  --ro-pattern-page: url('./assets/food-pattern.svg');
-  --ro-pattern-chrome: url('./assets/food-pattern-light.svg');
+  --ro-pattern-page: none;
+  --ro-pattern-chrome: none;
 
   /* ==========================================================================
-     6. Typography Scale & Font Weights
+     6. Yazı: tek aile (Instrument Sans). Başlık ve rakamlar dar kesimde.
      ========================================================================== */
-  --ro-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --ro-font-display: "Bricolage Grotesque Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ro-font-sans: "Instrument Sans Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ro-font-display: "Instrument Sans Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ro-font-display-stretch: 78%;
   --ro-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --ro-font-size-xs: 0.75rem;    /* 12px */
@@ -153,21 +154,21 @@
   --ro-radius-none: 0px;
   --ro-radius-xs: 2px;
   --ro-radius-sm: 4px;
-  --ro-radius-md: 8px;
-  --ro-radius-lg: 12px;
-  --ro-radius-xl: 16px;
-  --ro-radius-2xl: 24px;
+  --ro-radius-md: 10px;
+  --ro-radius-lg: 14px;
+  --ro-radius-xl: 20px;
+  --ro-radius-2xl: 28px;
   --ro-radius-full: 9999px;
 
   /* ==========================================================================
-     9. Elevation & Shadow System (Subtle, warm-toned)
+     9. Elevation & Shadow System (düz, yalnızca katman ayırmak için)
      ========================================================================== */
   --ro-shadow-none: none;
-  --ro-shadow-xs: 0 1px 2px rgba(74, 32, 12, 0.08);
-  --ro-shadow-sm: 0 1px 3px rgba(74, 32, 12, 0.12), 0 1px 2px rgba(74, 32, 12, 0.08);
-  --ro-shadow-md: 0 4px 6px -1px rgba(74, 32, 12, 0.13), 0 2px 4px -2px rgba(74, 32, 12, 0.09);
-  --ro-shadow-lg: 0 10px 15px -3px rgba(74, 32, 12, 0.08), 0 4px 6px -4px rgba(74, 32, 12, 0.08);
-  --ro-shadow-xl: 0 20px 25px -5px rgba(74, 32, 12, 0.08), 0 8px 10px -6px rgba(74, 32, 12, 0.08);
+  --ro-shadow-xs: 0 1px 0 rgba(33, 27, 34, 0.05);
+  --ro-shadow-sm: 0 1px 2px rgba(33, 27, 34, 0.07);
+  --ro-shadow-md: 0 1px 2px rgba(33, 27, 34, 0.06), 0 2px 6px -2px rgba(33, 27, 34, 0.08);
+  --ro-shadow-lg: 0 12px 28px -12px rgba(33, 27, 34, 0.28);
+  --ro-shadow-xl: 0 24px 48px -20px rgba(33, 27, 34, 0.4);
 
   /* ==========================================================================
      10. Z-Index Layers

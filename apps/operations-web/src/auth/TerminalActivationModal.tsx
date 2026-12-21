@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, FormField, Input, Button } from '@restaurant-order/ui';
+import { Modal, FormField, Input, Button, Icon } from '@restaurant-order/ui';
 import { useTerminal } from './TerminalContext';
 
 interface TerminalActivationModalProps {
@@ -34,22 +34,13 @@ export const TerminalActivationModal: React.FC<TerminalActivationModalProps> = (
       size="sm"
     >
       {error && (
-        <div
-          role="alert"
-          style={{
-            padding: '0.75rem',
-            marginBottom: '1rem',
-            backgroundColor: 'var(--ro-color-error-subtle)',
-            color: 'var(--ro-color-error-text)',
-            borderRadius: '0.375rem',
-            fontSize: '0.875rem',
-          }}
-        >
-          {error}
+        <div role="alert" className="ops-note ops-note--danger" style={{ marginBottom: 'var(--ro-space-4)' }}>
+          <Icon name="alert" size={18} />
+          <p className="ops-note__text">{error}</p>
         </div>
       )}
 
-      <form onSubmit={handleActivate} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <form onSubmit={handleActivate} className="ops-stack">
         <FormField id="terminal-activation-code" label="Aktivasyon Kodu" required>
           <Input
             type="text"
@@ -59,7 +50,8 @@ export const TerminalActivationModal: React.FC<TerminalActivationModalProps> = (
             required
             autoFocus
             maxLength={12}
-            style={{ textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 600 }}
+            autoComplete="off"
+            className="ops-code-input"
           />
         </FormField>
 
@@ -68,12 +60,12 @@ export const TerminalActivationModal: React.FC<TerminalActivationModalProps> = (
             type="text"
             value={terminalName}
             onChange={(e) => setTerminalName(e.target.value)}
-            placeholder="Örn: Garson İstasyonu 1, Bar POS"
+            placeholder="Örn: Garson istasyonu 1, Bar kasası"
             required
           />
         </FormField>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.5rem' }}>
+        <div className="ops-actions ops-actions--end">
           <Button type="button" variant="outline" size="md" onClick={onClose} disabled={isLoading}>
             İptal
           </Button>
@@ -83,7 +75,7 @@ export const TerminalActivationModal: React.FC<TerminalActivationModalProps> = (
             size="md"
             disabled={isLoading || !enrollmentCode || !terminalName}
           >
-            {isLoading ? 'Aktivasyon Yapılıyor...' : 'Terminali Aktifleştir'}
+            {isLoading ? 'Aktifleştiriliyor…' : 'Terminali Aktifleştir'}
           </Button>
         </div>
       </form>

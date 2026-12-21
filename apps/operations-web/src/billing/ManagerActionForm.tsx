@@ -64,10 +64,10 @@ export const ManagerActionForm: React.FC<ManagerActionFormProps> = (props) => {
     <form
       onSubmit={(e) => void handleSubmit(e)}
       aria-label={payment ? 'İade' : 'İndirim'}
-      style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px', border: '1px solid var(--ro-color-warning-border)', backgroundColor: 'var(--ro-color-warning-subtle)', borderRadius: '8px' }}
+      className="ops-approval"
     >
-      <strong>{payment ? 'Ödemeyi İade Et' : 'İndirim Uygula'}</strong>
-      {payment?.method === 'Online' && <span>Tutar müşterinin kartına iyzico üzerinden iade edilir. Yansıması birkaç gün sürebilir.</span>}
+      <h4 className="ops-approval__title">{payment ? 'Ödemeyi İade Et' : 'İndirim Uygula'}</h4>
+      {payment?.method === 'Online' && <p className="ops-muted" style={{ margin: 0 }}>Tutar müşterinin kartına iyzico üzerinden iade edilir. Yansıması birkaç gün sürebilir.</p>}
       {!payment && (
         <FormField id="discount-type" label="İndirim türü">
           <Select value={type} onChange={(e) => setType(e.target.value as 'Percent' | 'Amount')} options={[{ value: 'Percent', label: 'Yüzde' }, { value: 'Amount', label: 'Tutar' }]} />
@@ -94,8 +94,8 @@ export const ManagerActionForm: React.FC<ManagerActionFormProps> = (props) => {
           </FormField>
         </>
       )}
-      {error && <p role="alert" style={{ margin: 0, color: 'var(--ro-color-error-text)' }}>{error}</p>}
-      <div style={{ display: 'flex', gap: '8px' }}>
+      {error && <p role="alert" className="ops-message ops-message--error">{error}</p>}
+      <div className="ops-actions">
         <Button type="button" variant="outline" disabled={isBusy} onClick={onCancel} style={{ minHeight: '44px' }}>Vazgeç</Button>
         <Button type="submit" variant="danger" loading={isBusy} disabled={isBusy} style={{ minHeight: '44px', flex: 1 }}>
           {payment ? 'İadeyi Kaydet' : 'İndirimi Uygula'}

@@ -1,0 +1,242 @@
+/* ==========================================================================
+   Sepet, sipariş onayı, sipariş turları ve boş durumlar.
+   ========================================================================== */
+
+/* ---------- Sepet ve onay satırları ---------- */
+.cw-lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.cw-line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-2);
+  padding: var(--ro-space-4) 0;
+  border-top: 1px solid var(--ro-color-border-subtle);
+}
+
+.cw-line:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.cw-line[data-blocked='true'] {
+  margin: 0 calc(-1 * var(--ro-space-3));
+  padding-left: var(--ro-space-3);
+  padding-right: var(--ro-space-3);
+  border-radius: var(--ro-radius-md);
+  background: var(--ro-color-error-subtle);
+}
+
+.cw-line__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+}
+
+.cw-line__name {
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.cw-line__sub {
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+}
+
+.cw-line__note {
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+  padding-left: var(--ro-space-2);
+  border-left: 2px solid var(--ro-color-border-strong);
+}
+
+.cw-line__price {
+  font-size: var(--ro-font-size-lg);
+  white-space: nowrap;
+}
+
+.cw-line__issue {
+  display: flex;
+  gap: var(--ro-space-2);
+  align-items: flex-start;
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-warning-text);
+}
+
+.cw-line[data-blocked='true'] .cw-line__issue {
+  color: var(--ro-color-error-text);
+}
+
+.cw-line__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ro-space-2);
+}
+
+.cw-line__confirm {
+  display: flex;
+  align-items: center;
+  gap: var(--ro-space-2);
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-error-text);
+}
+
+/* Toplamlar */
+.cw-totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-1);
+  padding-top: var(--ro-space-3);
+  border-top: 1px solid var(--ro-color-border);
+}
+
+.cw-totals__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+}
+
+.cw-totals__row > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cw-totals__row > :last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-totals__grand {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+  margin-top: var(--ro-space-2);
+  color: var(--ro-color-text-primary);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.cw-totals__grand .ro-figure {
+  font-size: var(--ro-font-size-3xl);
+}
+
+.cw-actions {
+  display: flex;
+  gap: var(--ro-space-2);
+}
+
+.cw-actions > * {
+  min-height: 52px;
+}
+
+/* Boş durum */
+.cw-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-8) var(--ro-space-4);
+  text-align: center;
+}
+
+.cw-empty h3 {
+  margin: 0;
+  font-size: var(--ro-font-size-2xl);
+}
+
+.cw-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--ro-radius-full);
+  background: var(--ro-color-primary-subtle);
+  color: var(--ro-color-primary);
+}
+
+/* ---------- Sipariş turları ---------- */
+.cw-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+}
+
+.cw-round {
+  background: var(--ro-color-surface);
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-lg);
+  padding: var(--ro-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-3);
+}
+
+.cw-round__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+}
+
+.cw-round__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ro-space-2);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.cw-round__time {
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-regular);
+  color: var(--ro-color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-round__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-1);
+  font-size: var(--ro-font-size-sm);
+}
+
+.cw-round__items > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ro-space-3);
+}
+
+.cw-round__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: var(--ro-space-2);
+  border-top: 1px solid var(--ro-color-border-subtle);
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.cw-round__total .ro-figure {
+  font-size: var(--ro-font-size-xl);
+}
+
+/* Sipariş alındı */
+.cw-success {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ro-space-2);
+}
+
+.cw-success__round {
+  font-size: 48px;
+  color: var(--ro-color-primary);
+}
+

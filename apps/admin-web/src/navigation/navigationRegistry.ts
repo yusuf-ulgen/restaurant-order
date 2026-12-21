@@ -1,4 +1,6 @@
-import { NavSectionConfig, NavItemConfig, NavigationItemOverrideContract } from '@restaurant-order/ui';
+import { createElement } from 'react';
+import { Icon, NavSectionConfig, NavItemConfig, NavigationItemOverrideContract } from '@restaurant-order/ui';
+import type { IconName } from '@restaurant-order/ui';
 
 export type NavigationRegistryId =
   | 'dashboard'
@@ -20,7 +22,8 @@ export type NavSectionId = 'main' | 'operations' | 'settings' | 'system';
 export interface NavigationRegistryItem {
   id: NavigationRegistryId;
   defaultLabel: string;
-  icon: string;
+  /** Ortak simge setindeki ad (emoji değil). */
+  icon: IconName;
   defaultSection: NavSectionId;
   defaultOrder: number;
   defaultDisabled: boolean;
@@ -32,15 +35,15 @@ export interface NavigationRegistryItem {
 export const SECTION_METADATA: Record<NavSectionId, { title: string; order: number }> = {
   main: { title: 'Ana Menü', order: 1 },
   operations: { title: 'Operasyon', order: 2 },
-  settings: { title: 'Yapılandırma & Ayarlar', order: 3 },
-  system: { title: 'Sistem & Altyapı', order: 4 },
+  settings: { title: 'Yapılandırma', order: 3 },
+  system: { title: 'Sistem', order: 4 },
 };
 
 export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistryItem> = {
   dashboard: {
     id: 'dashboard',
     defaultLabel: 'Kontrol Paneli',
-    icon: '📊',
+    icon: 'chart',
     defaultSection: 'main',
     defaultOrder: 1,
     defaultDisabled: false,
@@ -49,7 +52,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   menu: {
     id: 'menu',
     defaultLabel: 'Men\u00fc Katalo\u011fu',
-    icon: '📖',
+    icon: 'utensils',
     defaultSection: 'main',
     defaultOrder: 2,
     defaultDisabled: false,
@@ -60,7 +63,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   tables: {
     id: 'tables',
     defaultLabel: 'Masa Düzeni & QR',
-    icon: '🪑',
+    icon: 'table',
     defaultSection: 'main',
     defaultOrder: 3,
     defaultDisabled: false,
@@ -71,7 +74,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'dining-areas': {
     id: 'dining-areas',
     defaultLabel: 'Masa Alanları',
-    icon: '🌿',
+    icon: 'layout',
     defaultSection: 'operations',
     defaultOrder: 1,
     defaultDisabled: false,
@@ -82,7 +85,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'preparation-stations': {
     id: 'preparation-stations',
     defaultLabel: 'Hazırlık İstasyonları',
-    icon: '🍳',
+    icon: 'station',
     defaultSection: 'operations',
     defaultOrder: 2,
     defaultDisabled: false,
@@ -93,7 +96,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   staff: {
     id: 'staff',
     defaultLabel: 'Personel',
-    icon: '👥',
+    icon: 'users',
     defaultSection: 'operations',
     defaultOrder: 3,
     defaultDisabled: false,
@@ -104,7 +107,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'brand-settings': {
     id: 'brand-settings',
     defaultLabel: 'Restoran / Marka Ayarları',
-    icon: '🎨',
+    icon: 'palette',
     defaultSection: 'settings',
     defaultOrder: 1,
     defaultDisabled: false,
@@ -115,7 +118,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'branch-settings': {
     id: 'branch-settings',
     defaultLabel: 'Şube Ayarları',
-    icon: '🏠',
+    icon: 'store',
     defaultSection: 'settings',
     defaultOrder: 2,
     defaultDisabled: false,
@@ -126,7 +129,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'operating-hours': {
     id: 'operating-hours',
     defaultLabel: 'Çalışma Saatleri',
-    icon: '🕒',
+    icon: 'clock',
     defaultSection: 'settings',
     defaultOrder: 3,
     defaultDisabled: false,
@@ -137,7 +140,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'feature-settings': {
     id: 'feature-settings',
     defaultLabel: 'Özellik Yönetimi (Flags)',
-    icon: '🎛️',
+    icon: 'flag',
     defaultSection: 'settings',
     defaultOrder: 4,
     defaultDisabled: false,
@@ -148,7 +151,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   'online-payments': {
     id: 'online-payments',
     defaultLabel: 'Çevrim İçi Ödeme',
-    icon: '💳',
+    icon: 'card',
     defaultSection: 'settings',
     defaultOrder: 5,
     defaultDisabled: false,
@@ -159,7 +162,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   printers: {
     id: 'printers',
     defaultLabel: 'Yazıcılar',
-    icon: '🖨️',
+    icon: 'printer',
     defaultSection: 'system',
     defaultOrder: 1,
     defaultDisabled: false,
@@ -170,7 +173,7 @@ export const NAVIGATION_REGISTRY: Record<NavigationRegistryId, NavigationRegistr
   reports: {
     id: 'reports',
     defaultLabel: 'Raporlar',
-    icon: '📈',
+    icon: 'receipt',
     defaultSection: 'system',
     defaultOrder: 2,
     defaultDisabled: false,
@@ -304,7 +307,7 @@ export function resolveAdminNavigation(
     const navItem: NavItemConfig = {
       id: regItem.id,
       label,
-      icon: regItem.icon,
+      icon: createElement(Icon, { name: regItem.icon, size: 18 }),
       href: regItem.href,
       order,
       disabled,

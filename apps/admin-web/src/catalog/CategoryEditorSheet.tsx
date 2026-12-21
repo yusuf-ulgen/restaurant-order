@@ -36,7 +36,7 @@ export const CategoryEditorSheet: React.FC<Props> = ({ isOpen, category, categor
       <form className="catalog-list" onSubmit={submit}>
         <label className="catalog-field">Kategori adı<input autoFocus value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></label>
         <label className="catalog-field">Slug<input value={slug} onChange={(event) => setSlug(event.target.value)} maxLength={120} pattern="[a-z0-9]+(-[a-z0-9]+)*" required aria-describedby="category-slug-help" /></label>
-        <small id="category-slug-help">Küçük harf, sayı ve tire kullanın.</small>
+        <small id="category-slug-help" className="catalog-help">Küçük harf, sayı ve tire kullanın.</small>
         <label className="catalog-field">Açıklama<textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} /></label>
         {error && <p role="alert" className="catalog-message catalog-error">{error}</p>}
         <Button type="submit" loading={busy}>Kaydet</Button>

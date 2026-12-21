@@ -4,6 +4,7 @@ import {
   StaffOrderResponseDto,
   CancelOrderItemRequest,
 } from '@restaurant-order/contracts';
+import { Button, Icon } from '@restaurant-order/ui';
 import { cancelStaffOrderItem, ApiError } from './api';
 import { TerminalContextValue } from '../auth/TerminalContext';
 import { SupervisorSelect } from '../auth/SupervisorSelect';
@@ -126,225 +127,101 @@ export const CancelItemModal: React.FC<CancelItemModalProps> = ({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-labelledby="cancel-item-modal-title"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.6)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1200,
-        padding: '16px',
-      }}
-    >
-      <div
-        style={{
-          backgroundColor: 'var(--ro-color-surface)',
-          color: 'var(--ro-color-text)',
-          width: '100%',
-          maxWidth: '480px',
-          borderRadius: '12px',
-          boxShadow: '0 8px 30px rgba(0,0,0,0.2)',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Header */}
-        <div
-          style={{
-            padding: '16px 20px',
-            borderBottom: '1px solid var(--ro-color-border)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <div>
-            <h3 id="cancel-item-modal-title" style={{ margin: 0, fontSize: '17px', fontWeight: 600 }}>
+    <div role="dialog" aria-labelledby="cancel-item-modal-title" aria-modal="true" className="ops-backdrop ops-backdrop--center">
+      <div className="ops-panel ops-panel--center">
+        <div className="ops-panel__header">
+          <div style={{ minWidth: 0 }}>
+            <h3 id="cancel-item-modal-title" className="ops-panel__title">
               {isPrePrep ? 'Kalem İptali (Hazırlık Öncesi)' : 'Yönetici Kalem İptali (Supervisor Void)'}
             </h3>
-            <span style={{ fontSize: '13px', color: 'var(--ro-color-text-muted)' }}>
+            <p className="ops-panel__meta">
               {item.quantity}x {item.itemName} (Durum: {item.status})
-            </span>
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Kapat"
-            style={{
-              background: 'transparent',
-              border: 'none',
-              fontSize: '20px',
-              cursor: 'pointer',
-              color: 'var(--ro-color-text-muted)',
-              padding: '4px 8px',
-            }}
-          >
-            ✕
+          <button type="button" onClick={onClose} aria-label="Kapat" className="ops-close">
+            <Icon name="close" size={22} />
           </button>
         </div>
 
-        {/* Content */}
-        <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {/* Reason selection */}
-          <div>
-            <label htmlFor="cancel-reason-select" style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px' }}>
+        <div className="ops-panel__body">
+          <div className="ops-field">
+            <label htmlFor="cancel-reason-select" className="ops-label">
               İptal Gerekçesi:
             </label>
             <select
               id="cancel-reason-select"
+              className="ops-input"
               value={selectedReason}
               onChange={(e) => setSelectedReason(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '6px',
-                border: '1px solid var(--ro-color-border)',
-                fontSize: '13px',
-                marginBottom: '8px',
-              }}
             >
               {COMMON_REASONS.map((r) => (
                 <option key={r} value={r}>
                   {r}
                 </option>
               ))}
-              <option value="other">Diğer (Özel Gerekçe)...</option>
+              <option value="other">Diğer (özel gerekçe)</option>
             </select>
 
             {selectedReason === 'other' && (
               <input
                 type="text"
+                className="ops-input"
+                aria-label="Özel gerekçe"
                 placeholder="Özel gerekçe giriniz..."
                 value={customReason}
                 onChange={(e) => setCustomReason(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid var(--ro-color-border)',
-                  fontSize: '13px',
-                  boxSizing: 'border-box',
-                }}
               />
             )}
           </div>
 
-          {/* Supervisor Authorization Section */}
           {requiresSupervisor && (
-            <div
-              style={{
-                backgroundColor: 'var(--ro-color-warning-subtle)',
-                border: '1px solid var(--ro-color-warning-border)',
-                borderRadius: '8px',
-                padding: '12px 14px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '10px',
-              }}
-            >
-              <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ro-color-warning-text)' }}>
-                ⚠️ Kalem hazırlıkta veya hazır durumda olduğu için Yönetici Onayı gereklidir.
-              </div>
+            <div className="ops-approval">
+              <p className="ops-message" style={{ display: 'flex', gap: 'var(--ro-space-2)', color: 'var(--ro-color-warning-text)' }}>
+                <Icon name="alert" size={18} />
+                Kalem hazırlıkta veya hazır olduğu için yönetici onayı gerekir.
+              </p>
 
-              <div>
-                <label htmlFor="supervisor-user-id" style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--ro-color-warning-text)', marginBottom: '4px' }}>
+              <div className="ops-field">
+                <label htmlFor="supervisor-user-id" className="ops-label">
                   Onay Verecek Müdür:
                 </label>
                 <SupervisorSelect id="supervisor-user-id" branchId={branchId} value={supervisorUserId} onChange={setSupervisorUserId} />
               </div>
 
-              <div>
-                <label htmlFor="supervisor-pin-input" style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--ro-color-warning-text)', marginBottom: '4px' }}>
-                  Yönetici 4 Haneli PIN:
+              <div className="ops-field">
+                <label htmlFor="supervisor-pin-input" className="ops-label">
+                  Yönetici PIN (4 hane):
                 </label>
                 <input
                   id="supervisor-pin-input"
                   type="password"
                   inputMode="numeric"
+                  autoComplete="off"
                   maxLength={4}
                   placeholder="••••"
+                  className="ops-input ops-input--pin"
                   value={supervisorPin}
                   onChange={(e) => setSupervisorPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  style={{
-                    width: '120px',
-                    padding: '8px 12px',
-                    borderRadius: '6px',
-                    border: '1px solid var(--ro-color-warning)',
-                    fontSize: '16px',
-                    letterSpacing: '4px',
-                    textAlign: 'center',
-                    boxSizing: 'border-box',
-                  }}
                 />
               </div>
             </div>
           )}
 
           {errorMessage && (
-            <div
-              role="alert"
-              style={{
-                padding: '10px 12px',
-                borderRadius: '6px',
-                backgroundColor: 'var(--ro-color-error-subtle)',
-                color: 'var(--ro-color-error)',
-                fontSize: '13px',
-                lineHeight: 1.4,
-              }}
-            >
-              {errorMessage}
+            <div role="alert" className="ops-note ops-note--danger">
+              <Icon name="alert" size={18} />
+              <p className="ops-note__text">{errorMessage}</p>
             </div>
           )}
         </div>
 
-        {/* Footer */}
-        <div
-          style={{
-            padding: '14px 20px',
-            borderTop: '1px solid var(--ro-color-border)',
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: '10px',
-          }}
-        >
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={onClose}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '6px',
-              border: '1px solid var(--ro-color-border)',
-              backgroundColor: 'transparent',
-              fontSize: '13px',
-              cursor: 'pointer',
-            }}
-          >
+        <div className="ops-panel__footer" style={{ justifyContent: 'flex-end' }}>
+          <Button type="button" variant="outline" disabled={isSubmitting} onClick={onClose}>
             Vazgeç
-          </button>
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={handleCancel}
-            style={{
-              padding: '8px 18px',
-              borderRadius: '6px',
-              border: 'none',
-              backgroundColor: 'var(--ro-color-error)',
-              color: '#ffffff',
-              fontSize: '13px',
-              fontWeight: 600,
-              cursor: isSubmitting ? 'not-allowed' : 'pointer',
-              opacity: isSubmitting ? 0.7 : 1,
-            }}
-          >
-            {isSubmitting ? 'İptal Ediliyor...' : 'Kalemi İptal Et'}
-          </button>
+          </Button>
+          <Button type="button" variant="danger" disabled={isSubmitting} onClick={handleCancel}>
+            {isSubmitting ? 'İptal ediliyor…' : 'Kalemi İptal Et'}
+          </Button>
         </div>
       </div>
     </div>

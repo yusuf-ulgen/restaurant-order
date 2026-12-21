@@ -1,80 +1,18 @@
 @import '@restaurant-order/ui/src/tokens.css';
 @import '@restaurant-order/ui/src/base.css';
+@import './styles/panels.css';
+@import './styles/auth.css';
+@import './styles/floor.css';
+@import './styles/orders.css';
+@import './styles/order-entry.css';
+@import './styles/billing.css';
+@import './styles/kds.css';
 
-/* Fesleğen yeşili: garson, kasa, mutfak ve bar */
+/* Salon ve mutfak: kömür rengi üst bilgi, safran vurgu. Uzaktan okunur kontrast. */
 :root {
-  --ro-color-primary: #1f6f4a;
-  --ro-color-primary-hover: #175638;
-  --ro-color-primary-subtle: #d9efdc;
-  --ro-color-secondary: #c2410c;
-  --ro-color-secondary-hover: #9a3412;
-  --ro-color-bg: #eaf3dc;
-  --ro-color-bg-subtle: #dcebc8;
-  --ro-color-surface-hover: #edf5e1;
-  --ro-color-surface-subtle: #f7fbf0;
-  --ro-color-border: #c9ddb0;
-  --ro-color-border-subtle: #e4efd3;
-  --ro-color-border-strong: #a3c27f;
-  --ro-color-text-primary: #1d2a17;
-  --ro-color-text-secondary: #4b5f40;
-  --ro-color-chrome: #1b5e40;
-  --ro-color-awning: #2c8a5c;
-  --ro-color-gingham: rgba(44, 138, 92, 0.5);
-}
-
-/* Operations Web Specific Styles using Design Tokens */
-.operations-card-title {
-  font-size: var(--ro-font-size-lg);
-  font-weight: var(--ro-font-weight-semibold);
-  color: var(--ro-color-text-primary);
-  margin: 0 0 var(--ro-space-2) 0;
-}
-
-.operations-card-text {
-  color: var(--ro-color-text-muted);
-  font-size: var(--ro-font-size-sm);
-  line-height: var(--ro-line-height-normal);
-  margin: 0;
-}
-
-.operations-actions {
-  display: flex;
-  gap: var(--ro-space-2);
-  margin-top: var(--ro-space-4);
-  flex-wrap: wrap;
-}
-
-.operations-action-btn-primary {
-  flex: 1;
-  min-width: 140px;
-}
-
-.operations-quick-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: var(--ro-space-3);
-  margin-top: var(--ro-space-4);
-}
-
-.operations-stat-item {
-  padding: var(--ro-space-3);
-  background-color: var(--ro-color-surface);
-  border: 1px solid var(--ro-color-border);
-  border-radius: var(--ro-radius-md);
-  display: flex;
-  flex-direction: column;
-  gap: var(--ro-space-1);
-}
-
-.operations-stat-label {
-  font-size: var(--ro-font-size-xs);
-  color: var(--ro-color-text-muted);
-}
-
-.operations-stat-value {
-  font-size: var(--ro-font-size-lg);
-  font-weight: var(--ro-font-weight-bold);
-  color: var(--ro-color-text-primary);
+  --ro-color-chrome: #1e2622;
+  --ro-color-chrome-text: #f2f4ef;
+  --ro-color-bg: #e9ebe6;
 }
 
 /* Dar ekranda işlem düğmeleri başlığın altına iner; aksi halde ekran dışında kalıp erişilemez olurlar. */

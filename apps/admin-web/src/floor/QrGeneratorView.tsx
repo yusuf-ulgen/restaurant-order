@@ -1,10 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  Card,
-  Button,
-  Spinner,
-  ConfirmationDialog,
-} from '@restaurant-order/ui';
+import { Button, ConfirmationDialog, Icon, Spinner } from '@restaurant-order/ui';
 import type {
   RestaurantTableDto,
   TableFloorStatusDto,
@@ -148,8 +143,8 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({
       {/* Top Action Bar */}
       <div className="floor-header-controls no-print">
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-3)' }}>
-          <label htmlFor="qr-table-select" style={{ fontSize: 'var(--ro-font-size-sm)', fontWeight: 600 }}>
-            Masa Seçin:
+          <label htmlFor="qr-table-select" className="floor-form-label" style={{ margin: 0 }}>
+            Masa
           </label>
           <select
             id="qr-table-select"
@@ -173,27 +168,26 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({
             onClick={handleEnterPrintMode}
             data-testid="batch-print-btn"
           >
-            Toplu Yazdırma Görünümü
+            <Icon name="printer" size={16} /> Tüm masaları yazdır
           </Button>
         </div>
       </div>
 
       {/* Main Single Preview View */}
       {!isPrintMode ? (
-        <Card padding="md">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-4)' }}>
-            {/* QR Type Selection Tabs */}
-            <div className="floor-tabs">
+        <div className="adm-panel">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-5)' }}>
+            <div className="adm-segmented" role="group" aria-label="QR türü" style={{ alignSelf: 'flex-start' }}>
               <button
                 type="button"
-                className={`floor-tab-btn ${qrType === 'static' ? 'active' : ''}`}
+                aria-pressed={qrType === 'static'}
                 onClick={() => setQrType('static')}
               >
                 Statik Masa QR (Kalıcı Baskı)
               </button>
               <button
                 type="button"
-                className={`floor-tab-btn ${qrType === 'dynamic' ? 'active' : ''}`}
+                aria-pressed={qrType === 'dynamic'}
                 onClick={() => setQrType('dynamic')}
               >
                 Dinamik Oturum QR (Tek Seferlik)
@@ -206,26 +200,19 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({
                 <Spinner size="md" label="QR kod üretiliyor..." />
               </div>
             ) : qrError ? (
-              <div style={{ padding: 'var(--ro-space-4)', textAlign: 'center', color: 'var(--ro-color-danger)' }}>
+              <div className="adm-note adm-note--error" role="alert">
+                <Icon name="alert" size={18} />
                 <p>{qrError}</p>
                 <Button variant="outline" size="sm" onClick={loadQr}>
                   Tekrar Dene
                 </Button>
               </div>
             ) : qrType === 'dynamic' && !hasActiveSession ? (
-              <div
-                style={{
-                  padding: 'var(--ro-space-6)',
-                  textAlign: 'center',
-                  backgroundColor: 'var(--ro-color-surface-hover)',
-                  borderRadius: 'var(--ro-radius-md)',
-                  border: '1px dashed var(--ro-color-border)',
-                }}
-              >
-                <p style={{ margin: 0, fontWeight: 600, color: 'var(--ro-color-text-secondary)' }}>
+              <div className="adm-empty">
+                <p className="adm-empty__title" style={{ fontSize: 'var(--ro-font-size-base)' }}>
                   Bu masada açık veya aktif bir oturum bulunmuyor.
                 </p>
-                <p style={{ fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-text-muted)', marginTop: '4px' }}>
+                <p className="adm-empty__desc" style={{ marginBottom: 0 }}>
                   Dinamik QR yalnızca misafir oturumu açılmış masalarda üretilebilir. Masaya yerleşim ekranından oturum açabilirsiniz.
                 </p>
               </div>
@@ -244,21 +231,21 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({
                   <span className="qr-label-table">
                     Masa {selectedTable?.tableNumber} - {selectedTable?.name}
                   </span>
-                  <span style={{ fontSize: '11px', color: 'var(--ro-color-text-secondary)' }}>
+                  <span className="qr-label-meta">
                     {qrType === 'static'
-                      ? `Sürüm: v${selectedTable?.qrVersion} (İmzalı Güvenli Token)`
-                      : `Dinamik Oturum: ${activeSession?.status || 'Aktif'}`}
+                      ? `Sürüm ${selectedTable?.qrVersion}, imzalı bağlantı`
+                      : `Oturum durumu: ${activeSession?.status || 'Aktif'}`}
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', gap: 'var(--ro-space-2)', marginTop: 'var(--ro-space-3)' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--ro-space-2)', marginTop: 'var(--ro-space-4)' }}>
                   <Button
                     variant="primary"
                     size="sm"
                     onClick={handleDownloadSvg}
                     data-testid="download-svg-btn"
                   >
-                    SVG İndir
+                    <Icon name="download" size={16} /> SVG İndir
                   </Button>
                   <Button
                     variant="outline"
@@ -266,12 +253,13 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({
                     onClick={handlePrint}
                     data-testid="print-qr-btn"
                   >
-                    Yazdır / PDF Olarak Kaydet
+                    <Icon name="printer" size={16} /> Yazdır / PDF Olarak Kaydet
                   </Button>
                   {qrType === 'static' && (
                     <Button
-                      variant="danger"
+                      variant="ghost"
                       size="sm"
+                      style={{ color: 'var(--ro-color-error-text)' }}
                       onClick={() => setIsRotateConfirmOpen(true)}
                       data-testid="rotate-qr-btn"
                     >
@@ -282,14 +270,14 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({
               </div>
             )}
           </div>
-        </Card>
+        </div>
       ) : (
         /* Batch Print Preview Area */
-        <Card padding="md">
-          <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 'var(--ro-space-4)' }}>
+        <div className="adm-panel">
+          <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ro-space-3)', justifyContent: 'space-between', marginBottom: 'var(--ro-space-4)' }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: 'var(--ro-font-size-md)' }}>Tüm Masalar İçin Baskı Önizlemesi</h3>
-              <p style={{ margin: 0, fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-text-muted)' }}>
+              <h3 style={{ margin: 0, fontSize: 'var(--ro-font-size-xl)' }}>Tüm Masalar İçin Baskı Önizlemesi</h3>
+              <p className="adm-muted">
                 Tarayıcı yazdırma penceresinde "Hedef: PDF Olarak Kaydet" seçeneğini kullanabilirsiniz.
               </p>
             </div>
@@ -318,13 +306,13 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({
                   <div className="qr-label-block">
                     <span className="qr-label-branch">{branchName}</span>
                     <span className="qr-label-table">Masa {tbl.tableNumber}</span>
-                    <span style={{ fontSize: '11px', color: 'var(--ro-color-text-secondary)' }}>{tbl.name} • Kapasite: {tbl.capacity}p</span>
+                    <span className="qr-label-meta">{tbl.name}, {tbl.capacity} kişilik</span>
                   </div>
                 </div>
               ))}
             </div>
           )}
-        </Card>
+        </div>
       )}
 
       {/* Rotate / Revoke QR Confirmation Dialog */}

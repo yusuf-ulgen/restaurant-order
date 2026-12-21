@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Button, ShopCard, Spinner, Badge } from '@restaurant-order/ui';
+import { Button, ShopCard, Spinner, Badge, Icon } from '@restaurant-order/ui';
 import type { QrResolveResponse, QrExchangeResponse } from '@restaurant-order/contracts';
 import {
   customerQrApi,
@@ -24,8 +24,9 @@ const TRANSLATIONS = {
     continueToTable: 'Masaya Devam Et',
     exchanging: 'Oturum Başlatılıyor...',
     sessionActive: 'Masa Oturumu Açıldı',
-    sessionNotice:
-      'Masa oturumunuz başarıyla aktif edildi. Menü tarama, sipariş verme ve servis çağırma özellikleri sonraki aşamalarda etkinleşecektir.',
+    sessionNotice: 'Bu telefondan verdiğiniz siparişler doğrudan bu masaya gelir.',
+    resolveHint: 'Doğru masada olduğunuzu kontrol edin ve devam edin. Siparişleriniz bu masaya gelir.',
+    leave: 'Başka masaya geç',
     tableLabel: 'Masa',
     branchLabel: 'Şube',
     retry: 'Yeniden Dene',
@@ -45,8 +46,9 @@ const TRANSLATIONS = {
     continueToTable: 'Continue to Table',
     exchanging: 'Starting Session...',
     sessionActive: 'Table Session Started',
-    sessionNotice:
-      'Your table session is active. Menu browsing, ordering, and service calling features will be enabled in upcoming phases.',
+    sessionNotice: 'Orders placed from this phone go straight to this table.',
+    resolveHint: 'Check that this is your table, then continue. Your orders will be sent here.',
+    leave: 'Switch table',
     tableLabel: 'Table',
     branchLabel: 'Branch',
     retry: 'Try Again',
@@ -191,146 +193,98 @@ export const TableWelcomeView: React.FC<TableWelcomeViewProps> = ({
 
   const displayedErrorMessage = customErrorMessage || (errorType ? (t.errors[errorType as keyof typeof t.errors] || t.errors.generic) : null);
 
+  const errorTitle =
+    errorType === 'invalid'
+      ? (lang === 'tr' ? 'Geçersiz QR Kod' : 'Invalid QR Code')
+      : errorType === 'revoked'
+      ? (lang === 'tr' ? 'İptal Edilmiş QR' : 'Revoked QR Code')
+      : errorType === 'inactive_table'
+      ? (lang === 'tr' ? 'Masa Kapalı' : 'Inactive Table')
+      : (lang === 'tr' ? 'Bir Sorun Oluştu' : 'An Error Occurred');
+
   return (
-    <div style={{ width: '100%', maxWidth: '440px' }} data-testid="table-welcome-container">
-      {/* Language Switcher Bar */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 'var(--ro-space-3)' }}>
-        <div style={{ display: 'flex', gap: '4px', padding: '4px', borderRadius: 'var(--ro-radius-lg)', backgroundColor: 'var(--ro-color-surface)' }}>
-          <Button
-            variant={lang === 'tr' ? 'secondary' : 'outline'}
-            size="sm"
-            onClick={() => setLang('tr')}
-            data-testid="lang-tr-btn"
-          >
-            TR
-          </Button>
-          <Button
-            variant={lang === 'en' ? 'secondary' : 'outline'}
-            size="sm"
-            onClick={() => setLang('en')}
-            data-testid="lang-en-btn"
-          >
-            EN
-          </Button>
-        </div>
+    <div className="cw-welcome" data-testid="table-welcome-container">
+      <div className="cw-lang" role="group" aria-label={lang === 'tr' ? 'Dil' : 'Language'}>
+        <button type="button" aria-pressed={lang === 'tr'} onClick={() => setLang('tr')} data-testid="lang-tr-btn">
+          TR
+        </button>
+        <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')} data-testid="lang-en-btn">
+          EN
+        </button>
       </div>
 
-      {/* Loading View */}
-      {isLoading ? (
-        <ShopCard sign="⏳" maxWidth={440} hasAwning={false}>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 'var(--ro-space-8)', gap: 'var(--ro-space-3)' }}>
+      <ShopCard maxWidth={440}>
+        {isLoading ? (
+          <div className="cw-welcome__body" style={{ alignItems: 'center', padding: 'var(--ro-space-6) 0' }}>
             <Spinner size="lg" label={t.loading} />
-            <p style={{ margin: 0, fontSize: 'var(--ro-font-size-sm)', color: 'var(--ro-color-text-muted)' }}>
-              {t.loading}
-            </p>
+            <p className="cw-muted">{t.loading}</p>
           </div>
-        </ShopCard>
-      ) : errorType ? (
-        /* Error Views */
-        <ShopCard sign="⚠️" maxWidth={440} hasAwning={false}>
-          <div style={{ textAlign: 'center', padding: 'var(--ro-space-4)' }} data-testid="qr-error-view">
-            <h2 style={{ fontSize: 'var(--ro-font-size-lg)', fontWeight: 700, margin: '0 0 var(--ro-space-2) 0' }}>
-              {errorType === 'invalid'
-                ? (lang === 'tr' ? 'Geçersiz QR Kod' : 'Invalid QR Code')
-                : errorType === 'revoked'
-                ? (lang === 'tr' ? 'İptal Edilmiş QR' : 'Revoked QR Code')
-                : errorType === 'inactive_table'
-                ? (lang === 'tr' ? 'Masa Kapalı' : 'Inactive Table')
-                : (lang === 'tr' ? 'Bir Sorun Oluştu' : 'An Error Occurred')}
-            </h2>
-            <p style={{ color: 'var(--ro-color-danger)', fontSize: 'var(--ro-font-size-sm)', marginBottom: 'var(--ro-space-4)' }}>
+        ) : errorType ? (
+          <div className="cw-welcome__body" data-testid="qr-error-view">
+            <span className="cw-state__icon" data-tone="danger" aria-hidden="true">
+              <Icon name="alert" size={24} />
+            </span>
+            <h2 style={{ margin: 0, fontSize: 'var(--ro-font-size-3xl)' }}>{errorTitle}</h2>
+            <p className="cw-muted" style={{ color: 'var(--ro-color-error-text)' }}>
               {displayedErrorMessage}
             </p>
             <Button
               variant="outline"
-              size="md"
+              size="lg"
+              className="cw-block"
               onClick={() => handleResolve(token)}
               data-testid="qr-retry-btn"
             >
               {t.retry}
             </Button>
           </div>
-        </ShopCard>
-      ) : activeSession ? (
-        /* Successful Session Welcome State */
-        <ShopCard sign="🍽️" maxWidth={440} hasAwning={false}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-4)' }} data-testid="session-welcome-view">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Badge variant="success">{t.sessionActive}</Badge>
-              <span style={{ fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-text-muted)' }}>
-                {activeSession.sessionStatus}
-              </span>
-            </div>
-
+        ) : activeSession ? (
+          <div className="cw-welcome__body" data-testid="session-welcome-view">
             <div>
-              <h2 style={{ margin: '0 0 4px 0', fontSize: 'var(--ro-font-size-xl)', fontWeight: 700 }}>
+              <Badge variant="success">{t.sessionActive}</Badge>
+            </div>
+            <div>
+              <h2 className="ro-figure cw-welcome__table">
                 {t.tableLabel} {activeSession.tableNumber}
               </h2>
-              <p style={{ margin: 0, color: 'var(--ro-color-text-secondary)', fontSize: 'var(--ro-font-size-md)' }}>
-                {activeSession.tableName}
-              </p>
+              <p className="cw-welcome__table-name">{activeSession.tableName}</p>
             </div>
-
-            <div
-              style={{
-                backgroundColor: 'var(--ro-color-surface-hover)',
-                padding: 'var(--ro-space-3)',
-                borderRadius: 'var(--ro-radius-md)',
-                border: '1px solid var(--ro-color-border)',
-              }}
+            <hr className="cw-welcome__rule" />
+            <p className="cw-muted">{t.sessionNotice}</p>
+            <button
+              type="button"
+              className="cw-text-btn cw-text-btn--quiet"
+              onClick={handleLeaveSession}
+              data-testid="leave-session-btn"
             >
-              <p style={{ margin: 0, fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-text-secondary)' }}>
-                {t.sessionNotice}
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleLeaveSession}
-                data-testid="leave-session-btn"
-              >
-                Oturumu Değiştir / Çıkış
-              </Button>
-            </div>
+              {t.leave}
+            </button>
           </div>
-        </ShopCard>
-      ) : resolveData ? (
-        /* Token Resolved -> Table Welcome CTA State */
-        <ShopCard sign="🍽️" maxWidth={440} hasAwning={false}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-4)' }} data-testid="table-resolve-view">
+        ) : resolveData ? (
+          <div className="cw-welcome__body" data-testid="table-resolve-view">
             <div>
-              <span style={{ fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                {resolveData.branchName}
-              </span>
-              <h2 style={{ margin: '4px 0 0 0', fontSize: 'var(--ro-font-size-xl)', fontWeight: 700 }}>
+              <p className="cw-welcome__branch">{resolveData.branchName}</p>
+              <h2 className="ro-figure cw-welcome__table" style={{ marginTop: 'var(--ro-space-2)' }}>
                 {t.tableLabel} {resolveData.tableNumber}
               </h2>
-              <p style={{ margin: '2px 0 0 0', color: 'var(--ro-color-text-secondary)', fontSize: 'var(--ro-font-size-md)' }}>
-                {resolveData.tableName}
-              </p>
+              <p className="cw-welcome__table-name">{resolveData.tableName}</p>
             </div>
-
-            <p style={{ margin: 0, fontSize: 'var(--ro-font-size-sm)', color: 'var(--ro-color-text-muted)' }}>
-              {lang === 'tr'
-                ? 'Bu masada sipariş deneyiminizi başlatmak için aşağıdaki butona dokunun.'
-                : 'Tap the button below to begin your dining experience at this table.'}
-            </p>
-
+            <hr className="cw-welcome__rule" />
+            <p className="cw-muted">{t.resolveHint}</p>
             <Button
               variant="primary"
               size="lg"
+              className="cw-block"
               onClick={handleExchange}
               disabled={isExchanging}
               data-testid="continue-to-table-btn"
-              style={{ minHeight: '48px', width: '100%' }}
+              style={{ minHeight: '52px' }}
             >
               {isExchanging ? t.exchanging : t.continueToTable}
             </Button>
           </div>
-        </ShopCard>
-      ) : null}
+        ) : null}
+      </ShopCard>
     </div>
   );
 };

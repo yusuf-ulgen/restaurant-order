@@ -1,12 +1,12 @@
 import React, { useState, useRef, useCallback } from 'react';
 import {
-  Card,
   Button,
   Badge,
   ErrorBoundary,
   EmptyState,
   AppShell,
   RealtimeStatusBadge,
+  Icon,
   useAudioChime,
   PushNotificationBanner,
   registerPushDevice,
@@ -100,26 +100,28 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
         title: <h1 className="title">Garson & Operasyon</h1>,
         subtitle: (
           <p className="subtitle">
-            {terminal?.terminalName ? `Şube: ${terminal.terminalName} • Aktif Vardiya` : 'Aktif Vardiya'}
+            {terminal?.terminalName ? `${terminal.terminalName}, vardiya açık` : 'Vardiya açık'}
           </p>
         ),
         actions: (
-          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <div className="ops-header-actions">
             <RealtimeStatusBadge status={realtimeStatus} />
             <Badge variant="primary">{staffUser?.role || 'Garson'}</Badge>
             {terminal && <Badge variant="neutral">{terminal.terminalName}</Badge>}
             <Button
-              variant="outline"
+              variant={pendingCallsCount > 0 ? 'primary' : 'outline'}
               size="sm"
               onClick={handleOpenCallsModal}
               title="Aktif servis çağrıları ve hazır ürünleri görüntüle"
               data-testid="operations-calls-drawer-toggle"
             >
+              <Icon name="serviceBell" size={18} />
               Çağrılar ({pendingCallsCount})
-              {readyItemsCount > 0 && ` • 🍽️ ${readyItemsCount}`}
+              {readyItemsCount > 0 && <span className="ops-ready-count">{`${readyItemsCount} hazır`}</span>}
             </Button>
             {onOpenKds && (
               <Button variant="outline" size="sm" onClick={onOpenKds}>
+                <Icon name="flame" size={18} />
                 Mutfak / Bar
               </Button>
             )}
@@ -128,6 +130,7 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
             )}
             {canCloseDay && (
               <Button variant="outline" size="sm" onClick={() => setIsDayClosingOpen(true)}>
+                <Icon name="receipt" size={18} />
                 Gün Sonu
               </Button>
             )}
@@ -136,9 +139,10 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
               size="sm"
               onClick={toggleMute}
               title={isMuted ? 'Sesi Aç' : 'Sesi Kapat'}
+              aria-label={isMuted ? 'Sesi Aç' : 'Sesi Kapat'}
               data-testid="chime-mute-toggle"
             >
-              {isMuted ? '🔇' : '🔔'}
+              <Icon name={isMuted ? 'muted' : 'volume'} size={18} />
             </Button>
             <Button
               variant="outline"
@@ -149,6 +153,7 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
               }}
               title="Vardiya oturumunu kilitle ve PIN ekranına dön"
             >
+              <Icon name="lock" size={18} />
               Kilitle
             </Button>
           </div>
@@ -156,14 +161,14 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
       }}
       mobileNav={{
         items: [
-          { id: 'tables', label: 'Masalar', icon: '🪑', isActive: true },
+          { id: 'tables', label: 'Masalar', icon: <Icon name="table" size={22} />, isActive: true },
           {
             id: 'calls',
             label: 'Çağrılar',
-            icon: '🛎️',
+            icon: <Icon name="serviceBell" size={22} />,
             onClick: handleOpenCallsModal,
           },
-          { id: 'orders', label: 'Siparişler (Yakında)', icon: '🧾', disabled: true },
+          { id: 'orders', label: 'Siparişler (yakında)', icon: <Icon name="receipt" size={22} />, disabled: true },
         ],
       }}
     >
@@ -173,12 +178,10 @@ export const OperationsContent: React.FC<{ hasActiveTables?: boolean; onOpenKds?
         }}
       />
       {!hasActiveTables ? (
-        <Card padding="md">
-          <EmptyState
-            title="Aktif Masa Bulunmuyor"
-            description="Şu anda atanmış veya işlem bekleyen aktif bir masa bulunmamaktadır."
-          />
-        </Card>
+        <EmptyState
+          title="Aktif Masa Bulunmuyor"
+          description="Size atanmış ya da işlem bekleyen masa yok. Yeni bir masa açıldığında burada görünür."
+        />
       ) : (
         <OperationsFloorContainer
           branchId={terminal?.branchId || ''}

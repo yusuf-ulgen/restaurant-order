@@ -239,7 +239,7 @@ describe('ADM-01 DashboardView', () => {
     mockApi((c) => (c.url.endsWith('/dashboard') ? (online ? ok(dashboard) : fail(503)) : undefined));
     renderWith(<DashboardView />);
     expect(await screen.findByText('4 / 12')).toBeDefined();
-    for (const text of ['1 masa hesap bekliyor', 'En eskisi 14 dk · Ortalama hazırlık 9 dk', '3 kapanan hesap']) expect(screen.getByText(text)).toBeDefined();
+    for (const text of ['1 masa hesap bekliyor', 'En eskisi 14 dk', 'Ortalama hazırlık 9 dk', '3 kapanan hesap']) expect(screen.getByText(text)).toBeDefined();
     online = false;
     await vi.advanceTimersByTimeAsync(31_000);
     expect((await screen.findByRole('alert')).textContent).toContain('güncel olmayabilir');
@@ -279,7 +279,7 @@ describe('ADM-08 reports', () => {
     expect(screen.getByRole('table', { name: 'Vergi dökümü' }).textContent).toContain('KDV %10');
     expect(screen.getByRole('table', { name: 'Tahsilat' }).textContent).toContain('1,50');
     expect(await screen.findByText(/kapatan: Zeynep/)).toBeDefined();
-    expect(screen.getByText('Havuz payı · Personel 12345678')).toBeDefined();
+    expect(screen.getByText('Havuz payı, Personel 12345678')).toBeDefined();
 
     click('Bugün');
     await waitFor(() => expect(calls.filter((c) => c.url.includes('/sales?')).length).toBeGreaterThan(1));

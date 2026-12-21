@@ -102,7 +102,7 @@ test.describe('Customer Experience End-to-End Journey (CUST-02, CUST-03, CUST-04
     await cheddarOption.click();
 
     // Optional customer note
-    const noteField = page.getByPlaceholder('Alerjen veya özel hazırlık notunuzu yazabilirsiniz...');
+    const noteField = page.getByTestId('customer-note-input');
     if (await noteField.isVisible()) {
       await noteField.fill('Az pişmiş lütfen');
     }
@@ -165,7 +165,7 @@ test.describe('Customer Experience End-to-End Journey (CUST-02, CUST-03, CUST-04
     // Verify Order Success Sheet
     const successSheet = page.getByTestId('order-success-sheet');
     await expect(successSheet).toBeVisible({ timeout: 10000 });
-    await expect(page.getByTestId('order-status-badge')).toContainText('Submitted');
+    await expect(page.getByTestId('order-status-badge')).toContainText('Mutfak Onayı Bekliyor');
     await expect(page.getByTestId('order-round-number')).toContainText('1');
 
     // Close Success Sheet via return-to-menu

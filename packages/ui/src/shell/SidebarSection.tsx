@@ -41,12 +41,10 @@ export const SidebarSection: React.FC<SidebarSectionProps> = ({
           data-testid="sidebar-section-title"
           style={{
             fontSize: 'var(--ro-font-size-xs)',
-            fontWeight: 'var(--ro-font-weight-semibold)',
+            fontWeight: 'var(--ro-font-weight-medium)',
             color: 'var(--ro-color-text-muted)',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            opacity: 0.85,
-            padding: 'var(--ro-space-1) var(--ro-space-3)',
+            opacity: 0.8,
+            padding: 'var(--ro-space-3) var(--ro-space-3) var(--ro-space-1)',
           }}
         >
           {title}
@@ -68,13 +66,15 @@ export const SidebarSection: React.FC<SidebarSectionProps> = ({
           padding: isCollapsed
             ? 'var(--ro-space-2)'
             : 'var(--ro-space-2) var(--ro-space-3)',
+          minHeight: '40px',
           borderRadius: 'var(--ro-radius-md)',
           border: '1px solid transparent',
+          boxShadow: isActive ? 'inset 3px 0 0 var(--ro-color-chrome-accent, var(--ro-color-primary))' : 'none',
           backgroundColor: isActive
-            ? 'var(--ro-color-primary-subtle)'
+            ? 'var(--ro-color-surface-hover)'
             : 'transparent',
           color: isActive
-            ? 'var(--ro-color-primary)'
+            ? 'var(--ro-color-text-primary)'
             : isDisabled
             ? 'var(--ro-color-text-muted)'
             : 'var(--ro-color-text-secondary)',
@@ -166,7 +166,7 @@ export const SidebarSection: React.FC<SidebarSectionProps> = ({
                 }
               }}
               onBlur={(e) => {
-                e.currentTarget.style.boxShadow = 'none';
+                e.currentTarget.style.boxShadow = isActive ? 'inset 3px 0 0 var(--ro-color-chrome-accent, var(--ro-color-primary))' : 'none';
               }}
             >
               {content}
@@ -199,7 +199,7 @@ export const SidebarSection: React.FC<SidebarSectionProps> = ({
                 }
               }}
               onBlur={(e) => {
-                e.currentTarget.style.boxShadow = 'none';
+                e.currentTarget.style.boxShadow = isActive ? 'inset 3px 0 0 var(--ro-color-chrome-accent, var(--ro-color-primary))' : 'none';
               }}
             >
               {content}

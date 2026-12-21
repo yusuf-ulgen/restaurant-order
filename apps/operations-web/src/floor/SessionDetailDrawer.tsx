@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   Drawer,
   Button,
-  Badge,
+  Icon,
   Spinner,
   Input,
   FormField,
@@ -139,6 +139,7 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
   const visual = TABLE_STATUS_VISUALS[currentStatus];
   const activeSessionId = session?.id || initialSession?.id;
   const seatedDuration = calculateSeatedDurationMinutes(session?.createdAtUtc || initialSession?.createdAtUtc);
+  const openRequests = serviceRequests.filter((r) => r.status !== 'Completed' && r.status !== 'Cancelled');
 
   // Aksiyonlar
   const handleOpenSession = async () => {
@@ -226,30 +227,23 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
       title={`${table.tableNumber} - ${table.name}`}
       size="md"
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', paddingBottom: '1.5rem' }}>
-        {/* Üst Bilgi Kartı */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '12px',
-            backgroundColor: 'var(--ro-color-surface-hover)',
-            borderRadius: '8px',
-          }}
-        >
+      <div className="ops-stack" style={{ paddingBottom: 'var(--ro-space-6)' }}>
+        {/* Oturum özeti: durum, kapasite ve oturma süresi */}
+        <div className="ops-session-summary" data-table-status={currentStatus}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Badge variant={visual.badgeVariant}>
-                <span aria-hidden="true">{visual.icon}</span> {visual.label}
-              </Badge>
-              <span style={{ fontSize: '0.85rem', color: 'var(--ro-color-text-muted)' }}>👥 Kapasite: {table.capacity}</span>
-            </div>
-            {activeSessionId && (
-              <div style={{ fontSize: '0.8rem', color: 'var(--ro-color-text-muted)', marginTop: '4px' }}>
-                ⏱️ Oturma Süresi: <strong>{seatedDuration} dk</strong>
+            <span className="ops-session-summary__status">{visual.label}</span>
+            <dl className="ops-facts">
+              <div>
+                <dt>Kapasite</dt>
+                <dd className="ro-figure">{table.capacity}<small>kişi</small></dd>
               </div>
-            )}
+              {activeSessionId && (
+                <div>
+                  <dt>Oturma süresi</dt>
+                  <dd className="ro-figure">{seatedDuration}<small>dk</small></dd>
+                </div>
+              )}
+            </dl>
           </div>
 
           {activeSessionId && session?.status === 'Active' && (
@@ -260,88 +254,75 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
               style={{ minHeight: '44px' }}
               title="Masayı başka masaya taşı veya birleştir"
             >
-              🔄 Taşı / Birleştir
+              <Icon name="move" size={18} />
+              Taşı / Birleştir
             </Button>
           )}
         </div>
 
-        {/* Hata Uyarısı */}
         {actionError && (
-          <div
-            role="alert"
-            style={{
-              padding: '10px 12px',
-              backgroundColor: 'var(--ro-color-error-subtle)',
-              color: 'var(--ro-color-error-text)',
-              borderRadius: '6px',
-              fontSize: '0.9rem',
-              border: '1px solid var(--ro-color-error-border)',
-            }}
-          >
-            ⚠️ {actionError}
+          <div role="alert" className="ops-note ops-note--danger">
+            <Icon name="alert" size={18} />
+            <p className="ops-note__text">{actionError}</p>
           </div>
         )}
 
-        {/* Oturum Yoksa: Oturum Açma Formu */}
         {!activeSessionId ? (
-          <div style={{ padding: '16px', border: '1px dashed var(--ro-color-border-strong)', borderRadius: '8px', textAlign: 'center' }}>
-            <p style={{ fontWeight: 600, margin: '0 0 12px' }}>Bu masada aktif bir oturum bulunmuyor.</p>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
-              <FormField id="guest-count-input" label="Kişi Sayısı:">
-                <Input
-                  type="number"
-                  min={1}
-                  max={table.capacity * 2}
-                  value={guestCountInput}
-                  onChange={(e) => setGuestCountInput(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                  style={{ width: '80px', textAlign: 'center', minHeight: '44px' }}
-                />
-              </FormField>
-            </div>
+          <div className="ops-open-session">
+            <p><strong>Masa boş.</strong> Misafirler oturduysa kişi sayısını girip oturumu açın.</p>
+            <FormField id="guest-count-input" label="Kişi Sayısı:">
+              <Input
+                type="number"
+                min={1}
+                max={table.capacity * 2}
+                value={guestCountInput}
+                onChange={(e) => setGuestCountInput(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                className="ro-figure"
+              />
+            </FormField>
             <Button
               variant="primary"
-              size="md"
+              size="lg"
               onClick={handleOpenSession}
               disabled={isSubmitting || !table.isActive}
-              style={{ minHeight: '44px', width: '100%', maxWidth: '240px' }}
+              style={{ width: '100%' }}
             >
               {isSubmitting ? <Spinner size="sm" /> : 'Oturumu Aç'}
             </Button>
           </div>
         ) : isLoading ? (
-          <div style={{ textAlign: 'center', padding: '2rem' }}>
+          <div className="ops-loading" style={{ minHeight: '160px' }}>
             <Spinner size="md" />
-            <p style={{ marginTop: '0.5rem', color: 'var(--ro-color-text-muted)' }}>Oturum ve siparişler yükleniyor...</p>
+            <p>Oturum ve siparişler yükleniyor…</p>
           </div>
         ) : (
           <>
-            {/* Açık Servis Çağrıları Bölümü */}
-            {serviceRequests.filter((r) => r.status !== 'Completed' && r.status !== 'Cancelled').length > 0 && (
-              <div style={{ border: '1px solid var(--ro-color-warning-border)', backgroundColor: 'var(--ro-color-warning-subtle)', borderRadius: '8px', padding: '12px' }}>
-                <h3 style={{ margin: '0 0 8px', fontSize: '0.95rem', color: 'var(--ro-color-warning-text)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  🔔 Bekleyen Servis Çağrıları
+            {openRequests.length > 0 && (
+              <section className="ops-note ops-note--attention" style={{ flexDirection: 'column', alignItems: 'stretch' }} aria-label="Bekleyen Servis Çağrıları">
+                <h3 className="ops-section__title" style={{ fontSize: 'var(--ro-font-size-md)' }}>
+                  <Icon name="serviceBell" size={18} />
+                  Bekleyen Servis Çağrıları
                 </h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {serviceRequests.filter((r) => r.status !== 'Completed' && r.status !== 'Cancelled').map((sr) => (
-                    <div key={sr.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#ffffff', padding: '8px 10px', borderRadius: '6px', border: '1px solid #fdba74' }}>
-                      <div>
+                <div>
+                  {openRequests.map((sr) => (
+                    <div key={sr.id} className="ops-call-row">
+                      <div className="ops-call-row__text">
                         <strong>{sr.requestType}</strong>
-                        {sr.note && <span style={{ fontSize: '0.85rem', color: 'var(--ro-color-text-muted)', display: 'block' }}>"{sr.note}"</span>}
-                        <span style={{ fontSize: '0.75rem', color: 'var(--ro-color-warning-text)' }}>Durum: {sr.status}</span>
+                        {sr.note && <span className="ops-call-row__note">"{sr.note}"</span>}
+                        <span className="ops-call-row__state">Durum: {sr.status}</span>
                       </div>
-                      <div style={{ display: 'flex', gap: '4px' }}>
+                      <div className="ops-actions">
                         {sr.status === 'Open' && (
-                          <Button variant="outline" size="sm" onClick={() => handleAcknowledgeRequest(sr)} disabled={isSubmitting} style={{ minHeight: '44px' }}>Kabul Et</Button>
+                          <Button variant="outline" size="sm" onClick={() => handleAcknowledgeRequest(sr)} disabled={isSubmitting}>Kabul Et</Button>
                         )}
-                        <Button variant="primary" size="sm" onClick={() => handleCompleteRequest(sr)} disabled={isSubmitting} style={{ minHeight: '44px' }}>Tamamla</Button>
+                        <Button variant="primary" size="sm" onClick={() => handleCompleteRequest(sr)} disabled={isSubmitting}>Tamamla</Button>
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
             )}
 
-            {/* Sipariş Turları & Sipariş Özeti */}
             <SessionRounds
               branchId={branchId}
               sessionId={activeSessionId}
@@ -350,27 +331,27 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
               onCancelItem={(ord, it) => setCancellingItemData({ order: ord, item: it })}
             />
 
-            {/* Durum Yönetim Butonları */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
+            <div className="ops-stack ops-stack--tight">
               {session?.status === 'Active' && (
                 <Button
                   variant="primary"
-                  size="md"
+                  size="lg"
                   onClick={() => setIsOrderDrawerOpen(true)}
                   disabled={isSubmitting}
-                  style={{ minHeight: '44px', width: '100%', fontWeight: 600 }}
+                  style={{ width: '100%' }}
                 >
-                  ➕ Yeni Sipariş Gir (Hızlı Menü)
+                  <Icon name="plus" size={20} />
+                  Yeni Sipariş Gir
                 </Button>
               )}
 
               {session?.status === 'Open' && (
                 <Button
                   variant="primary"
-                  size="md"
+                  size="lg"
                   onClick={handleActivateSession}
                   disabled={isSubmitting}
-                  style={{ minHeight: '44px', width: '100%' }}
+                  style={{ width: '100%' }}
                 >
                   {isSubmitting ? <Spinner size="sm" /> : 'Oturumu Başlat / Aktifleştir'}
                 </Button>
@@ -378,13 +359,13 @@ export const SessionDetailDrawer: React.FC<SessionDetailDrawerProps> = ({
 
               {session?.status === 'Active' && (
                 <Button
-                  variant="danger"
-                  size="md"
+                  variant="outline"
+                  size="lg"
                   onClick={handleRequestBill}
                   disabled={isSubmitting}
-                  style={{ minHeight: '44px', width: '100%' }}
+                  style={{ width: '100%' }}
                 >
-                  {isSubmitting ? <Spinner size="sm" /> : 'Hesap İste'}
+                  {isSubmitting ? <Spinner size="sm" /> : <><Icon name="receipt" size={20} />Hesap İste</>}
                 </Button>
               )}
             </div>

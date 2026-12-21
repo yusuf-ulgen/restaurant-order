@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AppShell, Button, EmptyState, RealtimeStatusBadge, Spinner, useAudioChime } from '@restaurant-order/ui';
+import { AppShell, Button, EmptyState, Icon, RealtimeStatusBadge, Spinner, useAudioChime } from '@restaurant-order/ui';
 import { KdsQueue } from '@restaurant-order/contracts';
 import { useTerminal } from '../auth/TerminalContext';
 import { KdsRecallDrawer } from './KdsRecallDrawer';
@@ -43,9 +43,9 @@ export const KdsView: React.FC<KdsViewProps> = ({ onExit }) => {
       maxWidth="full"
       header={{
         title: <h1 className="title">{QUEUE_LABELS[queue]} Ekranı</h1>,
-        subtitle: <p className="subtitle">{`${terminal?.terminalName ?? ''} • ${board.totalCount} açık fiş`}</p>,
+        subtitle: <p className="subtitle">{`${terminal?.terminalName ? `${terminal.terminalName}, ` : ''}${board.totalCount} açık fiş`}</p>,
         actions: (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div className="ops-header-actions">
             <RealtimeStatusBadge status={board.realtimeStatus} />
             <Button
               variant="outline"
@@ -55,55 +55,78 @@ export const KdsView: React.FC<KdsViewProps> = ({ onExit }) => {
                 void logoutStaff();
               }}
             >
+              <Icon name="lock" size={18} />
               Kilitle
             </Button>
           </div>
         ),
       }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div className="kds">
         {/* Araç çubuğu başlıkta değil: dar ekranda düğmeler kuyruk adını görünmez olana dek sıkıştırıyordu. */}
-        <div role="toolbar" aria-label="KDS araçları" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-          {canSwitchQueue && (Object.keys(QUEUE_LABELS) as KdsQueue[]).map((q) => (
-            <Button key={q} variant={q === queue ? 'primary' : 'outline'} aria-pressed={q === queue} onClick={() => setQueue(q)}>
-              {QUEUE_LABELS[q]}
-            </Button>
-          ))}
-          <Button variant="outline" onClick={() => setOpenPanel('recall')}>Geri Çağır</Button>
-          <Button variant="outline" onClick={() => setOpenPanel('stock')}>Stok (86)</Button>
-          <Button variant="outline" onClick={toggleMute} aria-label={isMuted ? 'Sesi Aç' : 'Sesi Kapat'}>
-            {isMuted ? '🔇' : '🔔'}
+        <div role="toolbar" aria-label="KDS araçları" className="kds-toolbar">
+          {canSwitchQueue && (
+            <div className="ops-segmented" role="group" aria-label="Kuyruk">
+              {(Object.keys(QUEUE_LABELS) as KdsQueue[]).map((q) => (
+                <button key={q} type="button" aria-pressed={q === queue} onClick={() => setQueue(q)} style={{ minHeight: '42px' }}>
+                  <Icon name={q === 'Bar' ? 'cup' : 'flame'} size={18} />
+                  {QUEUE_LABELS[q]}
+                </button>
+              ))}
+            </div>
+          )}
+          <span className="kds-toolbar__spacer" />
+          <Button variant="outline" onClick={() => setOpenPanel('recall')}>
+            <Icon name="refresh" size={18} />
+            Geri Çağır
           </Button>
-          {onExit && <Button variant="outline" onClick={onExit}>Salona Dön</Button>}
+          <Button variant="outline" onClick={() => setOpenPanel('stock')}>
+            <Icon name="ban" size={18} />
+            Stok (86)
+          </Button>
+          <Button variant="outline" onClick={toggleMute} aria-label={isMuted ? 'Sesi Aç' : 'Sesi Kapat'} title={isMuted ? 'Sesi Aç' : 'Sesi Kapat'}>
+            <Icon name={isMuted ? 'muted' : 'volume'} size={20} />
+          </Button>
+          {onExit && (
+            <Button variant="outline" onClick={onExit}>
+              <Icon name="arrowLeft" size={18} />
+              Salona Dön
+            </Button>
+          )}
         </div>
 
         {board.isStale && (
-          <div role="status" style={{ padding: '10px 14px', backgroundColor: 'var(--ro-color-warning-subtle)', border: '2px solid var(--ro-color-warning)', borderRadius: '8px', color: 'var(--ro-color-warning-text)' }}>
-            ⚠️ Sunucuya ulaşılamıyor. Fişler güncel olmayabilir.{' '}
+          <div role="status" className="ops-note ops-note--warning">
+            <Icon name="wifiOff" size={20} />
+            <p className="ops-note__text">Sunucuya ulaşılamıyor. Fişler güncel olmayabilir.</p>
             <Button variant="outline" size="sm" onClick={() => void board.reload()}>Yenile</Button>
           </div>
         )}
         {board.error && (
-          <div role="alert" style={{ padding: '10px 14px', backgroundColor: 'var(--ro-color-error-subtle)', border: '1px solid var(--ro-color-error-border)', borderRadius: '8px', color: 'var(--ro-color-error-text)' }}>
-            {board.error}{' '}
+          <div role="alert" className="ops-note ops-note--danger">
+            <Icon name="alert" size={20} />
+            <p className="ops-note__text">{board.error}</p>
             <Button variant="outline" size="sm" onClick={board.clearError}>Kapat</Button>
           </div>
         )}
         {board.totalCount > board.tickets.length && (
-          <div role="status">{`En eski ${board.tickets.length} fiş gösteriliyor; toplam ${board.totalCount} açık fiş var.`}</div>
+          <div role="status" className="ops-note ops-note--info">
+            <Icon name="info" size={20} />
+            <p className="ops-note__text">{`En eski ${board.tickets.length} fiş gösteriliyor; toplam ${board.totalCount} açık fiş var.`}</p>
+          </div>
         )}
 
         {board.isLoading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '48px' }}>
+          <div className="ops-loading">
             <Spinner size="lg" label="Fişler yükleniyor..." />
           </div>
         ) : board.tickets.length === 0 && !board.isStale ? (
-          <EmptyState title="Bekleyen Fiş Yok" description={`${QUEUE_LABELS[queue]} kuyruğunda hazırlanacak sipariş bulunmuyor.`} />
+          <EmptyState
+            title="Bekleyen Fiş Yok"
+            description={`${QUEUE_LABELS[queue]} kuyruğu boş. Yeni sipariş geldiğinde fiş burada belirir ve sesli uyarı çalar.`}
+          />
         ) : (
-          <div
-            data-testid="kds-board"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: '14px', alignItems: 'start' }}
-          >
+          <div data-testid="kds-board" className="kds-board">
             {board.tickets.map((ticket) => (
               <KdsTicketCard
                 key={ticket.id}

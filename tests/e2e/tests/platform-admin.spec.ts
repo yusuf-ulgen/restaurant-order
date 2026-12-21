@@ -31,7 +31,7 @@ test.describe('Platform Admin E2E (Phase 15)', () => {
     await page.goto(PLATFORM_URL);
     await page.getByLabel('E-posta').fill(EMAIL);
     await page.getByLabel('Parola').fill(password);
-    await page.getByRole('button', { name: 'Giriş Yap' }).click();
+    await page.getByRole('button', { name: 'Giriş yap' }).click();
     await expect(page.getByRole('heading', { name: 'İşletmeler' })).toBeVisible({ timeout: 20_000 });
   }
 
@@ -42,42 +42,45 @@ test.describe('Platform Admin E2E (Phase 15)', () => {
     const planName = `Plan ${suffix}`;
     await signIn(page);
 
-    await page.getByRole('button', { name: 'Planlar ve Gelir' }).click();
-    await page.getByRole('button', { name: 'Yeni Plan' }).click();
+    await page.getByRole('button', { name: 'Planlar ve gelir' }).click();
+    await page.getByRole('button', { name: 'Yeni plan' }).click();
     await page.getByLabel('Plan adı').fill(planName);
     await page.getByLabel('Aylık ücret').fill('1500,50');
     await page.getByLabel('Çevrim içi ödeme komisyonu (%)').fill('2,5');
-    await page.getByRole('button', { name: 'Kaydet' }).click();
-    await expect(page.getByRole('article', { name: planName })).toContainText('Komisyon %2,5');
+    await page.getByRole('button', { name: 'Planı kaydet' }).click();
+    await expect(page.getByRole('table', { name: 'Abonelik planları' }).getByRole('row', { name: planName })).toContainText('%2,5');
 
     await page.getByRole('button', { name: 'İşletmeler' }).click();
-    await page.getByRole('button', { name: 'Yeni İşletme' }).click();
+    await page.getByRole('button', { name: 'Yeni işletme' }).click();
     await page.getByLabel('İşletme adı').fill(name);
     await expect(page.getByLabel('İşletme kodu')).toHaveValue(`deneme-lokantasi-${suffix}`);
     await page.getByLabel('Plan', { exact: true }).selectOption({ label: planName });
     await page.getByLabel('Yönetici e-postası').fill(`yonetici-${suffix}@example.test`);
-    await page.getByRole('button', { name: 'İşletmeyi Aç' }).click();
+    await page.getByRole('button', { name: 'İşletmeyi aç' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Yöneticiye davet gönderildi' })).toBeVisible({ timeout: 15_000 });
 
     await page.getByLabel('Ad veya kod').fill(suffix);
     await page.getByRole('button', { name: 'Ara', exact: true }).click();
-    const card = page.getByRole('article', { name });
-    await expect(card).toContainText(`1 şube · 0 açık masa · ${planName}`);
-    await card.getByRole('button', { name: 'Askıya Al' }).click();
+    // İşletme tablosunda satır: durum, plan, şube ve açık masa hücreleri.
+    const card = page.getByRole('table', { name: 'İşletmeler' }).getByRole('row', { name });
+    await expect(card).toContainText(planName);
+    await expect(card.getByRole('cell').nth(2)).toHaveText('1');
+    await expect(card.getByRole('cell').nth(3)).toHaveText('0');
+    await card.getByRole('button', { name: 'Askıya al' }).click();
     await page.getByLabel('Gerekçe').fill('Deneme gerekçesi');
-    await page.getByRole('dialog').getByRole('button', { name: 'Askıya Al' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'İşletmeyi askıya al' }).click();
     await expect(card).toContainText('Askıda', { timeout: 15_000 });
-    await card.getByRole('button', { name: 'Yeniden Aç' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Yeniden Aç' }).click();
+    await card.getByRole('button', { name: 'Yeniden aç' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'İşletmeyi yeniden aç' }).click();
     await expect(card).toContainText('Etkin', { timeout: 15_000 });
 
-    await page.getByRole('button', { name: 'Denetim Günlüğü' }).click();
+    await page.getByRole('button', { name: 'Denetim günlüğü' }).click();
     await page.getByLabel('Olay').selectOption({ label: 'İşletme askıya alındı' });
-    const entry = page.getByRole('listitem').filter({ hasText: name });
+    const entry = page.getByRole('table', { name: 'Denetim kayıtları' }).getByRole('row').filter({ hasText: name });
     await expect(entry).toContainText(EMAIL);
     await expect(entry).toContainText('Deneme gerekçesi');
 
-    await page.getByRole('button', { name: 'Sistem Sağlığı' }).click();
+    await page.getByRole('button', { name: 'Sistem sağlığı' }).click();
     await expect(page.getByRole('table', { name: 'Kuyruklar' }).getByRole('row')).toHaveCount(5);
 
     // Dar ekranda hiçbir sayfa yana taşmaz.
@@ -85,8 +88,8 @@ test.describe('Platform Admin E2E (Phase 15)', () => {
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(await overflow()).toBeLessThanOrEqual(2);
 
-    await page.getByRole('button', { name: 'Çıkış' }).click();
-    await expect(page.getByRole('button', { name: 'Giriş Yap' })).toBeVisible();
+    await page.getByRole('button', { name: 'Çıkış yap' }).click();
+    await expect(page.getByRole('button', { name: 'Giriş yap' })).toBeVisible();
     expect((await request.get(`${API_URL}/api/v1/platform/tenants`)).status()).toBe(401);
   });
 });

@@ -3,6 +3,7 @@ import { NavItemConfig, NavSectionConfig } from './types';
 import { SidebarSection } from './SidebarSection';
 import { Drawer } from '../components/Drawer';
 import { IconButton } from '../components/IconButton';
+import { Icon } from '../icons/Icon';
 
 export interface SidebarProps {
   sections: NavSectionConfig[];
@@ -58,7 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             alignItems: 'center',
             justifyContent: isCollapsed ? 'center' : 'space-between',
             padding: 'var(--ro-space-4)',
-            borderBottom: '1px solid var(--ro-color-border)',
+            borderBottom: '1px solid var(--ro-color-border-subtle)',
             minHeight: '64px',
             boxSizing: 'border-box',
           }}
@@ -76,8 +77,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <h2
                 style={{
                   margin: 0,
-                  fontSize: 'var(--ro-font-size-md)',
-                  fontWeight: 'var(--ro-font-weight-bold)',
+                  fontSize: 'var(--ro-font-size-xl)',
+                  fontWeight: 700,
                   color: 'var(--ro-color-text-primary)',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -97,9 +98,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               size="sm"
               onClick={onToggleCollapse}
               icon={
-                <span aria-hidden="true">
-                  {isCollapsed ? '▶' : '◀'}
-                </span>
+                <Icon name={isCollapsed ? 'chevronRight' : 'chevronLeft'} size={18} />
               }
             />
           )}
@@ -149,7 +148,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         data-collapsed={isCollapsed ? 'true' : undefined}
         className={`ro-desktop-sidebar ro-on-chrome ${className || ''}`}
         style={{
-          width: isCollapsed ? '72px' : '260px',
+          width: isCollapsed ? '72px' : '248px',
           height: '100dvh',
           flexShrink: 0,
           position: 'sticky',

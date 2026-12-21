@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, ConfirmationDialog } from '@restaurant-order/ui';
+import { Button, ConfirmationDialog, Icon } from '@restaurant-order/ui';
 import type { CategoryContract } from '@restaurant-order/contracts';
 
 interface Props {
@@ -36,19 +36,19 @@ export const CategoryList: React.FC<Props> = ({ categories, selectedCategoryId, 
   };
 
   return <section aria-labelledby="catalog-category-title">
-    <div className="catalog-section-heading"><h2 id="catalog-category-title">Kategoriler</h2>{canManage && <Button size="md" onClick={onCreate}>Kategori ekle</Button>}</div>
-    {categories.length === 0 ? <p role="status">Bu menüde henüz kategori yok.</p> : <div className="catalog-list" role="list">
+    <div className="catalog-section-heading"><h2 id="catalog-category-title">Kategoriler</h2>{canManage && <Button size="sm" variant="outline" onClick={onCreate}><Icon name="plus" size={16} /> Kategori ekle</Button>}</div>
+    {categories.length === 0 ? <p role="status" className="catalog-help">Bu menüde henüz kategori yok. İlk kategoriyi ekleyerek ürünleri gruplayın.</p> : <div className="catalog-categories" role="list">
       {categories.map((category, index) => <div key={category.id} className="catalog-row" role="listitem">
         <button className="catalog-list-button" aria-pressed={selectedCategoryId === category.id} onClick={() => onSelect(category.id)}>
-          <span className="catalog-wrap">{category.name}</span>{!category.isActive && <span> · Gizli</span>}
+          <span className="catalog-wrap">{category.name}</span>{!category.isActive && <span className="catalog-hidden-tag">Gizli</span>}
         </button>
         {canManage && <div className="catalog-actions">
           {onReorder && categories.length > 1 && <>
-            <Button size="sm" variant="outline" disabled={busy || index === 0} onClick={() => void handleMove(index, 'up')} aria-label={`${category.name} kategorisini yukarı taşı`}>↑</Button>
-            <Button size="sm" variant="outline" disabled={busy || index === categories.length - 1} onClick={() => void handleMove(index, 'down')} aria-label={`${category.name} kategorisini aşağı taşı`}>↓</Button>
+            <Button size="sm" variant="outline" disabled={busy || index === 0} onClick={() => void handleMove(index, 'up')} aria-label={`${category.name} kategorisini yukarı taşı`}><Icon name="chevronDown" size={16} style={{ transform: 'rotate(180deg)' }} /></Button>
+            <Button size="sm" variant="outline" disabled={busy || index === categories.length - 1} onClick={() => void handleMove(index, 'down')} aria-label={`${category.name} kategorisini aşağı taşı`}><Icon name="chevronDown" size={16} /></Button>
           </>}
-          <Button size="md" variant="outline" onClick={() => onEdit(category)}>Düzenle</Button>
-          <Button size="md" variant="outline" onClick={() => setPending(category)}>{category.isActive ? 'Gizle' : 'Göster'}</Button>
+          <Button size="sm" variant="ghost" onClick={() => onEdit(category)}>Düzenle</Button>
+          <Button size="sm" variant="ghost" onClick={() => setPending(category)}>{category.isActive ? 'Gizle' : 'Göster'}</Button>
         </div>}
       </div>)}
     </div>}

@@ -1,0 +1,315 @@
+/* ==========================================================================
+   Mutfak / bar ekranı (KDS). Loş ve kalabalık mutfakta uzaktan okunur:
+   beyaz fiş, siyah yazı, dev masa numarası. Renk yalnızca süreyi anlatır.
+   ========================================================================== */
+
+.kds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-4);
+}
+
+.kds-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ro-space-2);
+  padding-bottom: var(--ro-space-3);
+  border-bottom: 1px solid var(--ro-color-border);
+}
+
+.kds-toolbar > button {
+  min-height: 48px;
+}
+
+.kds-toolbar__spacer {
+  flex: 1;
+}
+
+.kds-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--ro-space-4);
+  align-items: start;
+}
+
+/* Süre seviyesi: taze fişte renk yok; bekleyen safran, geciken kırmızı. */
+.kds-ticket {
+  --kds-edge: var(--ro-color-text-primary);
+  --kds-timer-fill: transparent;
+  --kds-timer-text: var(--ro-color-text-primary);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ro-color-surface);
+  border: 1px solid var(--ro-color-border-strong);
+  border-top: 8px solid var(--kds-edge);
+  border-radius: var(--ro-radius-sm);
+  box-shadow: var(--ro-shadow-sm);
+}
+
+.kds-ticket[data-timer-level='warning'] {
+  --kds-edge: var(--ro-color-accent);
+  --kds-timer-fill: var(--ro-color-accent);
+  --kds-timer-text: var(--ro-color-accent-text);
+}
+
+.kds-ticket[data-timer-level='late'] {
+  --kds-edge: var(--ro-color-danger);
+  --kds-timer-fill: var(--ro-color-danger);
+  --kds-timer-text: var(--ro-color-text-inverse);
+  border-color: var(--ro-color-danger);
+  border-top-color: var(--ro-color-danger);
+}
+
+.kds-ticket__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--ro-space-3);
+  padding: var(--ro-space-3) var(--ro-space-4);
+  border-bottom: 2px dashed var(--ro-color-border-strong);
+}
+
+.kds-ticket__table {
+  margin: 0;
+  min-width: 0;
+  font-size: inherit;
+}
+
+.kds-ticket__table-label {
+  display: block;
+  font-family: var(--ro-font-sans);
+  font-stretch: 100%;
+  font-size: var(--ro-font-size-xs);
+  font-weight: var(--ro-font-weight-semibold);
+  color: var(--ro-color-text-secondary);
+}
+
+.kds-ticket__table-number {
+  display: block;
+  font-size: clamp(3rem, 8vw, 4rem);
+  line-height: 0.9;
+  overflow-wrap: anywhere;
+}
+
+.kds-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: var(--ro-space-1) var(--ro-space-2);
+  border-radius: var(--ro-radius-sm);
+  background: var(--kds-timer-fill);
+  color: var(--kds-timer-text);
+  white-space: nowrap;
+}
+
+.kds-timer__value {
+  font-size: var(--ro-font-size-4xl);
+}
+
+.kds-timer__value small {
+  margin-left: 2px;
+  font-size: var(--ro-font-size-lg);
+}
+
+.kds-timer__label {
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-bold);
+}
+
+.kds-ticket__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ro-space-1) var(--ro-space-4);
+  margin: 0;
+  padding: var(--ro-space-2) var(--ro-space-4);
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+}
+
+.kds-ticket__meta > div {
+  display: flex;
+  gap: 4px;
+}
+
+.kds-ticket__meta dt {
+  color: var(--ro-color-text-tertiary);
+}
+
+.kds-ticket__meta dd {
+  margin: 0;
+  color: var(--ro-color-text-primary);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.kds-ticket__flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ro-space-2);
+  padding: 0 var(--ro-space-4) var(--ro-space-2);
+}
+
+.kds-items {
+  flex: 1;
+  margin: 0;
+  padding: 0 var(--ro-space-4);
+  list-style: none;
+}
+
+.kds-item {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr auto;
+  align-items: start;
+  gap: var(--ro-space-2);
+  padding: var(--ro-space-3) 0;
+  border-top: 1px solid var(--ro-color-border);
+}
+
+.kds-item__qty {
+  font-size: var(--ro-font-size-3xl);
+  line-height: 1;
+}
+
+.kds-item__body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kds-item__name {
+  font-size: var(--ro-font-size-lg);
+  font-weight: var(--ro-font-weight-bold);
+  line-height: var(--ro-line-height-tight);
+}
+
+.kds-item[data-status='Cancelled'] .kds-item__qty,
+.kds-item[data-status='Cancelled'] .kds-item__name {
+  text-decoration: line-through;
+  color: var(--ro-color-text-tertiary);
+}
+
+.kds-item__mod {
+  margin-top: 2px;
+  font-size: var(--ro-font-size-base);
+  font-weight: var(--ro-font-weight-semibold);
+  color: var(--ro-color-info-text);
+}
+
+/* Müşteri notu / alerji: kaçırılmaması gereken tek şey */
+.kds-item__note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ro-space-2);
+  margin-top: var(--ro-space-2);
+  padding: var(--ro-space-2) var(--ro-space-3);
+  border: 2px solid var(--ro-color-warning);
+  border-radius: var(--ro-radius-sm);
+  background: var(--ro-color-warning-subtle);
+  color: var(--ro-color-warning-text);
+  font-weight: var(--ro-font-weight-bold);
+}
+
+.kds-item__note > svg {
+  margin-top: 2px;
+}
+
+.kds-item__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--ro-space-1);
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+}
+
+.kds-item__state[data-tone='done'] {
+  color: var(--ro-color-success-text);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.kds-item__state[data-tone='cancelled'] {
+  color: var(--ro-color-error-text);
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.kds-item__action {
+  min-height: 48px;
+  min-width: 72px;
+}
+
+.kds-ticket__foot {
+  padding: var(--ro-space-3) var(--ro-space-4) var(--ro-space-4);
+}
+
+.kds-ticket__foot > button {
+  width: 100%;
+  min-height: 56px;
+  font-size: var(--ro-font-size-md);
+}
+
+/* Geri çağırma ve stok listeleri */
+.kds-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kds-list > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ro-space-2);
+  padding: var(--ro-space-3) 0;
+  border-bottom: 1px solid var(--ro-color-border);
+}
+
+.kds-list__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ro-space-3);
+}
+
+.kds-list__table {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ro-space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kds-list__table .ro-figure {
+  font-size: var(--ro-font-size-3xl);
+}
+
+.kds-list__times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ro-space-1) var(--ro-space-4);
+  font-size: var(--ro-font-size-sm);
+  color: var(--ro-color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.kds-stock-row {
+  flex-direction: row !important;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.kds-stock-row[data-available='false'] .kds-stock-row__name {
+  text-decoration: line-through;
+  color: var(--ro-color-text-secondary);
+}
+
+.kds-stock-row__name {
+  font-weight: var(--ro-font-weight-semibold);
+}
+
+.kds-stock-row__cat {
+  display: block;
+  font-size: var(--ro-font-size-xs);
+  color: var(--ro-color-text-secondary);
+}

@@ -38,7 +38,8 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-around',
-        paddingTop: 'var(--ro-space-2)',
+        paddingTop: '6px',
+        boxShadow: '0 -8px 24px -18px rgba(33, 27, 34, 0.5)',
         paddingBottom: 'max(var(--ro-space-2), var(--ro-safe-area-bottom))',
         paddingLeft: 'var(--ro-space-2)',
         paddingRight: 'var(--ro-space-2)',
@@ -65,7 +66,8 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
           minHeight: 'var(--ro-touch-target-dense, 44px)',
           padding: 'var(--ro-space-1)',
           border: 'none',
-          background: 'transparent',
+          borderRadius: 'var(--ro-radius-md)',
+          background: isActive ? 'var(--ro-color-primary-subtle)' : 'transparent',
           color: isActive
             ? 'var(--ro-color-primary)'
             : isDisabled
@@ -99,7 +101,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
             )}
             <span
               style={{
-                fontSize: '0.6875rem',
+                fontSize: '0.75rem',
                 fontWeight: isActive
                   ? 'var(--ro-font-weight-semibold)'
                   : 'var(--ro-font-weight-regular)',

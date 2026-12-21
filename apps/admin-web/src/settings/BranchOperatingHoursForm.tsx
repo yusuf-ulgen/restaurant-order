@@ -1,12 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Card,
-  Button,
-  Input,
-  Switch,
-  Badge,
-  FormError,
-} from '@restaurant-order/ui';
+import { Button, Icon, Input, Switch, Badge, FormError } from '@restaurant-order/ui';
 import {
   BranchOperatingHoursContract,
   OperatingDayScheduleContract,
@@ -187,159 +180,103 @@ export const BranchOperatingHoursForm: React.FC<BranchOperatingHoursFormProps> =
   );
 
   return (
-    <form onSubmit={handleSubmit} noValidate data-testid="branch-operating-hours-form">
-      {hasChanges && (
-        <div style={{ marginBottom: 'var(--ro-space-3)' }}>
-          <Badge variant="warning">Kaydedilmemiş çalışma saati değişiklikleri var</Badge>
+    <form onSubmit={handleSubmit} noValidate data-testid="branch-operating-hours-form" className="adm-form" style={{ maxWidth: 'none', gap: 'var(--ro-space-5)' }}>
+      {(hasChanges || validationError) && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-3)' }}>
+          {hasChanges && <div><Badge variant="warning">Kaydedilmemiş çalışma saati değişiklikleri var</Badge></div>}
+          {validationError && <FormError id="hours-form-error">{validationError}</FormError>}
         </div>
       )}
 
-      {validationError && (
-        <div style={{ marginBottom: 'var(--ro-space-4)' }}>
-          <FormError id="hours-form-error">{validationError}</FormError>
-        </div>
-      )}
+      <p className="adm-muted">Bir günü kapatmak için anahtarı kapatın. Gece yarısını geçen aralıklar ertesi güne sayılır; gün içinde birden çok aralık tanımlayabilirsiniz.</p>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-3)' }}>
+      <ul className="adm-list" aria-label="Haftalık çalışma takvimi">
         {sortedDays.map((day) => {
           const dayName = DAY_NAMES[day.dayOfWeek] || `Gün ${day.dayOfWeek}`;
 
           return (
-            <Card key={day.dayOfWeek} padding="md" data-testid={`day-row-${day.dayOfWeek}`}>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 'var(--ro-space-2)',
-                  marginBottom: day.isClosed ? 0 : 'var(--ro-space-3)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-3)' }}>
-                  <span style={{ fontWeight: 600, fontSize: 'var(--ro-font-size-md)', minWidth: '100px' }}>
-                    {dayName}
-                  </span>
-                  {day.isClosed ? (
-                    <Badge variant="neutral">Kapalı</Badge>
-                  ) : (
-                    <Badge variant="success">Açık</Badge>
-                  )}
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-2)' }}>
-                  <span style={{ fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-text-muted)' }}>
-                    {day.isClosed ? 'Açılışa Al' : 'Tüm Gün Kapat'}
-                  </span>
-                  <Switch
-                    checked={!day.isClosed}
-                    data-testid={`switch-open-${day.dayOfWeek}`}
-                    onCheckedChange={(isOpen) => handleToggleClosed(day.dayOfWeek, !isOpen)}
-                    label={`${dayName} açık`}
-                  />
-                </div>
+            <li key={day.dayOfWeek} data-testid={`day-row-${day.dayOfWeek}`} className="adm-hours-row">
+              <div className="adm-hours-row__day">
+                <span className="adm-hours-row__name">{dayName}</span>
+                {day.isClosed ? <Badge variant="neutral">Kapalı</Badge> : <Badge variant="success">Açık</Badge>}
               </div>
 
-              {!day.isClosed && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-2)', marginTop: 'var(--ro-space-2)' }}>
-                  {day.slots.map((slot, idx) => {
-                    const isOvernight = slot.closeTime < slot.openTime;
+              <div className="adm-hours-row__slots">
+                {day.isClosed ? (
+                  <span className="adm-muted">Bu gün sipariş alınmaz.</span>
+                ) : (
+                  <>
+                    {day.slots.map((slot, idx) => {
+                      const isOvernight = slot.closeTime < slot.openTime;
 
-                    return (
-                      <div
-                        key={idx}
-                        data-testid={`slot-${day.dayOfWeek}-${idx}`}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 'var(--ro-space-3)',
-                          flexWrap: 'wrap',
-                          padding: 'var(--ro-space-2)',
-                          backgroundColor: 'var(--ro-color-surface-hover)',
-                          borderRadius: 'var(--ro-radius-md)',
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-2)' }}>
-                          <span style={{ fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-text-muted)' }}>
-                            Açılış:
-                          </span>
+                      return (
+                        <div key={idx} data-testid={`slot-${day.dayOfWeek}-${idx}`} className="adm-hours-slot">
                           <Input
                             type="time"
+                            aria-label={`${dayName} açılış saati`}
                             data-testid={`input-open-${day.dayOfWeek}-${idx}`}
                             value={slot.openTime}
                             onChange={(e) => handleSlotChange(day.dayOfWeek, idx, 'openTime', e.target.value)}
-                            style={{ width: '110px' }}
+                            style={{ width: '120px', fontVariantNumeric: 'tabular-nums' }}
                           />
-                        </div>
-
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-2)' }}>
-                          <span style={{ fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-text-muted)' }}>
-                            Kapanış:
-                          </span>
+                          <span aria-hidden="true" className="adm-muted">ile</span>
                           <Input
                             type="time"
+                            aria-label={`${dayName} kapanış saati`}
                             data-testid={`input-close-${day.dayOfWeek}-${idx}`}
                             value={slot.closeTime}
                             onChange={(e) => handleSlotChange(day.dayOfWeek, idx, 'closeTime', e.target.value)}
-                            style={{ width: '110px' }}
+                            style={{ width: '120px', fontVariantNumeric: 'tabular-nums' }}
                           />
-                        </div>
-
-                        {isOvernight && (
-                          <Badge variant="warning" data-testid={`overnight-badge-${day.dayOfWeek}-${idx}`}>
-                            Gece Yarısını Geçer (Ertesi Gün)
-                          </Badge>
-                        )}
-
-                        <div style={{ marginLeft: 'auto' }}>
+                          {isOvernight && (
+                            <Badge variant="warning" data-testid={`overnight-badge-${day.dayOfWeek}-${idx}`}>
+                              Gece Yarısını Geçer (Ertesi Gün)
+                            </Badge>
+                          )}
                           <Button
                             type="button"
                             variant="ghost"
                             size="sm"
+                            aria-label={`${dayName} aralığını sil`}
                             data-testid={`btn-remove-slot-${day.dayOfWeek}-${idx}`}
                             onClick={() => handleRemoveSlot(day.dayOfWeek, idx)}
                           >
-                            Sil
+                            <Icon name="trash" size={16} />
                           </Button>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                    <div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        data-testid={`btn-add-slot-${day.dayOfWeek}`}
+                        onClick={() => handleAddSlot(day.dayOfWeek)}
+                      >
+                        <Icon name="plus" size={16} /> Aralık ekle
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </div>
 
-                  <div style={{ marginTop: 'var(--ro-space-2)' }}>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      data-testid={`btn-add-slot-${day.dayOfWeek}`}
-                      onClick={() => handleAddSlot(day.dayOfWeek)}
-                    >
-                      + Aralık Ekle
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </Card>
+              <Switch
+                checked={!day.isClosed}
+                data-testid={`switch-open-${day.dayOfWeek}`}
+                onCheckedChange={(isOpen) => handleToggleClosed(day.dayOfWeek, !isOpen)}
+                label={`${dayName} açık`}
+              />
+            </li>
           );
         })}
-      </div>
+      </ul>
 
-      <div style={{ display: 'flex', gap: 'var(--ro-space-3)', justifyContent: 'flex-end', marginTop: 'var(--ro-space-4)' }}>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onReset}
-          disabled={isSubmitting || !hasChanges}
-        >
+      <div className="adm-form-actions">
+        <Button type="button" variant="outline" onClick={onReset} disabled={isSubmitting || !hasChanges}>
           Sıfırla
         </Button>
-        <Button
-          type="submit"
-          variant="primary"
-          loading={isSubmitting}
-          disabled={isSubmitting}
-          data-testid="btn-save-hours"
-        >
+        <Button type="submit" variant="primary" loading={isSubmitting} disabled={isSubmitting} data-testid="btn-save-hours">
           Çalışma Saatlerini Kaydet
         </Button>
       </div>

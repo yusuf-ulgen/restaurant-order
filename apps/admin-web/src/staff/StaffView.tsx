@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Badge, BottomSheet, Button, Card, EmptyState, Spinner } from '@restaurant-order/ui';
+import { Badge, BottomSheet, Button, Icon, Spinner } from '@restaurant-order/ui';
+import { EmptyBlock, Note, PageHead } from '../layout/AdminPage';
 import { StaffMemberDto, StaffStatus } from '@restaurant-order/contracts';
 import { apiRequest, ApiRequestError } from '../apiRequest';
 import { useAuth } from '../auth/AuthContext';
@@ -75,51 +76,71 @@ export const StaffView: React.FC = () => {
   const title = !sheet ? '' : sheet.kind === 'invite' ? 'Personel Davet Et' : `${sheet.staff.displayName || sheet.staff.email}`;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-4)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--ro-space-3)' }}>
-        <div>
-          <h2 style={{ margin: 0 }}>Personel</h2>
-          <p style={{ margin: 0, color: 'var(--ro-color-text-secondary)' }}>{selectedBranch?.name}</p>
-        </div>
-        {roles.length > 0 && <Button variant="primary" onClick={() => setSheet({ kind: 'invite' })} style={touch}>Personel Davet Et</Button>}
-      </div>
-      {message && <p role={message.isError ? 'alert' : 'status'} style={{ margin: 0, color: message.isError ? 'var(--ro-color-error)' : undefined }}>{message.text}</p>}
+    <div className="adm-page">
+      <PageHead
+        title="Personel"
+        description={selectedBranch ? `${selectedBranch.name} şubesinde çalışan herkes, rolleri ve giriş PIN'leri.` : undefined}
+        actions={roles.length > 0 && (
+          <Button variant="primary" onClick={() => setSheet({ kind: 'invite' })} style={touch}>
+            <Icon name="plus" size={18} /> Personel Davet Et
+          </Button>
+        )}
+      />
+      {message && (
+        <Note tone={message.isError ? 'error' : 'success'} role={message.isError ? 'alert' : 'status'}>{message.text}</Note>
+      )}
 
-      {staff === null ? <Spinner size="md" /> : staff.length === 0 ? (
-        <Card padding="md"><EmptyState title="Personel yok" description="Garson, kasa ve mutfak personelinizi e-postayla davet edin." /></Card>
-      ) : staff.map((s) => {
-        const isSelf = s.userId === user?.userId;
-        const canManage = !isSelf && roles.includes(s.role);
-        return (
-          <Card key={`${s.userId}-${s.createdAtUtc}`} padding="md">
-            <article aria-label={s.displayName || s.email} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--ro-space-3)' }}>
-              <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                <strong>{s.displayName || s.email}</strong>{' '}
-                <Badge variant={s.status === 'Active' ? 'success' : 'neutral'}>{STATUS_LABELS[s.status]}</Badge>{' '}
-                {s.isInvitationPending && <Badge variant="warning">Davet bekliyor</Badge>}
-                <div>{ROLE_LABELS[s.role]}{s.displayName ? ` · ${s.email}` : ''} · {s.hasPin ? 'PIN tanımlı' : 'PIN yok'}</div>
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {canManage && s.isInvitationPending && s.status === 'Active' && <Button variant="outline" disabled={isBusy} onClick={() => void resend(s)} style={touch}>Yeniden Davet Et</Button>}
-                {(canManage || isSelf) && s.status === 'Active' && <Button variant="outline" disabled={isBusy} onClick={() => setSheet({ kind: 'pin', staff: s })} style={touch}>PIN Belirle</Button>}
-                {canManage && <Button variant="outline" disabled={isBusy} onClick={() => setSheet({ kind: 'edit', staff: s })} style={touch}>Düzenle</Button>}
-                {canManage && (s.status === 'Active'
-                  ? <Button variant="danger" disabled={isBusy} onClick={() => setSheet({ kind: 'status', staff: s })} style={touch}>Erişimi Kapat</Button>
-                  : <Button variant="outline" disabled={isBusy} onClick={() => void setStatus(s, 'Active')} style={touch}>Yeniden Etkinleştir</Button>)}
-              </div>
-            </article>
-          </Card>
-        );
-      })}
+      {staff === null ? <Spinner size="md" label="Personel yükleniyor..." /> : staff.length === 0 ? (
+        <EmptyBlock
+          title="Personel yok"
+          description="Garson, kasa ve mutfak personelinizi e-postayla davet edin; bağlantıyla kendi parolalarını belirlerler."
+        />
+      ) : (
+        <ul className="adm-list" aria-label="Personel listesi">
+          {staff.map((s) => {
+            const isSelf = s.userId === user?.userId;
+            const canManage = !isSelf && roles.includes(s.role);
+            return (
+              <li key={`${s.userId}-${s.createdAtUtc}`}>
+                <article aria-label={s.displayName || s.email} className="adm-row">
+                  <div className="adm-row__main" style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-4)' }}>
+                    <span aria-hidden="true" className="ro-figure adm-staff-initial">{(s.displayName || s.email).trim().charAt(0).toLocaleUpperCase('tr-TR')}</span>
+                    <div style={{ minWidth: 0 }}>
+                      <p className="adm-row__title">
+                        {s.displayName || s.email}{' '}
+                        {s.status !== 'Active' && <Badge variant="neutral">{STATUS_LABELS[s.status]}</Badge>}{' '}
+                        {s.isInvitationPending && <Badge variant="warning">Davet bekliyor</Badge>}
+                      </p>
+                      <p className="adm-row__meta">
+                        <strong style={{ fontWeight: 600, color: 'var(--ro-color-text-primary)' }}>{ROLE_LABELS[s.role]}</strong>
+                        {s.displayName && <span style={{ marginLeft: 'var(--ro-space-3)', overflowWrap: 'anywhere' }}>{s.email}</span>}
+                        <span style={{ marginLeft: 'var(--ro-space-3)', color: s.hasPin ? undefined : 'var(--ro-color-warning-text)' }}>{s.hasPin ? 'PIN tanımlı' : 'PIN yok'}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="adm-row__actions">
+                    {canManage && s.isInvitationPending && s.status === 'Active' && <Button variant="outline" size="sm" disabled={isBusy} onClick={() => void resend(s)} style={touch}>Yeniden Davet Et</Button>}
+                    {(canManage || isSelf) && s.status === 'Active' && <Button variant="outline" size="sm" disabled={isBusy} onClick={() => setSheet({ kind: 'pin', staff: s })} style={touch}><Icon name="key" size={16} /> PIN Belirle</Button>}
+                    {canManage && <Button variant="outline" size="sm" disabled={isBusy} onClick={() => setSheet({ kind: 'edit', staff: s })} style={touch}><Icon name="pen" size={16} /> Düzenle</Button>}
+                    {canManage && (s.status === 'Active'
+                      ? <Button variant="ghost" size="sm" disabled={isBusy} onClick={() => setSheet({ kind: 'status', staff: s })} style={{ ...touch, color: 'var(--ro-color-error-text)' }}>Erişimi Kapat</Button>
+                      : <Button variant="outline" size="sm" disabled={isBusy} onClick={() => void setStatus(s, 'Active')} style={touch}>Yeniden Etkinleştir</Button>)}
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <BottomSheet isOpen={sheet !== null} onClose={() => setSheet(null)} title={title}>
         {sheet?.kind === 'invite' && <StaffForm roles={roles} isBusy={isBusy} onSubmit={(v) => void invite(v)} />}
         {sheet?.kind === 'edit' && <StaffForm staff={sheet.staff} roles={roles} isBusy={isBusy} onSubmit={(v) => void update(sheet.staff, v)} />}
         {sheet?.kind === 'pin' && <PinForm isBusy={isBusy} onSubmit={(pin) => void setPin(sheet.staff, pin)} />}
         {sheet?.kind === 'status' && (
-          <div>
-            <p>Personelin açık oturumları hemen kapanır ve yeniden giriş yapamaz. Geçmiş kayıtları silinmez.</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-5)' }}>
+            <p style={{ margin: 0 }}>Personelin açık oturumları hemen kapanır ve yeniden giriş yapamaz. Geçmiş kayıtları silinmez.</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'flex-end' }}>
               <Button variant="outline" onClick={() => setSheet(null)} style={touch}>Vazgeç</Button>
               <Button variant="outline" disabled={isBusy} onClick={() => void setStatus(sheet.staff, 'Suspended')} style={touch}>Geçici olarak askıya al</Button>
               <Button variant="danger" disabled={isBusy} onClick={() => void setStatus(sheet.staff, 'Disabled')} style={touch}>İşten ayrıldı, kapat</Button>

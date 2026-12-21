@@ -143,7 +143,7 @@ export const TableEditorSheet: React.FC<TableEditorSheetProps> = ({
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-3)' }}>
         <div>
-          <label htmlFor="table-area-select" style={{ display: 'block', marginBottom: '4px', fontSize: 'var(--ro-font-size-sm)', fontWeight: 600 }}>
+          <label htmlFor="table-area-select" className="floor-form-label">
             Masa Alanı
           </label>
           <Select
@@ -161,8 +161,8 @@ export const TableEditorSheet: React.FC<TableEditorSheetProps> = ({
         </div>
 
         <div>
-          <label htmlFor="table-number-input" style={{ display: 'block', marginBottom: '4px', fontSize: 'var(--ro-font-size-sm)', fontWeight: 600 }}>
-            Masa Kodu / Numarası (Örn: T-01, B-04)
+          <label htmlFor="table-number-input" className="floor-form-label">
+            Masa Kodu / Numarası (ör. T-01, B-04)
           </label>
           <Input
             id="table-number-input"
@@ -174,7 +174,7 @@ export const TableEditorSheet: React.FC<TableEditorSheetProps> = ({
         </div>
 
         <div>
-          <label htmlFor="table-name-input" style={{ display: 'block', marginBottom: '4px', fontSize: 'var(--ro-font-size-sm)', fontWeight: 600 }}>
+          <label htmlFor="table-name-input" className="floor-form-label">
             Masa Görünen Adı
           </label>
           <Input
@@ -188,7 +188,7 @@ export const TableEditorSheet: React.FC<TableEditorSheetProps> = ({
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--ro-space-3)' }}>
           <div>
-            <label htmlFor="table-capacity-input" style={{ display: 'block', marginBottom: '4px', fontSize: 'var(--ro-font-size-sm)', fontWeight: 600 }}>
+            <label htmlFor="table-capacity-input" className="floor-form-label">
               Kapasite (Kişi)
             </label>
             <Input
@@ -204,7 +204,7 @@ export const TableEditorSheet: React.FC<TableEditorSheetProps> = ({
 
           {!isEditing && (
             <div>
-              <label htmlFor="table-shape-select" style={{ display: 'block', marginBottom: '4px', fontSize: 'var(--ro-font-size-sm)', fontWeight: 600 }}>
+              <label htmlFor="table-shape-select" className="floor-form-label">
                 Masa Şekli
               </label>
               <Select
@@ -227,17 +227,17 @@ export const TableEditorSheet: React.FC<TableEditorSheetProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: 'var(--ro-space-3)',
-              backgroundColor: 'var(--ro-color-surface-hover)',
-              borderRadius: 'var(--ro-radius-md)',
-              border: '1px solid var(--ro-color-border)',
+              flexWrap: 'wrap',
+              gap: 'var(--ro-space-3)',
+              paddingTop: 'var(--ro-space-4)',
+              borderTop: '1px solid var(--ro-color-border)',
             }}
           >
             <div>
               <span style={{ fontWeight: 600, fontSize: 'var(--ro-font-size-sm)', display: 'block' }}>
                 Masa Durumu: {tableToEdit.isActive ? 'Aktif' : 'Pasif (Devre Dışı)'}
               </span>
-              <span style={{ fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-text-muted)' }}>
+              <span style={{ fontSize: 'var(--ro-font-size-sm)', color: 'var(--ro-color-text-secondary)' }}>
                 {tableToEdit.isActive
                   ? 'Pasife alındığında yeni müşteri oturumu açılamaz.'
                   : 'Aktife alındığında tekrar oturum açılabilir.'}
@@ -245,7 +245,7 @@ export const TableEditorSheet: React.FC<TableEditorSheetProps> = ({
             </div>
             <Button
               type="button"
-              variant={tableToEdit.isActive ? 'danger' : 'outline'}
+              variant={tableToEdit.isActive ? 'outline' : 'primary'}
               size="sm"
               disabled={isSaving}
               onClick={() => onToggleActive(tableToEdit)}
@@ -256,7 +256,7 @@ export const TableEditorSheet: React.FC<TableEditorSheetProps> = ({
         )}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--ro-space-2)', marginTop: 'var(--ro-space-2)' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--ro-space-2)', paddingTop: 'var(--ro-space-4)', borderTop: '1px solid var(--ro-color-border)' }}>
         <Button type="button" variant="outline" size="md" onClick={onClose} disabled={isSaving}>
           İptal
         </Button>

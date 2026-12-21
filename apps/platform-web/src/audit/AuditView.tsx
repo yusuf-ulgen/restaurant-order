@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { AuditEventDto, AuditPageDto, PlatformTenantPageDto } from '@restaurant-order/contracts';
-import { Badge, Button, Card, FormField, Input, Select } from '@restaurant-order/ui';
+import { Button, FormField, Icon, Input, Select } from '@restaurant-order/ui';
 import { api, errorText, useRemote } from '../api';
-import { ErrorText, PageTitle, Remote } from '../Feedback';
+import { ErrorText, PageTitle, Remote, Status } from '../Feedback';
 import { dateTime } from '../format';
 
 /** Sık aranan olaylar. Diğerleri listede kendi koduyla görünür. */
@@ -43,15 +43,17 @@ export function describeDetails(json?: string | null): string {
 const EventRow: React.FC<{ event: AuditEventDto }> = ({ event }) => {
   const details = describeDetails(event.detailsJson);
   return (
-    <li style={{ borderTop: '1px solid var(--ro-color-border)', padding: 'var(--ro-space-3) 0', overflowWrap: 'anywhere' }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ro-space-2)', alignItems: 'center' }}>
-        <strong>{EVENT_LABELS[event.eventType] ?? event.eventType}</strong>
-        {event.source === 'Platform' && <Badge variant="primary">Platform</Badge>}
-        <time dateTime={event.createdAtUtc} style={{ color: 'var(--ro-color-text-secondary)' }}>{dateTime(event.createdAtUtc)}</time>
-      </div>
-      <div>{[event.tenantName, event.actorEmail ?? 'Kişi kaydı yok', event.ipAddress].filter(Boolean).join(' · ')}</div>
-      {details && <div style={{ color: 'var(--ro-color-text-secondary)', fontSize: 'var(--ro-font-size-sm)' }}>{details}</div>}
-    </li>
+    <tr>
+      <td style={{ whiteSpace: 'nowrap' }}><time dateTime={event.createdAtUtc} className="pc-muted" style={{ fontVariantNumeric: 'tabular-nums' }}>{dateTime(event.createdAtUtc)}</time></td>
+      <th scope="row">
+        <span className="pc-name">{EVENT_LABELS[event.eventType] ?? event.eventType}</span>
+        {event.source === 'Platform' && <span className="pc-sub"><Status tone="info">Platform</Status></span>}
+      </th>
+      <td style={{ overflowWrap: 'anywhere' }}>{event.tenantName ?? <span className="pc-muted">Tüm platform</span>}</td>
+      <td style={{ overflowWrap: 'anywhere' }}>{event.actorEmail ?? <span className="pc-muted">Kişi kaydı yok</span>}</td>
+      <td className="pc-code" style={{ whiteSpace: 'nowrap' }}>{event.ipAddress}</td>
+      <td style={{ overflowWrap: 'anywhere', color: 'var(--ro-color-text-secondary)', minWidth: '16ch' }}>{details}</td>
+    </tr>
   );
 };
 
@@ -79,12 +81,30 @@ const EventList: React.FC<{ query: string }> = ({ query }) => {
       {(page) => {
         const items = [page, ...more].flatMap((p) => p.items);
         const last = items[items.length - 1];
-        if (!last) return <p>Bu koşullara uyan kayıt yok.</p>;
+        if (!last) return <p className="pc-empty">Bu koşullara uyan kayıt yok.</p>;
+        const hasMore = (more[more.length - 1] ?? page).hasMore;
         return (
           <>
-            <ul aria-label="Denetim kayıtları" style={{ listStyle: 'none', margin: 0, padding: 0 }}>{items.map((e) => <EventRow key={e.id} event={e} />)}</ul>
-            {error && <ErrorText>{error}</ErrorText>}
-            {(more[more.length - 1] ?? page).hasMore && <Button variant="outline" loading={isBusy} disabled={isBusy} onClick={() => void loadMore(last)}>Daha Eski Kayıtlar</Button>}
+            <div className="pc-scroll">
+              <table className="pc-table" aria-label="Denetim kayıtları">
+                <thead>
+                  <tr>
+                    <th scope="col">Zaman</th>
+                    <th scope="col">Olay</th>
+                    <th scope="col">İşletme</th>
+                    <th scope="col">Kişi</th>
+                    <th scope="col">IP adresi</th>
+                    <th scope="col">Ayrıntı</th>
+                  </tr>
+                </thead>
+                <tbody>{items.map((e) => <EventRow key={e.id} event={e} />)}</tbody>
+              </table>
+            </div>
+            <div className="pc-panel-foot">
+              <span>{items.length} kayıt gösteriliyor{hasMore ? '' : ', hepsi bu kadar'}</span>
+              {error && <ErrorText>{error}</ErrorText>}
+              {hasMore && <Button variant="outline" size="sm" loading={isBusy} disabled={isBusy} onClick={() => void loadMore(last)}>Daha eski kayıtları yükle</Button>}
+            </div>
           </>
         );
       }}
@@ -111,10 +131,10 @@ export const AuditView: React.FC = () => {
   };
 
   return (
-    <section>
-      <PageTitle title="Denetim Günlüğü" description="Tüm işletmelerin güvenlik ve yönetim kayıtları. Kayıtlar değiştirilemez." />
-      <Card padding="md">
-        <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0 var(--ro-space-3)', alignItems: 'end' }}>
+    <section className="pc-page">
+      <PageTitle title="Denetim günlüğü" description="Tüm işletmelerin güvenlik ve yönetim kayıtları. Kayıtlar değiştirilemez." />
+      <div className="pc-panel">
+        <form onSubmit={handleSubmit} className="pc-toolbar" role="search" aria-label="Kayıt süzgeci">
           <FormField id="audit-tenant-search" label="İşletme ara"><Input type="search" value={tenantSearch} onChange={(e) => setTenantSearch(e.target.value)} /></FormField>
           <FormField id="audit-tenant" label="İşletme">
             <Select
@@ -128,11 +148,11 @@ export const AuditView: React.FC = () => {
           <FormField id="audit-event" label="Olay">
             <Select value={filter.eventType} onChange={(e) => setFilter({ ...filter, eventType: e.target.value })} options={[{ value: '', label: 'Tümü' }, ...Object.entries(EVENT_LABELS).map(([value, label]) => ({ value, label }))]} />
           </FormField>
-          <FormField id="audit-actor" label="Kişinin e-postası"><Input type="search" value={actor} onChange={(e) => setActor(e.target.value)} /></FormField>
-          <Button type="submit" variant="outline" style={{ minHeight: '44px', marginBottom: 'var(--ro-space-4)' }}>Ara</Button>
+          <FormField id="audit-actor" label="Kişinin e-postası" className="pc-grow"><Input type="search" value={actor} onChange={(e) => setActor(e.target.value)} /></FormField>
+          <Button type="submit" variant="outline"><Icon name="search" size={18} />Ara</Button>
         </form>
         <EventList key={query} query={query} />
-      </Card>
+      </div>
     </section>
   );
 };

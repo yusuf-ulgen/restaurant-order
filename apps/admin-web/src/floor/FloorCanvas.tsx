@@ -208,7 +208,7 @@ export const FloorCanvas: React.FC<FloorCanvasProps> = ({
               size="sm"
               onClick={handleDiscardChanges}
               disabled={isSaving}
-              style={{ color: '#ffffff', borderColor: '#ffffff' }}
+              className="floor-unsaved-discard"
             >
               Geri Al
             </Button>
@@ -219,7 +219,7 @@ export const FloorCanvas: React.FC<FloorCanvasProps> = ({
               disabled={isSaving}
               data-testid="save-batch-layout-btn"
             >
-              {isSaving ? 'Kaydediliyor...' : 'Tüm Değişiklikleri Kaydet (Atomic Save)'}
+              {isSaving ? 'Kaydediliyor...' : 'Yerleşimi kaydet'}
             </Button>
           </div>
         </div>
@@ -242,7 +242,7 @@ export const FloorCanvas: React.FC<FloorCanvasProps> = ({
           {/* Izgara */}
           <defs>
             <pattern id="floor-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#efd3ac" strokeWidth="0.8" />
+              <path d="M 40 0 L 0 0 0 40" className="floor-grid-line" />
             </pattern>
           </defs>
           <rect width={CANVAS_WIDTH} height={CANVAS_HEIGHT} fill="url(#floor-grid)" />
@@ -254,19 +254,20 @@ export const FloorCanvas: React.FC<FloorCanvasProps> = ({
             const activeSession = statusEntry?.activeSession;
             const sessionStatus = activeSession?.status;
 
-            let badgeFill = '#bfe5c8';
+            // Renkler floor.css içindeki belirteçlerden gelir: --floor-badge-<durum>.
+            let badgeTone = 'free';
             let badgeText = 'Boş';
             if (!table.isActive) {
-              badgeFill = '#cfc6ba';
+              badgeTone = 'inactive';
               badgeText = 'Pasif';
             } else if (sessionStatus === 'Open') {
-              badgeFill = '#b9e1ea';
+              badgeTone = 'open';
               badgeText = 'Açık';
             } else if (sessionStatus === 'Active') {
-              badgeFill = '#1f6f4a';
+              badgeTone = 'active';
               badgeText = 'Aktif';
             } else if (sessionStatus === 'BillRequested') {
-              badgeFill = '#ffcf6b';
+              badgeTone = 'bill';
               badgeText = 'Hesap';
             }
 
@@ -309,30 +310,29 @@ export const FloorCanvas: React.FC<FloorCanvasProps> = ({
                 )}
 
                 {/* Table Number */}
-                <text x={cx} y={cy - 10} className="table-label-number">
+                <text x={cx} y={cy - 12} className="table-label-number">
                   {table.tableNumber}
                 </text>
 
                 {/* Table Name */}
                 <text x={cx} y={cy + 8} className="table-label-name">
-                  {table.name} ({table.capacity}p)
+                  {table.name}, {table.capacity} kişi
                 </text>
 
                 {/* Status Badge */}
                 <rect
                   x={cx - 24}
-                  y={cy + 18}
+                  y={cy + 16}
                   width="48"
-                  height="16"
-                  rx="4"
-                  ry="4"
-                  fill={badgeFill}
+                  height="18"
+                  rx="9"
+                  ry="9"
+                  className={`table-badge table-badge--${badgeTone}`}
                 />
                 <text
                   x={cx}
-                  y={cy + 26}
-                  fill={sessionStatus === 'Active' ? '#ffffff' : '#2e1710'}
-                  className="table-badge-text"
+                  y={cy + 25.5}
+                  className={`table-badge-text table-badge-text--${badgeTone}`}
                 >
                   {badgeText}
                 </text>

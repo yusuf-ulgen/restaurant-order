@@ -91,9 +91,9 @@ describe('WAIT-07 OperationsCallsDrawer Component', () => {
     );
 
     // Sekmeler ve sayaçlar
-    expect(screen.getByText('🔔 Aktif Çağrılar')).toBeDefined();
-    expect(screen.getByText('🍽️ Hazır Ürünler')).toBeDefined();
-    expect(screen.getByText('📜 Olay Akışı')).toBeDefined();
+    expect(screen.getByRole('button', { name: /^Çağrılar/ })).toBeDefined();
+    expect(screen.getByRole('button', { name: /^Hazır Ürünler/ })).toBeDefined();
+    expect(screen.getByRole('button', { name: /^Olay Akışı/ })).toBeDefined();
 
     // Aktif çağrılar tabında Masa 4 ve Masa 7 listelenmeli
     expect(screen.getByText('Masa 4')).toBeDefined();

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, FormField, Input } from '@restaurant-order/ui';
+import { FormField, Input } from '@restaurant-order/ui';
 
 export interface ThemeColors {
   primaryColor: string;
@@ -15,67 +15,47 @@ export interface ThemeColorFieldsProps {
   onChange: (field: keyof ThemeColors, value: string) => void;
 }
 
-export const ThemeColorFields: React.FC<ThemeColorFieldsProps> = ({ colors, onChange }) => {
-  return (
-    <Card padding="md">
-      <h3 style={{ fontSize: 'var(--ro-font-size-md)', fontWeight: 'bold', marginBottom: 'var(--ro-space-3)' }}>
-        Tasarım Renkleri (Hex Değerleri)
-      </h3>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--ro-space-4)' }}>
-        <FormField id="primaryColor" label="Primary Renk" required>
-          <Input
-            value={colors.primaryColor}
-            onChange={(e) => onChange('primaryColor', e.target.value)}
-            placeholder="#c2410c"
-            required
-          />
-        </FormField>
+const FIELDS: { key: keyof ThemeColors; label: string; description: string }[] = [
+  { key: 'primaryColor', label: 'Ana renk', description: 'Düğmeler, bağlantılar ve seçili öğeler' },
+  { key: 'primaryHoverColor', label: 'Ana renk (üzerine gelince)', description: 'Ana rengin bir ton koyusu' },
+  { key: 'secondaryColor', label: 'İkincil renk', description: 'Yardımcı göstergeler' },
+  { key: 'accentColor', label: 'Vurgu rengi', description: 'Yalnızca dikkat isteyen anlar: çağrı, yeni sipariş' },
+  { key: 'surfaceColor', label: 'Yüzey', description: 'Kartlar ve formların zemini' },
+  { key: 'backgroundColor', label: 'Sayfa zemini', description: 'Yüzeylerin arkasındaki zemin' },
+];
 
-        <FormField id="primaryHoverColor" label="Primary Hover" required>
-          <Input
-            value={colors.primaryHoverColor}
-            onChange={(e) => onChange('primaryHoverColor', e.target.value)}
-            placeholder="#9a3412"
-            required
-          />
-        </FormField>
+const HEX = /^#[0-9a-fA-F]{6}$/;
 
-        <FormField id="secondaryColor" label="Secondary Renk" required>
-          <Input
-            value={colors.secondaryColor}
-            onChange={(e) => onChange('secondaryColor', e.target.value)}
-            placeholder="#2f6b4a"
-            required
-          />
-        </FormField>
-
-        <FormField id="accentColor" label="Accent Renk" required>
-          <Input
-            value={colors.accentColor}
-            onChange={(e) => onChange('accentColor', e.target.value)}
-            placeholder="#f2a71b"
-            required
-          />
-        </FormField>
-
-        <FormField id="surfaceColor" label="Surface (Yüzey)" required>
-          <Input
-            value={colors.surfaceColor}
-            onChange={(e) => onChange('surfaceColor', e.target.value)}
-            placeholder="#ffffff"
-            required
-          />
-        </FormField>
-
-        <FormField id="backgroundColor" label="Background (Arka Plan)" required>
-          <Input
-            value={colors.backgroundColor}
-            onChange={(e) => onChange('backgroundColor', e.target.value)}
-            placeholder="#fdeee0"
-            required
-          />
-        </FormField>
-      </div>
-    </Card>
-  );
-};
+export const ThemeColorFields: React.FC<ThemeColorFieldsProps> = ({ colors, onChange }) => (
+  <fieldset className="adm-fieldset">
+    <legend>Renkler</legend>
+    <p className="adm-fieldset__desc">Altı haneli hex değeri yazın (ör. #rrggbb) veya renk kutusundan seçin. Kontrast düşükse metin okunmaz; önizlemeden denetleyin.</p>
+    <div className="adm-grid-2">
+      {FIELDS.map(({ key, label, description }) => (
+        <div key={key} className="adm-color-field">
+          {HEX.test(colors[key]) ? (
+            <input
+              type="color"
+              className="adm-color-swatch"
+              value={colors[key].toLowerCase()}
+              onChange={(e) => onChange(key, e.target.value)}
+              aria-label={`${label} seçici`}
+            />
+          ) : (
+            <span className="adm-color-swatch adm-color-swatch--empty" aria-hidden="true" />
+          )}
+          <FormField id={key} label={label} description={description} required style={{ flex: 1, marginBottom: 0 }}>
+            <Input
+              value={colors[key]}
+              onChange={(e) => onChange(key, e.target.value)}
+              placeholder="#rrggbb"
+              spellCheck={false}
+              required
+              style={{ fontFamily: 'var(--ro-font-mono)', fontSize: 'var(--ro-font-size-sm)' }}
+            />
+          </FormField>
+        </div>
+      ))}
+    </div>
+  </fieldset>
+);

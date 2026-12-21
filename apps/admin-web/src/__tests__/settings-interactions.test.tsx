@@ -149,8 +149,8 @@ describe('Settings Views Comprehensive Interactions', () => {
       expect(screen.getByText('Test Restaurant')).toBeDefined();
       expect(screen.getByText('Best Food in Town')).toBeDefined();
       expect(screen.getByText('Branch: Central')).toBeDefined();
-      expect(screen.getByText('Primary Buton')).toBeDefined();
-      expect(screen.getByText('Accent Vurgu')).toBeDefined();
+      expect(screen.getByText('Ana düğme')).toBeDefined();
+      expect(screen.getByText('Vurgu')).toBeDefined();
     });
 
     it('renders without logo and uses fallbacks', () => {
@@ -164,7 +164,7 @@ describe('Settings Views Comprehensive Interactions', () => {
           footerText="Footer Text Copyright"
         />
       );
-      expect(screen.getByText('R')).toBeDefined();
+      expect(screen.getByText('D')).toBeDefined();
       expect(screen.getByText('Display Name Restoran')).toBeDefined();
       expect(screen.getByText('Footer Text Copyright')).toBeDefined();
     });
@@ -241,7 +241,7 @@ describe('Settings Views Comprehensive Interactions', () => {
       });
 
       // Move down area-1
-      const moveDownBtn = screen.getAllByRole('button', { name: /^A/ })[0]!;
+      const moveDownBtn = screen.getAllByRole('button', { name: 'Aşağı taşı' })[0]!;
       fireEvent.click(moveDownBtn);
 
       await waitFor(() => {
@@ -310,7 +310,7 @@ describe('Settings Views Comprehensive Interactions', () => {
       });
 
       // Reorder
-      const moveDownBtn = screen.getAllByRole('button', { name: /^A/ })[0]!;
+      const moveDownBtn = screen.getAllByRole('button', { name: 'Aşağı taşı' })[0]!;
       fireEvent.click(moveDownBtn);
 
       await waitFor(() => {

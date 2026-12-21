@@ -4,6 +4,7 @@ import {
   EmptyState,
   ErrorState,
   Button,
+  Icon,
 } from '@restaurant-order/ui';
 import {
   TableFloorStatusDto,
@@ -157,9 +158,9 @@ export const OperationsFloorContainer: React.FC<OperationsFloorContainerProps> =
 
   if (isLoading && tables.length === 0) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '320px', gap: '1rem' }}>
+      <div className="ops-loading">
         <Spinner size="lg" />
-        <p style={{ color: 'var(--ro-color-text-secondary)', margin: 0 }}>Kat planı ve masalar yükleniyor...</p>
+        <p>Kat planı ve masalar yükleniyor…</p>
       </div>
     );
   }
@@ -176,51 +177,32 @@ export const OperationsFloorContainer: React.FC<OperationsFloorContainerProps> =
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      {/* Aktif Çağrılar & Hazır Ürünler Hızlı Çubuğu */}
+    <div className="ops-stack">
+      {/* Aktif çağrılar ve hazır ürünler: şu an ilgilenilmesi gereken tek şerit, bu yüzden safran. */}
       {(liveEventCount > 0 || readyItemsCount > 0) && onOpenCallsModal && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '10px 14px',
-            backgroundColor: readyItemsCount > 0 ? 'var(--ro-color-success-subtle)' : 'var(--ro-color-warning-subtle)',
-            border: `1px solid ${readyItemsCount > 0 ? 'var(--ro-color-success-border)' : 'var(--ro-color-warning-border)'}`,
-            borderRadius: 'var(--ro-radius-md, 8px)',
-          }}
-        >
-          <span style={{ fontSize: '0.9rem', fontWeight: 600, color: readyItemsCount > 0 ? 'var(--ro-color-success-text)' : 'var(--ro-color-warning-text)' }}>
-            {readyItemsCount > 0 ? '🍽️' : '🔔'}{' '}
-            {terminalName ? `${terminalName}: ` : ''}
-            {liveEventCount > 0 && `Bekleyen ${liveEventCount} servis çağrısı`}
-            {liveEventCount > 0 && readyItemsCount > 0 && ' ve '}
-            {readyItemsCount > 0 && `${readyItemsCount} hazır ürün servise hazır`}!
-          </span>
-          <Button variant="outline" size="sm" onClick={onOpenCallsModal} style={{ minHeight: '36px' }}>
+        <div className="ops-note ops-note--attention">
+          <Icon name={liveEventCount > 0 ? 'serviceBell' : 'utensils'} size={20} />
+          <p className="ops-note__text">
+            <strong>
+              {terminalName ? `${terminalName}: ` : ''}
+              {liveEventCount > 0 && `Bekleyen ${liveEventCount} servis çağrısı`}
+              {liveEventCount > 0 && readyItemsCount > 0 && ' ve '}
+              {readyItemsCount > 0 && `${readyItemsCount} hazır ürün servise hazır`}!
+            </strong>
+          </p>
+          <Button variant="primary" size="sm" onClick={onOpenCallsModal} style={{ minHeight: '40px' }}>
             Görüntüle
           </Button>
         </div>
       )}
 
-      {/* Bayat Veri / Çevrimdışı İkazı */}
+      {/* Bayat veri / çevrimdışı uyarısı */}
       {isStaleData && (
-        <div
-          role="status"
-          style={{
-            padding: '8px 14px',
-            backgroundColor: 'var(--ro-color-warning-subtle)',
-            border: '1px solid var(--ro-color-warning-border)',
-            borderRadius: '6px',
-            color: 'var(--ro-color-warning-text)',
-            fontSize: '0.85rem',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <span>⚠️ Sunucuyla bağlantı kurulamadı. Ekrandaki masa verileri güncel olmayabilir.</span>
-          <Button variant="outline" size="sm" onClick={() => loadFloorData(false)} style={{ minHeight: '36px' }}>
+        <div role="status" className="ops-note ops-note--warning">
+          <Icon name="wifiOff" size={20} />
+          <p className="ops-note__text">Sunucuyla bağlantı kurulamadı. Ekrandaki masa verileri güncel olmayabilir.</p>
+          <Button variant="outline" size="sm" onClick={() => loadFloorData(false)} style={{ minHeight: '40px' }}>
+            <Icon name="refresh" size={16} />
             Yenile
           </Button>
         </div>
@@ -230,7 +212,7 @@ export const OperationsFloorContainer: React.FC<OperationsFloorContainerProps> =
       {tables.length === 0 ? (
         <EmptyState
           title="Tanımlı Masa Bulunamadı"
-          description="Bu şubede henüz kayıtlı masa bulunmamaktadır. Masa tanımlamalarını restoran yönetim panelinden yapabilirsiniz."
+          description="Bu şubede kayıtlı masa yok. Masaları yönetim panelinde tanımlayın, ardından listeyi yenileyin."
           actionLabel="Yenile"
           onAction={() => loadFloorData(false)}
         />

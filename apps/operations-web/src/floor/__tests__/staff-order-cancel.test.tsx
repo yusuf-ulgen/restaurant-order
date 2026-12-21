@@ -90,7 +90,7 @@ describe('WAIT-04 Order Item Cancellation & Supervisor Void', () => {
     );
 
     expect(screen.getByText('Kalem İptali (Hazırlık Öncesi)')).toBeDefined();
-    expect(screen.queryByText(/Yönetici Onayı gereklidir/)).toBeNull();
+    expect(screen.queryByText(/yönetici onayı gerekir/)).toBeNull();
 
     fireEvent.click(screen.getByText('Kalemi İptal Et'));
 
@@ -150,7 +150,7 @@ describe('WAIT-04 Order Item Cancellation & Supervisor Void', () => {
     );
 
     expect(screen.getByText('Yönetici Kalem İptali (Supervisor Void)')).toBeDefined();
-    expect(screen.getByText(/Yönetici Onayı gereklidir/)).toBeDefined();
+    expect(screen.getByText(/yönetici onayı gerekir/)).toBeDefined();
 
     fireEvent.click(screen.getByText('Kalemi İptal Et'));
     expect(screen.getByText(/Lütfen onay verecek müdürü seçin/)).toBeDefined();

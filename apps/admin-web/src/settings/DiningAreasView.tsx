@@ -1,12 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  Card,
-  Button,
-  Spinner,
-  EmptyState,
-  Badge,
-  BottomSheet,
-} from '@restaurant-order/ui';
+import { Button, Icon, Spinner, Badge, BottomSheet } from '@restaurant-order/ui';
+import { EmptyBlock, Note, PageHead, ReorderButtons } from '../layout/AdminPage';
 import {
   fetchWithCsrf,
   DiningAreaContract,
@@ -224,122 +218,76 @@ export const DiningAreasView: React.FC<DiningAreasViewProps> = ({ onCancel }) =>
   };
 
   return (
-    <div className="dining-areas-view" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-4)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--ro-space-3)' }}>
-        <div>
-          <h2 style={{ margin: 0, fontSize: 'var(--ro-font-size-lg)', fontWeight: 'var(--ro-font-weight-bold)' }}>
-            Masa Alanları (Dining Areas)
-          </h2>
-          <p style={{ margin: 'var(--ro-space-1) 0 0', color: 'var(--ro-color-text-secondary)', fontSize: 'var(--ro-font-size-sm)' }}>
-            {selectedBranch?.name || 'Seçili Şube'} altındaki servis ve oturma alanları
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: 'var(--ro-space-2)' }}>
-          {onCancel && (
-            <Button variant="outline" size="sm" onClick={onCancel}>
-              Kapat
+    <div className="dining-areas-view adm-page">
+      <PageHead
+        title="Masa Alanları"
+        description={`${selectedBranch?.name || 'Seçili şube'} içindeki salon, bahçe ve teras gibi oturma alanları. Masalar bu alanlara yerleştirilir; sıra, garson ekranındaki sekme sırasıdır.`}
+        actions={
+          <>
+            {onCancel && (
+              <Button variant="ghost" size="md" onClick={onCancel}>
+                Kapat
+              </Button>
+            )}
+            <Button variant="primary" size="md" onClick={handleOpenCreate} data-testid="add-dining-area-button">
+              <Icon name="plus" size={18} /> Alan ekle
             </Button>
-          )}
-          <Button variant="primary" size="sm" onClick={handleOpenCreate} data-testid="add-dining-area-button">
-            + Yeni Alan Ekle
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
-      {errorMessage && (
-        <Card padding="sm">
-          <div data-testid="dining-area-error" style={{ color: 'var(--ro-color-danger)', fontSize: 'var(--ro-font-size-sm)' }}>
-            {errorMessage}
-          </div>
-        </Card>
-      )}
-
-      {successMessage && (
-        <Card padding="sm">
-          <div data-testid="dining-area-success" style={{ color: 'var(--ro-color-success)', fontSize: 'var(--ro-font-size-sm)' }}>
-            {successMessage}
-          </div>
-        </Card>
-      )}
+      {errorMessage && <Note tone="error" data-testid="dining-area-error">{errorMessage}</Note>}
+      {successMessage && <Note tone="success" role="status" data-testid="dining-area-success">{successMessage}</Note>}
 
       {isLoading ? (
         <div data-testid="dining-areas-loading" style={{ display: 'flex', justifyContent: 'center', padding: 'var(--ro-space-6)' }}>
           <Spinner size="lg" label="Alanlar yükleniyor..." />
         </div>
       ) : areas.length === 0 ? (
-        <Card padding="lg">
-          <EmptyState
-            title="Henüz Tanımlı Alan Yok"
-            description="Şubenizde masa yerleşimlerini gruplamak için İç Mekan, Teras vb. alanlar oluşturabilirsiniz."
-            actionLabel="İlk Alanı Oluştur"
-            onAction={handleOpenCreate}
-          />
-        </Card>
+        <EmptyBlock
+          title="Henüz Tanımlı Alan Yok"
+          description="Masaları gruplamak için iç salon, bahçe veya teras gibi alanlar oluşturun."
+          action={<Button variant="outline" onClick={handleOpenCreate}>İlk alanı oluştur</Button>}
+        />
       ) : (
-        <div className="dining-areas-list" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-3)' }}>
+        <ol className="adm-list dining-areas-list">
           {areas.map((area, idx) => (
-            <Card key={area.id} padding="md">
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 'var(--ro-space-3)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-3)' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <button
-                      type="button"
-                      aria-label="Yukarı taşı"
-                      disabled={idx === 0}
-                      onClick={() => handleMove(idx, 'up')}
-                      style={{ border: 'none', background: 'none', cursor: idx === 0 ? 'default' : 'pointer', opacity: idx === 0 ? 0.3 : 1 }}
-                    >
-                      ▲
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Aşağı taşı"
-                      disabled={idx === areas.length - 1}
-                      onClick={() => handleMove(idx, 'down')}
-                      style={{ border: 'none', background: 'none', cursor: idx === areas.length - 1 ? 'default' : 'pointer', opacity: idx === areas.length - 1 ? 0.3 : 1 }}
-                    >
-                      ▼
-                    </button>
-                  </div>
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-2)' }}>
-                      <strong style={{ fontSize: 'var(--ro-font-size-md)' }}>{area.name}</strong>
-                      <Badge variant="neutral">{area.code}</Badge>
-                      <Badge variant={area.isActive ? 'success' : 'warning'}>
-                        {area.isActive ? 'Aktif' : 'Pasif'}
-                      </Badge>
-                    </div>
-                    <span style={{ fontSize: 'var(--ro-font-size-xs)', color: 'var(--ro-color-text-secondary)' }}>
-                      Tür: {AREA_TYPES.find((t) => t.value === area.areaType)?.label || area.areaType}
-                    </span>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', gap: 'var(--ro-space-2)', alignItems: 'center' }}>
-                  <Button variant="outline" size="sm" onClick={() => handleOpenEdit(area)} data-testid={`edit-area-${area.id}`}>
-                    Düzenle
-                  </Button>
-                  <Button
-                    variant={area.isActive ? 'ghost' : 'outline'}
-                    size="sm"
-                    onClick={() => handleToggleActive(area)}
-                    data-testid={`toggle-area-${area.id}`}
-                  >
-                    {area.isActive ? 'Pasife Al' : 'Aktifleştir'}
-                  </Button>
+            <li key={area.id} className="adm-row">
+              <div className="adm-row__main" style={{ display: 'flex', alignItems: 'center', gap: 'var(--ro-space-4)' }}>
+                <ReorderButtons
+                  isFirst={idx === 0}
+                  isLast={idx === areas.length - 1}
+                  onUp={() => handleMove(idx, 'up')}
+                  onDown={() => handleMove(idx, 'down')}
+                />
+                <div style={{ minWidth: 0 }}>
+                  <p className="adm-row__title" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--ro-space-2)' }}>
+                    <span>{area.name}</span>
+                    <Badge variant={area.isActive ? 'success' : 'warning'}>{area.isActive ? 'Aktif' : 'Pasif'}</Badge>
+                  </p>
+                  <p className="adm-row__meta" style={{ display: 'flex', flexWrap: 'wrap', gap: '0 var(--ro-space-4)' }}>
+                    <code className="adm-code">{area.code}</code>
+                    <span>{AREA_TYPES.find((t) => t.value === area.areaType)?.label || area.areaType}</span>
+                  </p>
                 </div>
               </div>
-            </Card>
+
+              <div className="adm-row__actions">
+                <Button variant="outline" size="sm" onClick={() => handleOpenEdit(area)} data-testid={`edit-area-${area.id}`}>
+                  <Icon name="pen" size={16} /> Düzenle
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleToggleActive(area)}
+                  data-testid={`toggle-area-${area.id}`}
+                >
+                  {area.isActive ? 'Pasife Al' : 'Aktifleştir'}
+                </Button>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       )}
 
       {/* Form BottomSheet / Dialog */}
@@ -348,9 +296,9 @@ export const DiningAreasView: React.FC<DiningAreasViewProps> = ({ onCancel }) =>
         onClose={handleCloseForm}
         title={editingArea ? 'Alanı Düzenle' : 'Yeni Masa Alanı Oluştur'}
       >
-        <form onSubmit={handleSubmitForm} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ro-space-4)', padding: 'var(--ro-space-2)' }}>
+        <form onSubmit={handleSubmitForm} className="adm-plain-form">
           <div>
-            <label htmlFor="area-name-input" style={{ display: 'block', marginBottom: 'var(--ro-space-1)', fontWeight: 'var(--ro-font-weight-medium)', fontSize: 'var(--ro-font-size-sm)' }}>
+            <label htmlFor="area-name-input">
               Alan Adı *
             </label>
             <input
@@ -361,13 +309,12 @@ export const DiningAreasView: React.FC<DiningAreasViewProps> = ({ onCancel }) =>
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
               placeholder="Örn: Ön Bahçe, Teras Bölümü"
-              style={{ width: '100%', padding: 'var(--ro-space-2)', borderRadius: 'var(--ro-radius-md)', border: '1px solid var(--ro-color-border)' }}
             />
           </div>
 
           <div>
-            <label htmlFor="area-code-input" style={{ display: 'block', marginBottom: 'var(--ro-space-1)', fontWeight: 'var(--ro-font-weight-medium)', fontSize: 'var(--ro-font-size-sm)' }}>
-              Alan Kodu / Slug * {editingArea && <span style={{ color: 'var(--ro-color-text-secondary)' }}>(Değiştirilemez)</span>}
+            <label htmlFor="area-code-input">
+              Alan Kodu / Slug * {editingArea && <span className="adm-muted" style={{ display: 'inline' }}>(Değiştirilemez)</span>}
             </label>
             <input
               id="area-code-input"
@@ -378,12 +325,11 @@ export const DiningAreasView: React.FC<DiningAreasViewProps> = ({ onCancel }) =>
               value={formCode}
               onChange={(e) => setFormCode(e.target.value)}
               placeholder="Örn: on-bahce, teras-1"
-              style={{ width: '100%', padding: 'var(--ro-space-2)', borderRadius: 'var(--ro-radius-md)', border: '1px solid var(--ro-color-border)', opacity: editingArea ? 0.7 : 1 }}
             />
           </div>
 
           <div>
-            <label htmlFor="area-type-select" style={{ display: 'block', marginBottom: 'var(--ro-space-1)', fontWeight: 'var(--ro-font-weight-medium)', fontSize: 'var(--ro-font-size-sm)' }}>
+            <label htmlFor="area-type-select">
               Alan Türü
             </label>
             <select
@@ -391,7 +337,6 @@ export const DiningAreasView: React.FC<DiningAreasViewProps> = ({ onCancel }) =>
               data-testid="area-type-select"
               value={formType}
               onChange={(e) => setFormType(e.target.value as DiningAreaType)}
-              style={{ width: '100%', padding: 'var(--ro-space-2)', borderRadius: 'var(--ro-radius-md)', border: '1px solid var(--ro-color-border)' }}
             >
               {AREA_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -401,7 +346,7 @@ export const DiningAreasView: React.FC<DiningAreasViewProps> = ({ onCancel }) =>
             </select>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--ro-space-2)', marginTop: 'var(--ro-space-4)' }}>
+          <div className="adm-plain-form__actions">
             <Button variant="ghost" size="md" onClick={handleCloseForm} type="button">
               İptal
             </Button>

@@ -104,7 +104,7 @@ test.describe('Admin Panel E2E (Phase 14)', () => {
     await drawer.getByRole('button', { name: /İptal Et$/ }).click();
     const modal = waiter.getByRole('dialog', { name: /Yönetici Kalem İptali/ });
     await modal.getByLabel(/Onay Verecek Müdür/).selectOption({ label: name });
-    await modal.getByLabel(/4 Haneli PIN/).fill('7391');
+    await modal.getByLabel(/Yönetici PIN/).fill('7391');
     await modal.getByRole('button', { name: 'Kalemi İptal Et' }).click();
     await expect(modal).toBeHidden({ timeout: 10000 });
     const current = await (await request.get(`/api/v1/floor/branches/${scenario.branchId}/sessions/${scenario.sessionId}/orders/${order.id}`, { headers: bearer() })).json();

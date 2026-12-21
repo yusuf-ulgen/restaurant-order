@@ -86,7 +86,7 @@ describe('FloorLayoutAndQrView Component', () => {
       expect(screen.getByTestId('area-tab-area-2')).toBeDefined();
     });
 
-    expect(screen.getByText('Masa Düzeni & QR Yönetimi')).toBeDefined();
+    expect(screen.getByText('Masa düzeni ve QR kodları')).toBeDefined();
     expect(screen.getByTestId('create-table-btn')).toBeDefined();
   });
 

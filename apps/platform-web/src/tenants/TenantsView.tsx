@@ -1,41 +1,64 @@
 import React, { useState } from 'react';
 import { CreateTenantRequest, PlatformTenantDto, PlatformTenantPageDto, SubscriptionPlanDto, TenantStatus } from '@restaurant-order/contracts';
-import { Badge, Button, Card, FormField, Input, Modal, Select } from '@restaurant-order/ui';
+import { Button, FormField, Icon, Input, Modal, Select } from '@restaurant-order/ui';
 import { api, errorText, useRemote } from '../api';
-import { ErrorText, PageTitle, Remote } from '../Feedback';
+import { ErrorText, Notice, PageTitle, Remote, Status, Tone } from '../Feedback';
 import { date } from '../format';
 import { AdminInviteForm, PlanPicker, StatusForm } from './TenantActions';
 import { TenantForm } from './TenantForm';
 
-const STATUS: Record<TenantStatus, { label: string; variant: 'success' | 'warning' | 'neutral' }> = {
-  Active: { label: 'Etkin', variant: 'success' },
-  Suspended: { label: 'Askıda', variant: 'warning' },
-  Closed: { label: 'Kapalı', variant: 'neutral' },
+const STATUS: Record<TenantStatus, { label: string; tone: Tone }> = {
+  Active: { label: 'Etkin', tone: 'success' },
+  Suspended: { label: 'Askıda', tone: 'warning' },
+  Closed: { label: 'Kapalı', tone: 'neutral' },
 };
 
 type ActionKind = 'suspend' | 'activate' | 'plan' | 'invite';
-const ACTION_TITLES: Record<ActionKind, string> = { suspend: 'askıya al', activate: 'yeniden aç', plan: 'plan', invite: 'yönetici davet et' };
+const ACTION_TITLES: Record<ActionKind, string> = { suspend: 'İşletmeyi askıya al', activate: 'İşletmeyi yeniden aç', plan: 'Planı değiştir', invite: 'Yönetici davet et' };
 
-const TenantCard: React.FC<{ tenant: PlatformTenantDto; onAction: (kind: ActionKind) => void }> = ({ tenant, onAction }) => (
-  <Card padding="md">
-    <article aria-label={tenant.name} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ro-space-3)', justifyContent: 'space-between', alignItems: 'center' }}>
-      <div style={{ minWidth: 0 }}>
-        <strong style={{ overflowWrap: 'anywhere' }}>{tenant.name}</strong> <Badge variant={STATUS[tenant.status].variant}>{STATUS[tenant.status].label}</Badge>
-        <div style={{ color: 'var(--ro-color-text-secondary)', overflowWrap: 'anywhere' }}>
-          {tenant.slug} · {tenant.activeBranches} şube · {tenant.openTables} açık masa · {tenant.planName ?? 'Plan seçilmedi'} · {date(tenant.createdAtUtc)}
-        </div>
-      </div>
+const TenantRow: React.FC<{ tenant: PlatformTenantDto; onAction: (kind: ActionKind) => void }> = ({ tenant, onAction }) => (
+  <tr aria-label={tenant.name}>
+    <th scope="row">
+      <span className="pc-name">{tenant.name}</span>
+      <span className="pc-sub"><span className="pc-code">{tenant.slug}</span>, {date(tenant.createdAtUtc)} açıldı</span>
+    </th>
+    <td><Status tone={STATUS[tenant.status].tone}>{STATUS[tenant.status].label}</Status></td>
+    <td>{tenant.planName ?? <span className="pc-muted">Plan seçilmedi</span>}</td>
+    <td className="pc-num">{tenant.activeBranches}</td>
+    <td className="pc-num"><span className="ro-figure" style={{ fontSize: 'var(--ro-font-size-lg)' }}>{tenant.openTables}</span></td>
+    <td>
       {tenant.status !== 'Closed' && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ro-space-2)' }}>
-          <Button variant="outline" onClick={() => onAction('invite')}>Yönetici Davet Et</Button>
-          <Button variant="outline" onClick={() => onAction('plan')}>Plan</Button>
+        <div className="pc-actions">
+          <Button variant="ghost" size="sm" onClick={() => onAction('invite')}>Yönetici davet et</Button>
+          <Button variant="ghost" size="sm" onClick={() => onAction('plan')}>Planı değiştir</Button>
           {tenant.status === 'Active'
-            ? <Button variant="danger" onClick={() => onAction('suspend')}>Askıya Al</Button>
-            : <Button variant="primary" onClick={() => onAction('activate')}>Yeniden Aç</Button>}
+            ? <Button variant="outline" size="sm" onClick={() => onAction('suspend')} style={{ color: 'var(--ro-color-error-text)' }}>Askıya al</Button>
+            : <Button variant="outline" size="sm" onClick={() => onAction('activate')}>Yeniden aç</Button>}
         </div>
       )}
-    </article>
-  </Card>
+    </td>
+  </tr>
+);
+
+const TenantTable: React.FC<{ items: PlatformTenantDto[]; onAction: (kind: ActionKind, tenant: PlatformTenantDto) => void }> = ({ items, onAction }) => (
+  <div className="pc-scroll">
+    <table className="pc-table">
+      <caption className="pc-sr">İşletmeler</caption>
+      <thead>
+        <tr>
+          <th scope="col">İşletme</th>
+          <th scope="col">Durum</th>
+          <th scope="col">Plan</th>
+          <th scope="col" className="pc-num">Şube</th>
+          <th scope="col" className="pc-num">Açık masa</th>
+          <th scope="col"><span className="pc-sr">İşlemler</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((t) => <TenantRow key={t.id} tenant={t} onAction={(kind) => onAction(kind, t)} />)}
+      </tbody>
+    </table>
+  </div>
 );
 
 export const TenantsView: React.FC = () => {
@@ -99,39 +122,47 @@ export const TenantsView: React.FC = () => {
     setFilter({ ...filter, search: search.trim(), page: 1 });
   };
 
+  const newTenant = (
+    <Button variant="primary" onClick={() => { clearMessages(); setIsCreating(true); }}><Icon name="plus" size={18} />Yeni işletme</Button>
+  );
+
   return (
-    <section>
-      <PageTitle title="İşletmeler" description="Platformdaki restoranlar" action={<Button variant="primary" onClick={() => { clearMessages(); setIsCreating(true); }}>Yeni İşletme</Button>} />
-      {notice && <p role="status" style={{ color: 'var(--ro-color-success-text)' }}>{notice}</p>}
-      <form onSubmit={handleSearch} style={{ display: 'flex', flexWrap: 'wrap', gap: '0 var(--ro-space-3)', alignItems: 'flex-end' }}>
-        <FormField id="tenant-search" label="Ad veya kod" style={{ flex: '1 1 220px' }}><Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} /></FormField>
-        <FormField id="tenant-status" label="Durum">
-          <Select value={filter.status} onChange={(e) => setFilter({ ...filter, status: e.target.value, page: 1 })} options={[{ value: '', label: 'Tümü' }, ...Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }))]} />
-        </FormField>
-        <Button type="submit" variant="outline" style={{ minHeight: '44px', marginBottom: 'var(--ro-space-4)' }}>Ara</Button>
-      </form>
-      <Remote remote={tenants}>
-        {({ items, totalCount, page, pageSize }) => (
-          <>
-            <p>{totalCount === 0 ? 'Bu koşullara uyan işletme yok.' : `${totalCount} işletme`}</p>
-            <div style={{ display: 'grid', gap: 'var(--ro-space-3)' }}>
-              {items.map((t) => <TenantCard key={t.id} tenant={t} onAction={(kind) => { clearMessages(); setAction({ kind, tenant: t }); }} />)}
-            </div>
-            {totalCount > pageSize && (
-              <nav aria-label="Sayfalar" style={{ display: 'flex', gap: 'var(--ro-space-3)', alignItems: 'center', marginTop: 'var(--ro-space-4)' }}>
-                <Button variant="outline" disabled={page === 1} onClick={() => setFilter({ ...filter, page: page - 1 })}>Önceki</Button>
-                <span>{page} / {Math.ceil(totalCount / pageSize)}</span>
-                <Button variant="outline" disabled={page * pageSize >= totalCount} onClick={() => setFilter({ ...filter, page: page + 1 })}>Sonraki</Button>
-              </nav>
-            )}
-          </>
-        )}
-      </Remote>
-      <Modal isOpen={isCreating} onClose={close} title="Yeni işletme">
+    <section className="pc-page">
+      <PageTitle title="İşletmeler" description="Platformdaki restoranlar. Askıya alma, plan ve yönetici daveti buradan yapılır." action={newTenant} />
+      {notice && <Notice>{notice}</Notice>}
+      <div className="pc-panel">
+        <form onSubmit={handleSearch} className="pc-toolbar" role="search" aria-label="İşletme süzgeci">
+          <FormField id="tenant-search" label="Ad veya kod" className="pc-grow"><Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} /></FormField>
+          <FormField id="tenant-status" label="Durum">
+            <Select value={filter.status} onChange={(e) => setFilter({ ...filter, status: e.target.value, page: 1 })} options={[{ value: '', label: 'Tümü' }, ...Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }))]} />
+          </FormField>
+          <Button type="submit" variant="outline"><Icon name="search" size={18} />Ara</Button>
+        </form>
+        <Remote remote={tenants}>
+          {({ items, totalCount, page, pageSize }) => (
+            <>
+              {totalCount === 0
+                ? <p className="pc-empty">Bu koşullara uyan işletme yok. Aramayı değiştirin veya yeni bir işletme açın.</p>
+                : <TenantTable items={items} onAction={(kind, t) => { clearMessages(); setAction({ kind, tenant: t }); }} />}
+              <div className="pc-panel-foot">
+                <span>{totalCount === 0 ? 'Sonuç yok' : `${totalCount} işletme`}</span>
+                {totalCount > pageSize && (
+                  <nav aria-label="Sayfalar" style={{ display: 'flex', gap: 'var(--ro-space-2)', alignItems: 'center' }}>
+                    <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setFilter({ ...filter, page: page - 1 })}><Icon name="chevronLeft" size={16} />Önceki</Button>
+                    <span className="ro-figure" style={{ minWidth: '4ch', textAlign: 'center' }}>{page} / {Math.ceil(totalCount / pageSize)}</span>
+                    <Button variant="outline" size="sm" disabled={page * pageSize >= totalCount} onClick={() => setFilter({ ...filter, page: page + 1 })}>Sonraki<Icon name="chevronRight" size={16} /></Button>
+                  </nav>
+                )}
+              </div>
+            </>
+          )}
+        </Remote>
+      </div>
+      <Modal isOpen={isCreating} onClose={close} title="Yeni işletme" size="lg">
         <TenantForm plans={plans.data ?? []} isBusy={isBusy} error={error} onSubmit={(body) => void create(body)} />
       </Modal>
       {action && target && (
-        <Modal isOpen onClose={close} title={`${target.name}: ${ACTION_TITLES[action.kind]}`}>
+        <Modal isOpen onClose={close} title={<>{ACTION_TITLES[action.kind]}<span className="pc-dialog-sub">{target.name}</span></>}>
           {renderAction(action.kind, target)}
           {error && <ErrorText>{error}</ErrorText>}
         </Modal>

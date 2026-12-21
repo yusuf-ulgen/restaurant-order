@@ -9,7 +9,7 @@ export interface KdsTimer {
   label: string;
 }
 
-/** Fişin istasyona düşmesinden beri geçen süre: <10 dk yeşil, 10–20 dk sarı, >20 dk kırmızı. */
+/** Fişin istasyona düşmesinden beri geçen süre: <10 dk taze, 10–20 dk bekliyor (safran), >20 dk gecikti (kırmızı). */
 export function getKdsTimer(createdAtUtc: string, nowMs: number): KdsTimer {
   const elapsed = Math.max(0, nowMs - new Date(createdAtUtc).getTime());
   const minutes = Math.floor(elapsed / MINUTE);
@@ -18,8 +18,4 @@ export function getKdsTimer(createdAtUtc: string, nowMs: number): KdsTimer {
   return { minutes, level: 'fresh', label: 'Yeni' };
 }
 
-export const KDS_TIMER_COLORS: Record<KdsTimerLevel, { border: string; background: string; text: string }> = {
-  fresh: { border: '#16a34a', background: '#c9f0d2', text: '#14532d' },
-  warning: { border: '#d97706', background: '#ffe3a3', text: '#78350f' },
-  late: { border: '#dc2626', background: '#ffc9c0', text: '#7f1d1d' },
-};
+// Renkler styles/kds.css içinde `data-timer-level` özniteliğine bağlıdır: taze renksiz, bekleyen safran, geciken kırmızı.

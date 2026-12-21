@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Badge, Button, Card, FormField, Input, Spinner } from '@restaurant-order/ui';
+import { Badge, Button, FormField, Input, Spinner } from '@restaurant-order/ui';
+import { Note, Section } from '../layout/AdminPage';
 import { fetchWithCsrf, PaymentAccountDto, SavePaymentAccountRequest } from '@restaurant-order/contracts';
 
 const URL = '/api/v1/payments/account';
@@ -68,26 +69,28 @@ export const PaymentAccountCard: React.FC = () => {
   const field = (key: keyof Form) => ({ value: form[key], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: e.target.value }) });
 
   return (
-    <Card padding="md">
-      <section aria-label="iyzico hesabı">
-        <h3 style={{ marginTop: 0 }}>iyzico hesabı {account?.isConfigured && <Badge variant="success">Bağlı · ••••{account.apiKeyHint}</Badge>}</h3>
-        {message && <p role={message.isError ? 'alert' : 'status'} style={{ color: message.isError ? 'var(--ro-color-error)' : undefined }}>{message.text}</p>}
-        {!account ? !message && <Spinner label="Hesap yükleniyor..." /> : !account.isAvailable ? (
-          <p>Çevrim içi ödeme bu sunucuda henüz kurulmamış. Platform yöneticinizle görüşün.</p>
-        ) : (
-          <form onSubmit={(e) => void handleSubmit(e)} aria-label="iyzico hesabını kaydet" noValidate autoComplete="off">
-            <p>
-              Anahtarlar iyzico üye işyeri panelinizde, Ayarlar altında bulunur. Şifreli saklanır ve bir daha gösterilmez.
-              {!account.isLive && <strong> Bu bir deneme ortamıdır: iyzico deneme (sandbox) anahtarlarını kullanın, gerçek para çekilmez.</strong>}
-            </p>
+    <Section
+      aria-label="iyzico hesabı"
+      title={<>iyzico hesabı {account?.isConfigured && <Badge variant="success">Bağlı, anahtar sonu {account.apiKeyHint}</Badge>}</>}
+      description="Anahtarlar iyzico üye işyeri panelinizde, Ayarlar altında bulunur. Şifreli saklanır ve bir daha gösterilmez."
+    >
+      {message && <Note tone={message.isError ? 'error' : 'success'} role={message.isError ? 'alert' : 'status'}>{message.text}</Note>}
+      {!account ? !message && <Spinner label="Hesap yükleniyor..." /> : !account.isAvailable ? (
+        <Note tone="info">Çevrim içi ödeme bu sunucuda henüz kurulmamış. Platform yöneticinizle görüşün.</Note>
+      ) : (
+        <form onSubmit={(e) => void handleSubmit(e)} aria-label="iyzico hesabını kaydet" noValidate autoComplete="off" className="adm-panel adm-form" style={{ gap: 'var(--ro-space-2)' }}>
+          {!account.isLive && <Note tone="warning">Bu bir deneme ortamıdır: iyzico deneme (sandbox) anahtarlarını kullanın, gerçek para çekilmez.</Note>}
+          <div className="adm-grid-2" style={{ marginTop: 'var(--ro-space-3)' }}>
             <FormField id="iyzico-api-key" label="API anahtarı" description={account.isConfigured ? 'Boş bırakırsanız kayıtlı anahtar korunur' : undefined}><Input autoComplete="off" {...field('apiKey')} /></FormField>
             <FormField id="iyzico-secret" label="Gizli anahtar"><Input type="password" autoComplete="new-password" {...field('secretKey')} /></FormField>
-            <FormField id="iyzico-address" label="İşletme adresi" required description="Müşteriden adres istenmez; iyzico'ya bu adres bildirilir"><Input maxLength={250} {...field('billingAddress')} /></FormField>
-            <FormField id="iyzico-city" label="Şehir" required><Input maxLength={60} {...field('billingCity')} /></FormField>
+          </div>
+          <FormField id="iyzico-address" label="İşletme adresi" required description="Müşteriden adres istenmez; iyzico'ya bu adres bildirilir"><Input maxLength={250} {...field('billingAddress')} /></FormField>
+          <FormField id="iyzico-city" label="Şehir" required style={{ maxWidth: '320px' }}><Input maxLength={60} {...field('billingCity')} /></FormField>
+          <div className="adm-form-actions">
             <Button type="submit" variant="primary" loading={isBusy} disabled={isBusy} style={{ minHeight: '44px' }}>Doğrula ve Kaydet</Button>
-          </form>
-        )}
-      </section>
-    </Card>
+          </div>
+        </form>
+      )}
+    </Section>
   );
 };

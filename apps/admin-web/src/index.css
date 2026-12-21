@@ -1,42 +1,79 @@
 @import '@restaurant-order/ui/src/tokens.css';
 @import '@restaurant-order/ui/src/base.css';
+@import './layout/admin.css';
+@import './layout/admin-parts.css';
+@import './layout/admin-settings.css';
 
-/* Vişne: restoran yönetimi. Ana renk ve zemin işletme temasından gelebilir. */
+/* Yönetim paneli: patlıcan kenar çubuğu. Ana renk ve zemin işletme temasından gelebilir. */
 :root {
-  --ro-color-primary-subtle: color-mix(in srgb, var(--ro-color-primary) 14%, #ffffff);
-  --ro-color-bg: #fdeee0;
-  --ro-color-chrome: #7a1730;
-  --ro-color-awning: #a3213f;
-  --ro-color-gingham: rgba(163, 33, 63, 0.5);
+  --ro-color-primary-subtle: color-mix(in srgb, var(--ro-color-primary) 10%, #ffffff);
+  --ro-color-chrome: #35142f;
 }
 
-/* Admin Web Specific Styles using Design Tokens */
-.admin-kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--ro-space-4);
-  margin-top: var(--ro-space-4);
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.admin-kpi-label {
-  font-size: var(--ro-font-size-sm);
-  color: var(--ro-color-text-muted);
-  font-weight: var(--ro-font-weight-medium);
-  margin: 0;
-}
-
-.admin-kpi-value {
-  font-size: var(--ro-font-size-3xl);
-  font-weight: var(--ro-font-weight-bold);
+/* Kabuk üst bilgisindeki şube seçici */
+.adm-branch-switch {
+  min-height: 36px;
+  max-width: 220px;
+  padding: 0 var(--ro-space-8) 0 var(--ro-space-3);
+  border: 1px solid var(--ro-color-border);
+  border-radius: var(--ro-radius-md);
+  background-color: var(--ro-color-surface);
   color: var(--ro-color-text-primary);
-  line-height: var(--ro-line-height-tight);
-  margin: var(--ro-space-2) 0 0 0;
+  font: inherit;
+  font-size: var(--ro-font-size-sm);
+  cursor: pointer;
 }
 
-.admin-kpi-subtext {
+.adm-branch-switch:focus-visible {
+  outline: 2px solid var(--ro-color-focus);
+  outline-offset: 2px;
+}
+
+.adm-shell-title {
+  margin: 0;
+  font-size: var(--ro-font-size-lg);
+  line-height: 1.1;
+}
+
+.adm-shell-subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--ro-space-3);
   font-size: var(--ro-font-size-xs);
-  color: var(--ro-color-text-muted);
-  margin: var(--ro-space-1) 0 0 0;
+  color: var(--ro-color-text-secondary);
+}
+
+/* Giriş, parola ve yetki ekranları */
+.adm-login-title {
+  margin: 0 0 var(--ro-space-2);
+  font-size: var(--ro-font-size-3xl);
+  line-height: 1.05;
+}
+
+.adm-login-lede {
+  margin: 0 0 var(--ro-space-6);
+  font-size: var(--ro-font-size-sm);
+  line-height: var(--ro-line-height-normal);
+  color: var(--ro-color-text-secondary);
+}
+
+.adm-login-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--ro-space-4);
+  border-radius: var(--ro-radius-md);
+  background: var(--ro-color-primary-subtle);
+  color: var(--ro-color-primary);
+}
+
+.adm-login-link {
+  align-self: center;
+  margin-top: var(--ro-space-4);
+  padding: var(--ro-space-2);
+  font-size: var(--ro-font-size-sm);
+  font-weight: var(--ro-font-weight-medium);
+  color: var(--ro-color-primary);
 }

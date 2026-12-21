@@ -124,7 +124,7 @@ export async function openTableDrawer(page: Page, tableNumber: string) {
   await card.click();
   const drawer = page.getByRole('dialog', { name: new RegExp(`^${tableNumber} - `) });
   await expect(drawer).toBeVisible({ timeout: 10000 });
-  await expect(drawer.getByText(/Oturma Süresi/)).toBeVisible({ timeout: 10000 });
+  await expect(drawer.getByText('Oturma süresi', { exact: true })).toBeVisible({ timeout: 10000 });
   return drawer;
 }
 

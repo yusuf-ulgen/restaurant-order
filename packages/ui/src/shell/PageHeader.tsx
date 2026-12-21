@@ -49,11 +49,11 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
             margin: 0,
             fontSize:
               headingLevel === 1
-                ? 'var(--ro-font-size-2xl)'
+                ? 'clamp(1.875rem, 4vw, 2.5rem)'
                 : headingLevel === 2
-                ? 'var(--ro-font-size-xl)'
-                : 'var(--ro-font-size-lg)',
-            fontWeight: 'var(--ro-font-weight-bold)',
+                ? 'var(--ro-font-size-2xl)'
+                : 'var(--ro-font-size-xl)',
+            fontWeight: 700,
             color: 'var(--ro-color-text-primary)',
             lineHeight: 'var(--ro-line-height-tight)',
             wordBreak: 'break-word',
