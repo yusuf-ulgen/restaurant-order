@@ -119,7 +119,7 @@ test.describe('Billing & Day Closing E2E (Phase 13)', () => {
     await expect(day.getByText('Raporlanacak işlem yok.')).toBeVisible({ timeout: 15000 });
     const [latest] = await (await request.get(`/api/v1/billing/branches/${scenario.branchId}/day-closings?limit=1`, { headers: bearer() })).json();
     expect(latest.report.totalSalesMinorUnits).toBeGreaterThanOrEqual(6000);
-    await expect(day.getByText(new RegExp(`^Z-${latest.sequenceNumber} `))).toBeVisible();
+    await expect(day.getByText(`Z-${latest.sequenceNumber}`, { exact: true })).toBeVisible();
 
     await Promise.all([waiter.context().close(), cashier.context().close(), manager.context().close()]);
   });

@@ -1,6 +1,6 @@
 # Güncel Durum ve Devir Notu
 
-Güncelleme: 2026-12-17 (canlı öncesi denetim düzeltmeleri). Devam ederken Git/GitHub üzerinden yenileyin; eski faz takiplerini silmeyin veya yeniden yazmayın.
+Güncelleme: 2026-12-21 (arayüz yeniden tasarımı). Devam ederken Git/GitHub üzerinden yenileyin; eski faz takiplerini silmeyin veya yeniden yazmayın.
 
 ## Ürün Tabanı ve Birleşen Çalışmalar
 
@@ -9,6 +9,7 @@ Güncelleme: 2026-12-17 (canlı öncesi denetim düzeltmeleri). Devam ederken Gi
 - Canlı öncesi denetim düzeltmeleri: [PR #44](https://github.com/yusuf-ulgen/restaurant-order/pull/44) ile birleşti (`c508337`), [denetim kaydı](./PRE-LAUNCH-AUDIT.md). Bu hâl `yayina-hazir` dalında saklanır.
 - Sunucusuz demo: dal `feat/browser-demo`, [rehber](./runbooks/demo.md). `main` üzerinde okunuyorsa birleşmiştir.
 - Renkli restoran teması (dört uygulama): dal `feat/restaurant-theme`, [tasarım sistemi](./DESIGN-SYSTEM.md#21-uygulama-renkleri). `main` üzerinde okunuyorsa birleşmiştir.
+- Patlıcan ve safran yeniden tasarımı (2026-12-21, dört uygulama, tüm ekranlar): dal `feat/redesign-patlican`, [tasarım sistemi](./DESIGN-SYSTEM.md#21-uygulama-renkleri). Önceki renkli tema (tente, pötikare, emoji) bununla değişti. Ön yüz testleri 865 / 865, backend birim 1955 / 1955; E2E seçicileri yeni arayüze uyarlandı ancak E2E bu dalda **çalıştırılmadı** (Docker yığını gerekir).
 - **Sistem henüz canlıda değildir.** Planlı fazların kodu tamamdır; kalanlar [canlıya çıkış listesindedir](./PHASE-17-TRACKER.md#5-canlıya-çıkış-listesi).
 
 ## Ortam ve Doğrulama Kanıtları (yerel, 2026-12-17, canlı öncesi denetim)
