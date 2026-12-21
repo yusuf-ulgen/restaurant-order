@@ -70,7 +70,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         color: 'var(--ro-color-text-primary)',
         width: '100%',
         maxWidth: '100vw',
-        overflowX: 'hidden',
+        overflowX: 'clip',
         boxSizing: 'border-box',
         position: 'relative',
         ...style,

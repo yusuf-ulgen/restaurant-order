@@ -71,6 +71,7 @@
 
 .cw-line__controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--ro-space-2);
@@ -127,6 +128,7 @@
 
 .cw-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--ro-space-2);
 }
 

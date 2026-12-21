@@ -19,7 +19,7 @@ export const MenuSearchAndFilterBar: React.FC<MenuSearchAndFilterBarProps> = ({
   hasActiveFilters,
 }) => {
   return (
-    <div className="cw-stack" style={{ gap: 'var(--ro-space-2)' }} data-testid="menu-search-and-filter-bar">
+    <div className="cw-stack cw-menu__search" style={{ gap: 'var(--ro-space-2)' }} data-testid="menu-search-and-filter-bar">
       <div className="cw-search">
         <div className="cw-search__field">
           <Icon name="search" size={18} className="cw-search__icon" />

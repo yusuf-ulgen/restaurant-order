@@ -3,6 +3,53 @@
    Tek akılda kalan öğe: koyu üst bilgideki büyük masa numarası.
    ========================================================================== */
 
+/* ---------- Uygulama sütunu ----------
+   Üst bilgi, menü ve masa ekranı aynı sütun kenarına hizalanır; geniş ekranda
+   içerik ortalanır, telefonda kenarlardan 16px boşluk kalır. */
+:root {
+  --cw-column: 1180px;
+  --cw-gutter: var(--ro-space-4);
+  /* Alt gezintinin kapladığı yükseklik: içerik bunun altında kalmasın. */
+  --cw-nav-clearance: calc(72px + var(--ro-safe-area-bottom));
+}
+
+@media (min-width: 720px) {
+  :root {
+    --cw-gutter: var(--ro-space-8);
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --cw-nav-clearance: calc(112px + var(--ro-safe-area-bottom));
+  }
+}
+
+/* Ortak kabuk yatay taşmayı `hidden` ile keser; bu, kaydırma kabı yaratıp yapışkan
+   kategori şeridini bozar. `clip` taşmayı yine keser ama kaydırma kabı oluşturmaz. */
+.ro-app-shell[data-variant='customer'],
+.ro-app-shell[data-variant='customer'] [data-testid='page-container'] {
+  overflow-x: clip !important;
+}
+
+/* Sütun: en çok --cw-column genişliğinde, ortalanmış, kenar boşluklu. */
+.cw-column {
+  width: 100%;
+  max-width: calc(var(--cw-column) + 2 * var(--cw-gutter));
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--cw-gutter);
+  padding-right: var(--cw-gutter);
+}
+
+/* Aktif oturum: alt gezinti için altta yer bırakır. */
+.cw-session {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-bottom: var(--cw-nav-clearance);
+}
+
 /* ---------- Ortak yardımcılar ---------- */
 .cw-stack {
   display: flex;
@@ -48,8 +95,11 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--ro-space-4);
-  padding: var(--ro-space-4) var(--ro-space-4) var(--ro-space-3);
+  padding: var(--ro-space-4) 0 var(--ro-space-3);
   padding-top: max(var(--ro-space-4), var(--ro-safe-area-top));
+  /* İç içerik, sayfa sütunuyla aynı kenarlara hizalanır; zemin tam genişlikte kalır. */
+  padding-left: max(var(--cw-gutter), calc((100% - var(--cw-column)) / 2), var(--ro-safe-area-left));
+  padding-right: max(var(--cw-gutter), calc((100% - var(--cw-column)) / 2), var(--ro-safe-area-right));
   min-height: 84px;
 }
 
@@ -134,8 +184,7 @@
 
 @media (min-width: 720px) {
   .cw-header {
-    padding-left: var(--ro-space-8);
-    padding-right: var(--ro-space-8);
+    min-height: 104px;
   }
 
   .cw-header__brand h1 {
@@ -144,6 +193,21 @@
 
   .cw-header__table-number {
     font-size: 72px;
+  }
+}
+
+@media (max-width: 359px) {
+  .cw-header {
+    min-height: 72px;
+    gap: var(--ro-space-3);
+  }
+
+  .cw-header__brand h1 {
+    font-size: var(--ro-font-size-lg);
+  }
+
+  .cw-header__table-number {
+    font-size: 44px;
   }
 }
 
@@ -213,6 +277,42 @@
   text-align: center;
 }
 
+/* Tablet ve masaüstünde alt çubuk tam genişlikte uzamaz: ortada yüzen bir dok olur. */
+@media (min-width: 768px) {
+  .cw-nav {
+    left: 0;
+    right: 0;
+    bottom: calc(var(--ro-space-4) + var(--ro-safe-area-bottom));
+    width: min(560px, calc(100% - 2 * var(--cw-gutter)));
+    margin: 0 auto;
+    padding: var(--ro-space-1);
+    gap: var(--ro-space-1);
+    border: 1px solid var(--ro-color-border);
+    border-radius: var(--ro-radius-xl);
+    box-shadow: var(--ro-shadow-xl);
+  }
+
+  .cw-nav__btn {
+    flex-direction: row;
+    gap: var(--ro-space-2);
+    min-height: 52px;
+    border-radius: var(--ro-radius-lg);
+    font-size: var(--ro-font-size-sm);
+  }
+
+  .cw-nav__btn:hover {
+    background: var(--ro-color-surface-hover);
+  }
+
+  .cw-nav__btn[aria-current='page'] {
+    background: var(--ro-color-primary-subtle);
+  }
+
+  .cw-nav__btn[aria-current='page']::before {
+    display: none;
+  }
+}
+
 /* ---------- QR karşılama ---------- */
 .cw-welcome {
   width: 100%;
@@ -264,7 +364,8 @@
 
 .cw-welcome__table {
   margin: 0;
-  font-size: 56px;
+  font-size: clamp(44px, 14vw, 56px);
+  overflow-wrap: anywhere;
   line-height: 0.95;
 }
 
@@ -284,7 +385,14 @@
 
 .cw-landing h2 {
   margin: 0 0 var(--ro-space-2);
-  font-size: var(--ro-font-size-3xl);
+  font-size: clamp(26px, 8vw, var(--ro-font-size-3xl));
+}
+
+/* Çok dar telefonda karşılama kartının iç boşluğu daralır; içerik nefes alır. */
+@media (max-width: 359px) {
+  .ro-shop-card > [data-shop-card-body] {
+    padding: var(--ro-space-5) !important;
+  }
 }
 
 .cw-landing__steps {
@@ -314,4 +422,12 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ro-space-2);
+}
+
+/* Yüzen dock'ta yazı simgenin yanında durur; rozet yazının üstüne binmesin diye simgenin soluna alınır. */
+@media (min-width: 768px) {
+  .cw-nav__badge {
+    left: auto;
+    right: 12px;
+  }
 }

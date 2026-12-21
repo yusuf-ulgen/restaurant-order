@@ -4,10 +4,8 @@
    ========================================================================== */
 
 .cw-menu {
-  width: 100%;
-  max-width: 1024px;
-  margin: 0 auto;
-  padding: var(--ro-space-4) var(--ro-space-4) var(--ro-space-8);
+  padding-top: var(--ro-space-4);
+  padding-bottom: var(--ro-space-8);
   display: flex;
   flex-direction: column;
   gap: var(--ro-space-3);
@@ -26,6 +24,14 @@
 .cw-menu__table strong {
   color: var(--ro-color-text-primary);
   font-weight: var(--ro-font-weight-semibold);
+}
+
+/* Arama ve filtre: geniş ekranda satır boyu uzamasın. */
+@media (min-width: 1024px) {
+  .cw-menu__search {
+    width: 100%;
+    max-width: 720px;
+  }
 }
 
 /* Arama ve filtre */
@@ -98,9 +104,17 @@
 }
 
 /* Seçim çipi: kategori, diyet ve alerjen */
+/* Kategori şeridi kaydırırken üstte kalır; telefonda ekran kenarına kadar uzanır. */
 .cw-chip-strip {
-  margin: 0 calc(-1 * var(--ro-space-4));
-  padding: var(--ro-space-1) var(--ro-space-4);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 calc(-1 * var(--cw-gutter));
+  padding: var(--ro-space-2) var(--cw-gutter);
+  padding-top: max(var(--ro-space-2), var(--ro-safe-area-top));
+  background: var(--ro-color-bg);
+  box-shadow: 0 1px 0 var(--ro-color-border-subtle);
+  scroll-padding-inline: var(--cw-gutter);
 }
 
 .cw-chip {
@@ -327,18 +341,28 @@
   color: var(--ro-color-primary);
 }
 
+/* Çok dar telefonda (320px) görsel küçülür, fiyat adla çakışmaz. */
+@media (max-width: 374px) {
+  .cw-item {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: var(--ro-space-2) 10px;
+    padding: var(--ro-space-3);
+  }
+
+  .cw-tile {
+    width: 52px;
+    height: 52px;
+    font-size: 24px;
+  }
+
+  .cw-item__price {
+    font-size: var(--ro-font-size-lg);
+  }
+}
+
+/* Tablet ve üstü: kart ızgarası. 720px'ten iki, 1200px'ten üç sütun. Kartta fiyat
+   ve ekle düğmesi alt satıra iner; dar kartta ad, fiyatla yarışmaz. */
 @media (min-width: 720px) {
-  .cw-menu {
-    padding-left: var(--ro-space-8);
-    padding-right: var(--ro-space-8);
-  }
-
-  .cw-chip-strip {
-    margin: 0;
-    padding-left: 0;
-    padding-right: 0;
-  }
-
   .cw-menu-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -356,13 +380,34 @@
   }
 
   .cw-item {
-    grid-template-columns: 88px minmax(0, 1fr) auto;
+    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: var(--ro-space-2) var(--ro-space-4);
   }
 
   .cw-item .cw-tile {
+    grid-row: 1 / span 2;
     width: 88px;
     height: 88px;
     font-size: 40px;
+  }
+
+  .cw-item__aside {
+    grid-column: 2;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--ro-space-1) var(--ro-space-2);
+  }
+
+  .cw-item__add {
+    margin: 0 0 0 auto;
+  }
+}
+
+@media (min-width: 1200px) {
+  .cw-menu-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

@@ -39,7 +39,7 @@ describe('PageContainer Component', () => {
     const el = container.querySelector('[data-testid="page-container"]') as HTMLElement;
     expect(el).toBeDefined();
     expect(el.style.maxWidth).toBe('768px');
-    expect(el.style.overflowX).toBe('hidden');
+    expect(el.style.overflowX).toBe('clip');
     expect(screen.getByText('Container Content')).toBeDefined();
   });
 });
